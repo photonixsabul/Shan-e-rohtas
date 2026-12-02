@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Grand Opening Invitation | Shan-E-Rohtas | 20 December 2026</title>
+  <meta name="description" content="Tap anywhere to open the Grand Opening Invitation of Shan-E-Rohtas Family Restaurant, AC Party Hall & Play Zone on Sunday, 20 December 2026 at Burhan Mor, Sasaram." />
+  <link rel="canonical" href="https://shan-e-rohtas.com/invitation.html" />
+
+  <!-- Open Graph / WhatsApp / Instagram Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Shan-E-Rohtas" />
+  <meta property="og:title" content="Grand Opening Invitation | Shan-E-Rohtas | 20 Dec 2026" />
+  <meta property="og:description" content="Tap to open your royal invitation for Sunday, 20 December 2026 at Burhan Mor, Near Mahindra Showroom, Sasaram." />
+  <meta property="og:url" content="https://shan-e-rohtas.com/invitation.html" />
+  <meta property="og:image" content="https://shan-e-rohtas.com/front-elevation.JPG" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Grand Opening Invitation | Shan-E-Rohtas | 20 Dec 2026" />
+  <meta name="twitter:description" content="Tap to open your royal invitation for Sunday, 20 December 2026 at Burhan Mor, Sasaram." />
+  <meta name="twitter:image" content="https://shan-e-rohtas.com/front-elevation.JPG" />
+
+  <link rel="icon" type="image/png" href="SHAN-E-ROHTAS.PNG" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0T3LFMS7QW"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-0T3LFMS7QW');
+  </script>
+
+  <style>
+    :root {
+      --emerald-void: #03110b;
+      --emerald-deep: #061e14;
+      --emerald-mid: #0d3625;
+      --navy-crest: #06182c;
+      --gold-primary: #d4af37;
+      --gold-bright: #f5d774;
+      --gold-pale: #ffefc2;
+      --gold-dark: #947112;
+      --text-light: #f8f5ee;
+      --text-muted: #c8d6cf;
+      --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top center, #0d3625 0%, #051910 52%, #020b07 100%);
+      color: var(--text-light);
+      -webkit-font-smoothing: antialiased;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    a[href^="tel"] {
+      color: var(--gold-bright) !important;
+      text-decoration: none;
+    }
+
+    #gold-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Tap Ripple Visual Feedback */
+    .tap-ripple {
+      position: fixed;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-bright);
+      background: radial-gradient(circle, rgba(245, 215, 116, 0.5) 0%, transparent 70%);
+      transform: translate(-50%, -50%) scale(0.4);
+      pointer-events: none;
+      z-index: 999;
+      animation: rippleExpand 0.55s var(--ease-luxury) forwards;
+    }
+
+    @keyframes rippleExpand {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(3.5); }
+    }
+
+    /* Main Centered Stage */
+    .stage {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 14px 20px;
+      cursor: pointer;
+    }
+
+    /* Top Story-like Progress Bars */
+    .progress-bars {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      z-index: 10;
+    }
+
+    .p-bar {
+      height: 5px;
+      border-radius: 4px;
+      background: rgba(245, 215, 116, 0.22);
+      overflow: hidden;
+      cursor: pointer;
+      border: 0;
+      padding: 0;
+    }
+
+    .p-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-primary), var(--gold-bright));
+      border-radius: 4px;
+      transition: width 0.45s var(--ease-luxury);
+    }
+
+    .p-bar.done .p-bar-fill,
+    .p-bar.active .p-bar-fill {
+      width: 100%;
+    }
+
+    /* Card Deck Container */
+    .card-deck {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: min(78vh, 660px);
+      cursor: pointer;
+    }
+
+    .slide-card {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(165deg, rgba(10, 42, 29, 0.94) 0%, rgba(4, 21, 14, 0.97) 55%, rgba(3, 14, 9, 0.99) 100%);
+      border: 1.5px solid rgba(245, 215, 116, 0.48);
+      border-radius: 26px;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 26px 22px;
+      cursor: pointer;
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: perspective(1200px) translateX(52px) rotateY(-14deg) scale(0.92);
+      transition: transform 0.6s var(--ease-luxury), opacity 0.5s var(--ease-luxury), visibility 0.5s;
+    }
+
+    /* Inner Ornamental Royal Border */
+    .slide-card::before {
+      content: '';
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 19px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .slide-card.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: perspective(1200px) translateX(0) rotateY(0deg) scale(1);
+      z-index: 5;
+    }
+
+    .slide-card.exit-left {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: perspective(1200px) translateX(-56px) rotateY(16deg) scale(0.9);
+      z-index: 1;
+    }
+
+    .slide-card.exit-right {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: perspective(1200px) translateX(56px) rotateY(-16deg) scale(0.9);
+      z-index: 1;
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-height: 100%;
+      overflow-y: auto;
+      position: relative;
+      z-index: 3;
+      scrollbar-width: none;
+      cursor: pointer;
+    }
+
+    .slide-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Staggered Content Reveal Inside Active Slide */
+    .slide-card .anim {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s var(--ease-luxury), transform 0.55s var(--ease-luxury);
+    }
+
+    .slide-card.active .anim {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide-card.active .anim.d1 { transition-delay: 0.08s; }
+    .slide-card.active .anim.d2 { transition-delay: 0.16s; }
+    .slide-card.active .anim.d3 { transition-delay: 0.24s; }
+    .slide-card.active .anim.d4 { transition-delay: 0.32s; }
+
+    /* Slide 1: Cover Crest */
+    .crest-ring {
+      width: 132px;
+      height: 132px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: var(--navy-crest);
+      border: 2.5px solid var(--gold-bright);
+      padding: 6px;
+      position: relative;
+      box-shadow: 0 0 42px rgba(212, 175, 55, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crest-ring::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(245, 215, 116, 0.55);
+      animation: spinSlow 18s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    .crest-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .eyebrow-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(245, 215, 116, 0.38);
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      font-size: clamp(1.65rem, 6vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      line-height: 1.15;
+      background: linear-gradient(110deg, var(--gold-primary) 0%, var(--gold-bright) 45%, var(--gold-pale) 55%, var(--gold-primary) 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerGold 4s linear infinite;
+      margin-bottom: 8px;
+    }
+
+    @keyframes shimmerGold {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    .sub-serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.28rem;
+      font-style: italic;
+      color: var(--gold-pale);
+      margin-bottom: 8px;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .cover-date-chip {
+      display: inline-block;
+      padding: 10px 22px;
+      border-radius: 14px;
+      background: rgba(6, 24, 44, 0.65);
+      border: 1px solid rgba(245, 215, 116, 0.42);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 22px;
+    }
+
+    .tap-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(245, 215, 116, 0.42);
+      padding: 9px 18px;
+      border-radius: 50px;
+      cursor: pointer;
+      animation: pulseTap 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseTap {
+      0%, 100% { opacity: 0.7; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    /* Slide 2: Photo + Message + Highlights */
+    .slide-photo {
+      width: 100%;
+      height: 175px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(245, 215, 116, 0.4);
+      margin-bottom: 16px;
+    }
+
+    .slide-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .invite-msg {
+      font-size: 0.9rem;
+      line-height: 1.68;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .hl-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .hl-box {
+      background: rgba(11, 44, 30, 0.6);
+      border: 1px solid rgba(245, 215, 116, 0.28);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .hl-box strong {
+      display: block;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--gold-bright);
+    }
+
+    .hl-box span {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* Slide 3: Date & Countdown */
+    .date-panel {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16), rgba(6, 24, 44, 0.6));
+      border: 1.5px solid rgba(245, 215, 116, 0.46);
+      border-radius: 20px;
+      padding: 22px 16px;
+      margin-bottom: 18px;
+    }
+
+    .date-big {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.7rem, 5.5vw, 2.25rem);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .date-time {
+      font-size: 0.88rem;
+      color: var(--gold-pale);
+      margin-top: 6px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .cd-box {
+      background: rgba(3, 17, 11, 0.78);
+      border: 1px solid rgba(245, 215, 116, 0.32);
+      border-radius: 12px;
+      padding: 10px 4px;
+    }
+
+    .cd-num {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      display: block;
+    }
+
+    .cd-lbl {
+      font-size: 0.62rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Slide 4: Venue, Map & Actions */
+    .venue-text {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-light);
+      margin-bottom: 12px;
+    }
+
+    .mini-map {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(245, 215, 116, 0.38);
+      margin-bottom: 14px;
+      height: 150px;
+    }
+
+    .mini-map iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 14px;
+      border-radius: 50px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary) 55%, #b58c1f);
+      color: var(--emerald-void);
+      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-outline {
+      background: rgba(212, 175, 55, 0.1);
+      border-color: rgba(245, 215, 116, 0.48);
+      color: var(--gold-bright);
+    }
+
+    .btn-full {
+      grid-column: 1 / -1;
+    }
+
+    .social-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .social-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1.5px solid rgba(245, 215, 116, 0.42);
+      color: var(--gold-bright);
+      text-decoration: none;
+    }
+
+    /* Bottom Navigation Controls */
+    .deck-controls {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      z-index: 10;
+    }
+
+    .nav-pill {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(245, 215, 116, 0.4);
+      color: var(--gold-bright);
+      padding: 9px 18px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--gold-primary);
+      color: var(--emerald-void);
+    }
+
+    .nav-pill:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .slide-counter {
+      font-size: 0.76rem;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    @media (max-width: 420px) {
+      .card-deck { height: min(76vh, 610px); }
+      .slide-card { padding: 20px 16px; }
+      .slide-photo { height: 145px; }
+    }
+  </style>
+</head>
+<body onclick="handleScreenTap(event)">
+  <canvas id="gold-canvas"></canvas>
+
+  <main class="stage" id="invite-stage" onclick="handleScreenTap(event)">
+    <!-- Top Progress Indicator -->
+    <div class="progress-bars" id="progress-bars">
+      <button type="button" class="p-bar active" onclick="event.stopPropagation(); goToSlide(0);" aria-label="Slide 1"><div class="p-bar-fill"></div></button>
+      <button type="button" class="p-bar" onclick="event.stopPropagation(); goToSlide(1);" aria-label="Slide 2"><div class="p-bar-fill"></div></button>
+      <button type="button" class="p-bar" onclick="event.stopPropagation(); goToSlide(2);" aria-label="Slide 3"><div class="p-bar-fill"></div></button>
+      <button type="button" class="p-bar" onclick="event.stopPropagation(); goToSlide(3);" aria-label="Slide 4"><div class="p-bar-fill"></div></button>
+    </div>
+
+    <!-- Interactive Tap-to-Change Card Deck -->
+    <div class="card-deck" id="card-deck" onclick="handleScreenTap(event)">
+
+      <!-- SLIDE 1: ROYAL COVER -->
+      <section class="slide-card active" data-slide="0" role="button" tabindex="0" onclick="handleScreenTap(event)">
+        <div class="slide-inner">
+          <div class="crest-ring anim d1">
+            <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Royal Emblem" />
+          </div>
+          <span class="eyebrow-pill anim d2">Grand Opening Invitation</span>
+          <p class="sub-serif anim d2">You Are Cordially Invited to</p>
+          <h1 class="brand-title anim d3">SHAN-E-ROHTAS</h1>
+          <p class="brand-sub anim d3">Family Restaurant | AC Party Hall | Play Zone</p>
+          <div class="cover-date-chip anim d4">Sunday, 20 December 2026</div>
+          <div class="anim d4">
+            <button type="button" class="tap-btn" onclick="event.stopPropagation(); nextSlide();">Tap Anywhere to Open &#8594;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: INVITATION MESSAGE & HIGHLIGHTS -->
+      <section class="slide-card" data-slide="1" role="button" tabindex="0" onclick="handleScreenTap(event)">
+        <div class="slide-inner">
+          <span class="eyebrow-pill anim d1">Warm Welcome</span>
+          <div class="slide-photo anim d1">
+            <img src="front-elevation.JPG" alt="Shan-E-Rohtas Sasaram Exterior" />
+          </div>
+          <h2 class="brand-title anim d2" style="font-size:1.55rem;">Celebrate With Us</h2>
+          <p class="invite-msg anim d3">
+            With immense joy and gratitude, we invite you and your family to the Grand Opening of Sasaram's newest multi cuisine family dining, celebration hall, and family play destination.
+          </p>
+          <div class="hl-row anim d4">
+            <div class="hl-box">
+              <strong>Multi Cuisine</strong>
+              <span>Family Dining</span>
+            </div>
+            <div class="hl-box">
+              <strong>AC Party Hall</strong>
+              <span>Grand Celebrations</span>
+            </div>
+            <div class="hl-box">
+              <strong>Play Zone</strong>
+              <span>Kids &amp; Adults</span>
+            </div>
+          </div>
+          <button type="button" class="tap-btn anim d4" onclick="event.stopPropagation(); nextSlide();">Tap for Date &amp; Countdown &#8594;</button>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: SAVE THE DATE & LIVE COUNTDOWN -->
+      <section class="slide-card" data-slide="2" role="button" tabindex="0" onclick="handleScreenTap(event)">
+        <div class="slide-inner">
+          <span class="eyebrow-pill anim d1">Save The Date</span>
+          <p class="sub-serif anim d1">Inauguration Day</p>
+          <div class="date-panel anim d2">
+            <div class="date-big">Sunday, 20 December 2026</div>
+            <div class="date-time">11:00 AM Onwards | Open Daily till 11:00 PM</div>
+            <div class="countdown-grid">
+              <div class="cd-box"><span class="cd-num" id="cd-days">--</span><span class="cd-lbl">Days</span></div>
+              <div class="cd-box"><span class="cd-num" id="cd-hours">--</span><span class="cd-lbl">Hours</span></div>
+              <div class="cd-box"><span class="cd-num" id="cd-mins">--</span><span class="cd-lbl">Mins</span></div>
+              <div class="cd-box"><span class="cd-num" id="cd-secs">--</span><span class="cd-lbl">Secs</span></div>
+            </div>
+          </div>
+          <div class="btn-grid anim d3" style="margin-bottom:16px;">
+            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Grand+Opening+of+Shan-E-Rohtas&dates=20261220T053000Z/20261220T173000Z&details=You+are+cordially+invited+to+the+Grand+Opening+of+Shan-E-Rohtas+Family+Restaurant,+AC+Party+Hall,+and+Play+Zone+in+Sasaram.&location=Burhan+Mor,+Near+Mahindra+Showroom,+Sasaram,+Rohtas,+Bihar+821115" target="_blank" rel="noopener" class="btn btn-gold btn-full no-tap" onclick="event.stopPropagation();">Add 20 Dec 2026 to Calendar</a>
+          </div>
+          <button type="button" class="tap-btn anim d4" onclick="event.stopPropagation(); nextSlide();">Tap for Venue &amp; Live Map &#8594;</button>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: VENUE, LIVE MAP, RSVP & SHARE -->
+      <section class="slide-card" data-slide="3" role="button" tabindex="0" onclick="handleScreenTap(event)">
+        <div class="slide-inner">
+          <span class="eyebrow-pill anim d1">Venue &amp; RSVP</span>
+          <p class="venue-text anim d1">
+            <strong>Shan-E-Rohtas</strong><br />
+            Burhan Mor, Near Mahindra Showroom<br />
+            Sasaram, Rohtas, Bihar 821115 | <a href="tel:+917042566700" class="no-tap" onclick="event.stopPropagation();">+91 7042566700</a>
+          </p>
+
+          <div class="mini-map anim d2 no-tap" onclick="event.stopPropagation();">
+            <iframe
+              src="https://www.google.com/maps?q=Shan-E-Rohtas+Family+Restaurant+%26+Party+Hall,+24.9359007,84.0195285&hl=en&z=18&output=embed"
+              loading="lazy"
+              allowfullscreen=""
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Shan-E-Rohtas Live Venue Map">
+            </iframe>
+          </div>
+
+          <div class="btn-grid anim d3">
+            <a href="https://wa.me/917042566700?text=Hello%20Shan-E-Rohtas%2C%20I%20would%20love%20to%20join%20the%20Grand%20Opening%20on%2020%20December%202026!" target="_blank" rel="noopener" class="btn btn-gold btn-full no-tap" onclick="event.stopPropagation();">
+              Confirm on WhatsApp
+            </a>
+            <a href="https://www.google.com/maps/place/Shan-E-Rohtas+Family+Restaurant+%26+Party+Hall/@24.9359044,84.019286,19.8z/data=!4m14!1m7!3m6!1s0x398db1a399d71d21:0xe632ad0b7569857d!2sShan-E-Rohtas+Family+Restaurant+%26+Party+Hall!8m2!3d24.9359007!4d84.0195285!16s%2Fg%2F11p3283t97!3m5!1s0x398db1a399d71d21:0xe632ad0b7569857d!8m2!3d24.9359007!4d84.0195285!16s%2Fg%2F11p3283t97?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" class="btn btn-outline no-tap" onclick="event.stopPropagation();">Live Directions</a>
+            <button type="button" id="share-invite-btn" class="btn btn-outline no-tap" onclick="event.stopPropagation(); shareInvite();">Share Invite</button>
+          </div>
+
+          <div class="social-row anim d4">
+            <a href="https://www.instagram.com/shanerohtas/" target="_blank" rel="noopener" class="social-icon-btn no-tap" onclick="event.stopPropagation();" aria-label="Instagram @shanerohtas">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+            </a>
+            <a href="https://www.facebook.com/shanerohtas/" target="_blank" rel="noopener" class="social-icon-btn no-tap" onclick="event.stopPropagation();" aria-label="Facebook @shanerohtas">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"></path></svg>
+            </a>
+            <a href="https://share.google/vrCcJi3M7wlpUSXqc" target="_blank" rel="noopener" class="social-icon-btn no-tap" onclick="event.stopPropagation();" aria-label="Google Business Profile">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"></path></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="deck-controls no-tap" onclick="event.stopPropagation();">
+      <button type="button" id="prev-btn" class="nav-pill" onclick="event.stopPropagation(); prevSlide();" disabled>&#8592; Prev</button>
+      <span class="slide-counter" id="slide-counter">1 / 4</span>
+      <button type="button" id="next-btn" class="nav-pill" onclick="event.stopPropagation(); nextSlide();">Next &#8594;</button>
+    </div>
+  </main>
+
+  <script>
+    // 1. Reliable Tap-Anywhere & Swipe 3D Card Engine
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide-card'));
+    var bars = Array.prototype.slice.call(document.querySelectorAll('.p-bar'));
+    var prevBtn = document.getElementById('prev-btn');
+    var nextBtn = document.getElementById('next-btn');
+    var counterEl = document.getElementById('slide-counter');
+    var current = 0;
+    var lastNavTime = 0;
+
+    function spawnRipple(x, y) {
+      if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) return;
+      var r = document.createElement('span');
+      r.className = 'tap-ripple';
+      r.style.left = x + 'px';
+      r.style.top = y + 'px';
+      document.body.appendChild(r);
+      setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 600);
+    }
+
+    function goToSlide(nextIdx) {
+      var now = Date.now();
+      if (now - lastNavTime < 180) return;
+      if (nextIdx < 0 || nextIdx >= slides.length || nextIdx === current) return;
+      lastNavTime = now;
+
+      var forward = nextIdx > current;
+      slides[current].classList.remove('active');
+      slides[current].classList.add(forward ? 'exit-left' : 'exit-right');
+
+      slides[nextIdx].classList.remove('exit-left', 'exit-right');
+      slides[nextIdx].classList.add('active');
+
+      current = nextIdx;
+
+      for (var i = 0; i < bars.length; i++) {
+        bars[i].classList.toggle('done', i < current);
+        bars[i].classList.toggle('active', i === current);
+      }
+
+      prevBtn.disabled = (current === 0);
+      nextBtn.textContent = (current === slides.length - 1) ? 'Replay ↺' : 'Next →';
+      counterEl.textContent = (current + 1) + ' / ' + slides.length;
+    }
+
+    function nextSlide() {
+      if (current < slides.length - 1) goToSlide(current + 1);
+      else goToSlide(0);
+    }
+
+    function prevSlide() {
+      if (current > 0) goToSlide(current - 1);
+    }
+
+    function handleScreenTap(e) {
+      if (e && e.target && e.target.closest && e.target.closest('a, button, iframe, .no-tap')) {
+        return;
+      }
+      if (e && typeof e.clientX === 'number') {
+        spawnRipple(e.clientX, e.clientY);
+      }
+      nextSlide();
+    }
+
+    // Horizontal Swipe Support (Left / Right)
+    var touchStartX = 0;
+    var touchStartY = 0;
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches.length > 0) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', function (e) {
+      if (e.target && e.target.closest && e.target.closest('a, button, iframe, .no-tap')) return;
+      if (!e.changedTouches || e.changedTouches.length === 0) return;
+      var dx = touchStartX - e.changedTouches[0].clientX;
+      var dy = touchStartY - e.changedTouches[0].clientY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx > 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Keyboard Support
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // 2. Live Countdown to 20 December 2026, 11:00 AM IST
+    var targetTime = new Date('2026-12-20T11:00:00+05:30').getTime();
+    var dEl = document.getElementById('cd-days');
+    var hEl = document.getElementById('cd-hours');
+    var mEl = document.getElementById('cd-mins');
+    var sEl = document.getElementById('cd-secs');
+
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function updateCountdown() {
+      var diff = targetTime - Date.now();
+      if (diff <= 0) {
+        dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = '00';
+        return;
+      }
+      dEl.textContent = pad2(Math.floor(diff / 86400000));
+      hEl.textContent = pad2(Math.floor((diff / 3600000) % 24));
+      mEl.textContent = pad2(Math.floor((diff / 60000) % 60));
+      sEl.textContent = pad2(Math.floor((diff / 1000) % 60));
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 3. One-Tap Share
+    function shareInvite() {
+      var shareData = {
+        title: 'Grand Opening Invitation | Shan-E-Rohtas',
+        text: 'You and your family are warmly invited to the Grand Opening of Shan-E-Rohtas on Sunday, 20 December 2026 at Burhan Mor, Sasaram! Tap to open:',
+        url: 'https://shan-e-rohtas.com/invitation.html'
+      };
+      if (navigator.share) {
+        navigator.share(shareData).catch(function () {});
+      } else {
+        window.open('https://wa.me/?text=' + encodeURIComponent(shareData.text + ' ' + shareData.url), '_blank');
+      }
+    }
+
+    // 4. Ambient Gold Particles
+    var canvas = document.getElementById('gold-canvas');
+    if (canvas && canvas.getContext) {
+      var ctx = canvas.getContext('2d');
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      var count = window.innerWidth < 768 ? 24 : 44;
+      var particles = [];
+      for (var i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2 + 0.6,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: -Math.random() * 0.45 - 0.12,
+          alpha: Math.random() * 0.65 + 0.2
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var j = 0; j < particles.length; j++) {
+          var p = particles[j];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+          if (p.x < 0) p.x = canvas.width;
+          if (p.x > canvas.width) p.x = 0;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(245, 215, 116, ' + p.alpha + ')';
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>

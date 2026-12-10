@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Grand Opening Invitation | Shan-E-Rohtas | 20 December 2026</title>
-  <meta name="description" content="Tap anywhere to open the Grand Opening Invitation of Shan-E-Rohtas Family Restaurant, AC Party Hall & Play Zone on Sunday, 20 December 2026 at Burhan Mor, Sasaram." />
+  <title>Grand Opening Invitation | Shan-E-Rohtas | 26 December 2026</title>
+  <meta name="description" content="Tap anywhere to open the Grand Opening Invitation of Shan-E-Rohtas Family Restaurant, AC Party Hall & Play Zone on Saturday, 26 December 2026 at Burhan Mor, Sasaram." />
   <link rel="canonical" href="https://shan-e-rohtas.com/invitation.html" />
 
   <!-- Open Graph / WhatsApp / Instagram Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Shan-E-Rohtas" />
-  <meta property="og:title" content="Grand Opening Invitation | Shan-E-Rohtas | 20 Dec 2026" />
-  <meta property="og:description" content="Tap to open your royal invitation for Sunday, 20 December 2026 at Burhan Mor, Near Mahindra Showroom, Sasaram." />
+  <meta property="og:title" content="Grand Opening Invitation | Shan-E-Rohtas | 26 Dec 2026" />
+  <meta property="og:description" content="Tap to open your royal invitation for Saturday, 26 December 2026 at Burhan Mor, Near Mahindra Showroom, Sasaram." />
   <meta property="og:url" content="https://shan-e-rohtas.com/invitation.html" />
   <meta property="og:image" content="https://shan-e-rohtas.com/front-elevation.JPG" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Grand Opening Invitation | Shan-E-Rohtas | 20 Dec 2026" />
-  <meta name="twitter:description" content="Tap to open your royal invitation for Sunday, 20 December 2026 at Burhan Mor, Sasaram." />
+  <meta name="twitter:title" content="Grand Opening Invitation | Shan-E-Rohtas | 26 Dec 2026" />
+  <meta name="twitter:description" content="Tap to open your royal invitation for Saturday, 26 December 2026 at Burhan Mor, Sasaram." />
   <meta name="twitter:image" content="https://shan-e-rohtas.com/front-elevation.JPG" />
 
   <link rel="icon" type="image/png" href="SHAN-E-ROHTAS.PNG" />
@@ -598,6 +598,89 @@
       .slide-card { padding: 20px 16px; }
       .slide-photo { height: 145px; }
     }
+  
+    /* Royal Shimmer Sweep Across Active Card */
+    .slide-card::after {
+      content: '';
+      position: absolute;
+      top: -120%;
+      left: -60%;
+      width: 55%;
+      height: 320%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(245, 215, 116, 0.03) 35%,
+        rgba(255, 239, 194, 0.16) 50%,
+        rgba(245, 215, 116, 0.03) 65%,
+        transparent 100%
+      );
+      transform: rotate(18deg);
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+    }
+
+    .slide-card.active::after {
+      opacity: 1;
+      animation: cardSweep 5.5s ease-in-out infinite;
+    }
+
+    @keyframes cardSweep {
+      0% { left: -75%; opacity: 0; }
+      18% { opacity: 1; }
+      48% { left: 135%; opacity: 0.85; }
+      100% { left: 135%; opacity: 0; }
+    }
+
+    /* Gentle Floating Royal Crest */
+    .slide-card.active .crest-ring {
+      animation: crestFloat 3.6s ease-in-out infinite;
+    }
+
+    @keyframes crestFloat {
+      0%, 100% { transform: translateY(0px); box-shadow: 0 0 36px rgba(212, 175, 55, 0.42); }
+      50% { transform: translateY(-6px); box-shadow: 0 8px 48px rgba(245, 215, 116, 0.68); }
+    }
+
+    /* Staggered pop & glow on highlight boxes and countdown digits */
+    .slide-card.active .hl-box {
+      animation: popUpCard 0.55s var(--ease-luxury) both;
+    }
+    .slide-card.active .hl-box:nth-child(1) { animation-delay: 0.22s; }
+    .slide-card.active .hl-box:nth-child(2) { animation-delay: 0.30s; }
+    .slide-card.active .hl-box:nth-child(3) { animation-delay: 0.38s; }
+
+    @keyframes popUpCard {
+      0% { opacity: 0; transform: translateY(14px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .cd-box {
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .cd-box:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-bright);
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.25);
+    }
+
+    .cd-num.tick {
+      animation: digitFlip 0.35s var(--ease-luxury);
+    }
+
+    @keyframes digitFlip {
+      0% { transform: scale(0.84) translateY(-3px); opacity: 0.5; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+
   </style>
 </head>
 <body onclick="handleScreenTap(event)">
@@ -625,7 +708,7 @@
           <p class="sub-serif anim d2">You Are Cordially Invited to</p>
           <h1 class="brand-title anim d3">SHAN-E-ROHTAS</h1>
           <p class="brand-sub anim d3">Family Restaurant | AC Party Hall | Play Zone</p>
-          <div class="cover-date-chip anim d4">Sunday, 20 December 2026</div>
+          <div class="cover-date-chip anim d4">Saturday, 26 December 2026</div>
           <div class="anim d4">
             <button type="button" class="tap-btn" onclick="event.stopPropagation(); nextSlide();">Tap Anywhere to Open &#8594;</button>
           </div>
@@ -667,7 +750,7 @@
           <span class="eyebrow-pill anim d1">Save The Date</span>
           <p class="sub-serif anim d1">Inauguration Day</p>
           <div class="date-panel anim d2">
-            <div class="date-big">Sunday, 20 December 2026</div>
+            <div class="date-big">Saturday, 26 December 2026</div>
             <div class="date-time">11:00 AM Onwards | Open Daily till 11:00 PM</div>
             <div class="countdown-grid">
               <div class="cd-box"><span class="cd-num" id="cd-days">--</span><span class="cd-lbl">Days</span></div>
@@ -677,7 +760,7 @@
             </div>
           </div>
           <div class="btn-grid anim d3" style="margin-bottom:16px;">
-            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Grand+Opening+of+Shan-E-Rohtas&dates=20261220T053000Z/20261220T173000Z&details=You+are+cordially+invited+to+the+Grand+Opening+of+Shan-E-Rohtas+Family+Restaurant,+AC+Party+Hall,+and+Play+Zone+in+Sasaram.&location=Burhan+Mor,+Near+Mahindra+Showroom,+Sasaram,+Rohtas,+Bihar+821115" target="_blank" rel="noopener" class="btn btn-gold btn-full no-tap" onclick="event.stopPropagation();">Add 20 Dec 2026 to Calendar</a>
+            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Grand+Opening+of+Shan-E-Rohtas&dates=20261226T053000Z/20261226T173000Z&details=You+are+cordially+invited+to+the+Grand+Opening+of+Shan-E-Rohtas+Family+Restaurant,+AC+Party+Hall,+and+Play+Zone+in+Sasaram.&location=Burhan+Mor,+Near+Mahindra+Showroom,+Sasaram,+Rohtas,+Bihar+821115" target="_blank" rel="noopener" class="btn btn-gold btn-full no-tap" onclick="event.stopPropagation();">Add 26 Dec 2026 to Calendar</a>
           </div>
           <button type="button" class="tap-btn anim d4" onclick="event.stopPropagation(); nextSlide();">Tap for Venue &amp; Live Map &#8594;</button>
         </div>
@@ -704,7 +787,7 @@
           </div>
 
           <div class="btn-grid anim d3">
-            <a href="https://wa.me/917042566700?text=Hello%20Shan-E-Rohtas%2C%20I%20would%20love%20to%20join%20the%20Grand%20Opening%20on%2020%20December%202026!" target="_blank" rel="noopener" class="btn btn-gold btn-full no-tap" onclick="event.stopPropagation();">
+            <a href="https://wa.me/917042566700?text=Hello%20Shan-E-Rohtas%2C%20I%20would%20love%20to%20join%20the%20Grand%20Opening%20on%2026%20December%202026!" target="_blank" rel="noopener" class="btn btn-gold btn-full no-tap" onclick="event.stopPropagation();">
               Confirm on WhatsApp
             </a>
             <a href="https://www.google.com/maps/place/Shan-E-Rohtas+Family+Restaurant+%26+Party+Hall/@24.9359044,84.019286,19.8z/data=!4m14!1m7!3m6!1s0x398db1a399d71d21:0xe632ad0b7569857d!2sShan-E-Rohtas+Family+Restaurant+%26+Party+Hall!8m2!3d24.9359007!4d84.0195285!16s%2Fg%2F11p3283t97!3m5!1s0x398db1a399d71d21:0xe632ad0b7569857d!8m2!3d24.9359007!4d84.0195285!16s%2Fg%2F11p3283t97?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" class="btn btn-outline no-tap" onclick="event.stopPropagation();">Live Directions</a>
@@ -826,8 +909,8 @@
       if (e.key === 'ArrowLeft') prevSlide();
     });
 
-    // 2. Live Countdown to 20 December 2026, 11:00 AM IST
-    var targetTime = new Date('2026-12-20T11:00:00+05:30').getTime();
+    // 2. Live Countdown to 26 December 2026, 11:00 AM IST
+    var targetTime = new Date('2026-12-26T11:00:00+05:30').getTime();
     var dEl = document.getElementById('cd-days');
     var hEl = document.getElementById('cd-hours');
     var mEl = document.getElementById('cd-mins');
@@ -837,16 +920,29 @@
       return n < 10 ? '0' + n : String(n);
     }
 
+    function setDigit(el, val) {
+      if (!el) return;
+      if (el.textContent !== val) {
+        el.textContent = val;
+        el.classList.remove('tick');
+        void el.offsetWidth;
+        el.classList.add('tick');
+      }
+    }
+
     function updateCountdown() {
       var diff = targetTime - Date.now();
       if (diff <= 0) {
-        dEl.textContent = hEl.textContent = mEl.textContent = sEl.textContent = '00';
+        setDigit(dEl, '00');
+        setDigit(hEl, '00');
+        setDigit(mEl, '00');
+        setDigit(sEl, '00');
         return;
       }
-      dEl.textContent = pad2(Math.floor(diff / 86400000));
-      hEl.textContent = pad2(Math.floor((diff / 3600000) % 24));
-      mEl.textContent = pad2(Math.floor((diff / 60000) % 60));
-      sEl.textContent = pad2(Math.floor((diff / 1000) % 60));
+      setDigit(dEl, pad2(Math.floor(diff / 86400000)));
+      setDigit(hEl, pad2(Math.floor((diff / 3600000) % 24)));
+      setDigit(mEl, pad2(Math.floor((diff / 60000) % 60)));
+      setDigit(sEl, pad2(Math.floor((diff / 1000) % 60)));
     }
     updateCountdown();
     setInterval(updateCountdown, 1000);
@@ -855,7 +951,7 @@
     function shareInvite() {
       var shareData = {
         title: 'Grand Opening Invitation | Shan-E-Rohtas',
-        text: 'You and your family are warmly invited to the Grand Opening of Shan-E-Rohtas on Sunday, 20 December 2026 at Burhan Mor, Sasaram! Tap to open:',
+        text: 'You and your family are warmly invited to the Grand Opening of Shan-E-Rohtas on Saturday, 26 December 2026 at Burhan Mor, Sasaram! Tap to open:',
         url: 'https://shan-e-rohtas.com/invitation.html'
       };
       if (navigator.share) {
@@ -908,5 +1004,29 @@
       draw();
     }
   </script>
+<script>
+
+    // Subtle 3D tilt on active card for pointer devices
+    (function () {
+      var deck = document.getElementById('card-deck');
+      if (!deck) return;
+      deck.addEventListener('mousemove', function (e) {
+        if (window.innerWidth < 640) return;
+        var activeCard = deck.querySelector('.slide-card.active');
+        if (!activeCard) return;
+        var rect = deck.getBoundingClientRect();
+        var nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        var ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        activeCard.style.transform =
+          'perspective(1200px) rotateY(' + (nx * 4.5).toFixed(2) + 'deg) rotateX(' + (-ny * 4.5).toFixed(2) + 'deg) scale(1.005)';
+      });
+      deck.addEventListener('mouseleave', function () {
+        var activeCard = deck.querySelector('.slide-card.active');
+        if (activeCard) {
+          activeCard.style.transform = '';
+        }
+      });
+    })();
+</script>
 </body>
 </html>

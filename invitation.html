@@ -56,9 +56,11 @@
     }
 
     html, body {
-      height: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
       width: 100%;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background: radial-gradient(circle at top center, #0d3625 0%, #051910 52%, #020b07 100%);
       color: var(--text-light);
@@ -106,13 +108,13 @@
     .stage {
       position: relative;
       z-index: 2;
-      height: 100%;
+      min-height: 100dvh;
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 16px 14px 20px;
+      justify-content: flex-start;
+      padding: clamp(16px, 3.5dvh, 36px) 16px 28px;
       cursor: pointer;
     }
 
@@ -155,31 +157,32 @@
       position: relative;
       width: 100%;
       max-width: 480px;
-      height: min(78vh, 660px);
+      min-height: 520px;
+      height: auto;
       cursor: pointer;
+      margin: auto 0;
     }
 
     .slide-card {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(165deg, rgba(10, 42, 29, 0.94) 0%, rgba(4, 21, 14, 0.97) 55%, rgba(3, 14, 9, 0.99) 100%);
-      border: 1.5px solid rgba(245, 215, 116, 0.48);
+      position: relative;
+      width: 100%;
+      min-height: clamp(510px, 70dvh, 620px);
+      background: linear-gradient(165deg, rgba(10, 42, 29, 0.95) 0%, rgba(4, 21, 14, 0.98) 55%, rgba(3, 14, 9, 0.99) 100%);
+      border: 1.5px solid rgba(245, 215, 116, 0.52);
       border-radius: 26px;
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14);
       overflow: hidden;
-      display: flex;
+      display: none;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 26px 22px;
+      padding: 26px 20px;
       cursor: pointer;
 
       opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: perspective(1200px) translateX(52px) rotateY(-14deg) scale(0.92);
-      transition: transform 0.6s var(--ease-luxury), opacity 0.5s var(--ease-luxury), visibility 0.5s;
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.45s var(--ease-luxury), opacity 0.4s var(--ease-luxury);
     }
 
     /* Inner Ornamental Royal Border */
@@ -194,36 +197,24 @@
     }
 
     .slide-card.active {
+      display: flex;
       opacity: 1;
-      visibility: visible;
       pointer-events: auto;
-      transform: perspective(1200px) translateX(0) rotateY(0deg) scale(1);
+      transform: translateY(0) scale(1);
       z-index: 5;
     }
 
-    .slide-card.exit-left {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: perspective(1200px) translateX(-56px) rotateY(16deg) scale(0.9);
-      z-index: 1;
-    }
-
+    .slide-card.exit-left,
     .slide-card.exit-right {
+      display: none;
       opacity: 0;
-      visibility: hidden;
       pointer-events: none;
-      transform: perspective(1200px) translateX(56px) rotateY(-16deg) scale(0.9);
-      z-index: 1;
     }
 
     .slide-inner {
       width: 100%;
-      max-height: 100%;
-      overflow-y: auto;
       position: relative;
       z-index: 3;
-      scrollbar-width: none;
       cursor: pointer;
     }
 
@@ -250,9 +241,9 @@
 
     /* Slide 1: Cover Crest */
     .crest-ring {
-      width: 132px;
-      height: 132px;
-      margin: 0 auto 18px;
+      width: 124px;
+      height: 124px;
+      margin: 10px auto 20px;
       border-radius: 50%;
       background: var(--navy-crest);
       border: 2.5px solid var(--gold-bright);
@@ -593,10 +584,10 @@
       font-weight: 600;
     }
 
-    @media (max-width: 420px) {
-      .card-deck { height: min(76vh, 610px); }
-      .slide-card { padding: 20px 16px; }
-      .slide-photo { height: 145px; }
+    @media (max-width: 480px) {
+      .card-deck { height: clamp(470px, 73dvh, 610px); }
+      .slide-card { padding: 18px 15px; }
+      .slide-photo { height: 140px; }
     }
   
     /* Royal Shimmer Sweep Across Active Card */

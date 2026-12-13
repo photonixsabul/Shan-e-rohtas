@@ -414,27 +414,32 @@ body {
   left: 140%;
 }
 
+/* Color-wheel balanced typography on Gold / Yellow buttons & interactive pills:
+   Gold sits on the warm yellow-gold side of the wheel; its deep emerald/forest
+   complement/triadic tone (#061E14 / #04150E) gives crisp, high-contrast ink. */
 .btn-gold {
   background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary) 55%, #b58c1f);
-  color: var(--emerald-void);
+  color: #04150e !important;
+  font-weight: 700;
   box-shadow: var(--shadow-gold);
 }
 
 .btn-gold:hover {
+  color: #03110b !important;
   transform: translateY(-4px) scale(1.02);
   box-shadow: 0 20px 44px rgba(212, 175, 55, 0.45);
 }
 
 .btn-outline-gold {
   border-color: var(--gold-primary);
-  color: var(--gold-bright);
-  background: rgba(212, 175, 55, 0.1);
+  color: var(--gold-bright) !important;
+  background: rgba(6, 30, 20, 0.52);
   backdrop-filter: blur(10px);
 }
 
 .btn-outline-gold:hover {
-  background: var(--gold-primary);
-  color: var(--emerald-void);
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+  color: #04150e !important;
   transform: translateY(-4px);
 }
 
@@ -2123,4 +2128,18 @@ body {
   .chef-exp-list {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* Ensure every gold/yellow filled button, active filter tab, and lightbox control has high-contrast deep emerald ink */
+.filter-btn.active,
+.lightbox-close,
+.lightbox-nav {
+  color: #04150e !important;
+  font-weight: 700;
+}
+
+.social-pill:hover,
+.social-icon-btn:hover {
+  color: #04150e !important;
 }

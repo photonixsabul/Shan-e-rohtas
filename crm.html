@@ -1327,7 +1327,6 @@ function doGet(e) {
     leads: 'ser_crm_leads'
   };
 
-  // Embedded crisp vector crest SVG so logo NEVER appears blank offline, in PDF, or on any device
   var CREST_SVG =
     '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shan-E-Rohtas Crest">' +
       '<defs>' +
@@ -1350,7 +1349,7 @@ function doGet(e) {
     '</svg>';
 
   function renderCrestHtml(imgClass) {
-    return '<img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Crest" class="' + (imgClass || '') + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" />' +
+    return '<img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Crest" class="' + (imgClass || '') + '" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\';" />' +
            '<span style="display:none;width:100%;height:100%;">' + CREST_SVG + '</span>';
   }
 
@@ -1924,7 +1923,6 @@ function doGet(e) {
     renderDocPreview();
   };
 
-  // Always export/print as PDF (never HTML file)
   window.exportAndSharePdf = function() {
     var docType = document.getElementById('doc-type').value || 'QUOTATION';
     var docNo = document.getElementById('doc-number').value.trim() || 'SER-QT-001';
@@ -1938,18 +1936,46 @@ function doGet(e) {
     }, 180);
   };
 
-  window.shareDocOnWhatsApp = function() {\n    var t = computeTotals();\n    var docType = document.getElementById('doc-type').value;\n    var docNo = document.getElementById('doc-number').value.trim() || 'SER-QT-001';\n    var custName = document.getElementById('cust-name').value.trim() || 'Guest';\n    var mode = document.getElementById('doc-mode').value;\n    var slot = document.getElementById('doc-slot').value;\n    var phoneRaw = document.getElementById('cust-phone').value.replace(/\D/g, '');\n    var waPhone = phoneRaw.length === 10 ? ('91' + phoneRaw) : phoneRaw;\n\n    
-    var lines = state.billItems.map(function(it) {\n      return '• ' + it.name + ' x' + it.qty + ' = ₹' + ((Number(it.qty) || 0) * (Number(it.rate) || 0)).toLocaleString('en-IN');\n    }).join('\\n');\n\n    
-    var text = '*' + state.config.bizName + '* (' + docType + ' #' + docNo + ')\n' +\n      'Guest: ' + custName + '\n' +\n      'Booking: ' + mode + '\n' +\n      'Slot: ' + slot + '\n\n' +\n      lines + '\n\n';\n\n    
-    if (t.totalSavings > 0) {\n      text += 'Main Price: ' + formatINR(t.subtotal) + '\n' +\n              'Offer Discount: -' + formatINR(t.totalSavings) + ' (' + t.effectivePct + '% OFF)\n' +\n              'Offer Price: *' + formatINR(t.grand) + '*';\n    
-    } else {\n      text += 'Grand Total: *' + formatINR(t.grand) + '*';\n    }\n\n    
-    if (t.advance > 0) {\n      text += '\nAdvance Paid: ' + formatINR(t.advance) + '\nBalance Due: *' + formatINR(t.balance) + '*';\n    }\n    
-    text += '\n\n' + state.config.bizAddr + '\n' + state.config.bizPhone;\n\n    
-    var url = waPhone\n      ? ('https://wa.me/' + waPhone + '?text=' + encodeURIComponent(text))\n      : ('https://wa.me/?text=' + encodeURIComponent(text));\n    
-    window.open(url, '_blank');\n
+  window.shareDocOnWhatsApp = function() {
+    var t = computeTotals();
+    var docType = document.getElementById('doc-type').value;
+    var docNo = document.getElementById('doc-number').value.trim() || 'SER-QT-001';
+    var custName = document.getElementById('cust-name').value.trim() || 'Guest';
+    var mode = document.getElementById('doc-mode').value;
+    var slot = document.getElementById('doc-slot').value;
+    var phoneRaw = document.getElementById('cust-phone').value.replace(/\D/g, '');
+    var waPhone = phoneRaw.length === 10 ? ('91' + phoneRaw) : phoneRaw;
+
+    var lines = state.billItems.map(function(it) {
+      return '• ' + it.name + ' x' + it.qty + ' = ₹' + ((Number(it.qty) || 0) * (Number(it.rate) || 0)).toLocaleString('en-IN');
+    }).join('\n');
+
+    var text = '*' + state.config.bizName + '* (' + docType + ' #' + docNo + ')\n' +
+      'Guest: ' + custName + '\n' +
+      'Booking: ' + mode + '\n' +
+      'Slot: ' + slot + '\n\n' +
+      lines + '\n\n';
+
+    if (t.totalSavings > 0) {
+      text += 'Main Price: ' + formatINR(t.subtotal) + '\n' +
+              'Offer Discount: -' + formatINR(t.totalSavings) + ' (' + t.effectivePct + '% OFF)\n' +
+              'Offer Price: *' + formatINR(t.grand) + '*';
+    } else {
+      text += 'Grand Total: *' + formatINR(t.grand) + '*';
+    }
+
+    if (t.advance > 0) {
+      text += '\nAdvance Paid: ' + formatINR(t.advance) + '\nBalance Due: *' + formatINR(t.balance) + '*';
+    }
+    text += '\n\n' + state.config.bizAddr + '\n' + state.config.bizPhone;
+
+    var url = waPhone
+      ? ('https://wa.me/' + waPhone + '?text=' + encodeURIComponent(text))
+      : ('https://wa.me/?text=' + encodeURIComponent(text));
+    window.open(url, '_blank');
   };
 
-  \n\n  window.loadRecordToEditor = function(idx, forceInvoice) {
+  window.loadRecordToEditor = function(idx, forceInvoice) {
     var rec = state.records[idx];
     if (!rec) return;
     var nextType = forceInvoice ? 'INVOICE' : rec.type;
@@ -2171,6 +2197,6 @@ function doGet(e) {
     initUi();
   }
 })();
-</script>
+  </script>
 </body>
 </html>

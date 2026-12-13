@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shan-E-Rohtas CRM | Billing, Quotations, Menu &amp; Bookings</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="SHAN-E-ROHTAS.PNG" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --emerald-void: #03110b;
+      --emerald-deep: #061e14;
+      --emerald-mid: #0d3625;
+      --emerald-light: #164f38;
+      --navy-crest: #06182c;
+      --ivory-cream: #faf7f0;
+      --ivory-soft: #f1eadc;
+      --gold-primary: #d4af37;
+      --gold-bright: #f5d774;
+      --gold-pale: #ffefc2;
+      --gold-dark: #947112;
+      --text-light: #f8f5ee;
+      --text-muted-light: #c3d1ca;
+      --text-dark: #14221c;
+      --text-muted-dark: #4a5d54;
+      --border-gold: rgba(245, 215, 116, 0.34);
+      --font-display: 'Cinzel Decorative', Georgia, serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 80% 10%, var(--emerald-mid) 0%, var(--emerald-deep) 48%, var(--emerald-void) 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: min(94%, 1260px);
+      margin: 0 auto;
+    }
+
+    /* PIN Lock Screen */
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 14px;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(7, 30, 20, 0.92);
+      border: 1.5px solid rgba(245, 215, 116, 0.48);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .lock-crest {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: var(--navy-crest);
+      border: 2px solid var(--gold-bright);
+      padding: 4px;
+      overflow: hidden;
+    }
+
+    .lock-crest img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .lock-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+    }
+
+    .lock-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted-light);
+      margin-bottom: 20px;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(245, 215, 116, 0.42);
+      background: rgba(3, 17, 11, 0.85);
+      color: var(--gold-bright);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 8px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .pin-input:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 3px rgba(245, 215, 116, 0.22);
+    }
+
+    .lock-error {
+      color: #ff9f8e;
+      font-size: 0.84rem;
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+
+    .lock-hint {
+      margin-top: 14px;
+      font-size: 0.76rem;
+      color: var(--text-muted-light);
+      opacity: 0.85;
+    }
+
+    /* Top App Header */
+    .crm-app {
+      display: none;
+      padding-bottom: 48px;
+    }
+
+    .crm-app.active {
+      display: block;
+    }
+
+    .crm-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(3, 17, 11, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 12px 0;
+    }
+
+    .crm-topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mini img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold-primary);
+      background: var(--navy-crest);
+      object-fit: cover;
+    }
+
+    .brand-mini h1 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: var(--gold-bright);
+      line-height: 1.15;
+    }
+
+    .brand-mini p {
+      font-size: 0.76rem;
+      color: var(--text-muted-light);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(245, 215, 116, 0.34);
+      color: var(--gold-pale);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Color-wheel high-contrast deep emerald ink on Gold buttons */
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary) 60%, #b58c1f);
+      color: #04150e !important;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.26);
+    }
+
+    .btn-gold:hover {
+      box-shadow: 0 12px 28px rgba(212, 175, 55, 0.42);
+    }
+
+    .btn-outline {
+      background: rgba(13, 54, 37, 0.55);
+      border-color: rgba(245, 215, 116, 0.42);
+      color: var(--gold-bright);
+    }
+
+    .btn-outline:hover {
+      background: rgba(212, 175, 55, 0.18);
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.78rem;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 18px 0 12px;
+      scrollbar-width: none;
+    }
+
+    .tab-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 215, 116, 0.32);
+      background: rgba(7, 30, 20, 0.72);
+      color: var(--text-light);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+      color: #04150e !important;
+      font-weight: 700;
+      border-color: var(--gold-pale);
+    }
+
+    .tab-panel {
+      display: none;
+      padding-top: 12px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* KPI Summary Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: rgba(7, 30, 20, 0.84);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted-light);
+      margin-bottom: 6px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted-light);
+      margin-top: 2px;
+    }
+
+    /* Surface Cards */
+    .panel-card {
+      background: rgba(7, 30, 20, 0.86);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .panel-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted-light);
+      margin-bottom: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 215, 116, 0.34);
+      background: rgba(3, 17, 11, 0.82);
+      color: var(--text-light);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--gold-bright);
+    }
+
+    /* Line Items Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(245, 215, 116, 0.24);
+      margin: 14px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(245, 215, 116, 0.14);
+    }
+
+    th {
+      background: rgba(13, 54, 37, 0.72);
+      color: var(--gold-bright);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .totals-box {
+      max-width: 380px;
+      margin-left: auto;
+      background: rgba(3, 17, 11, 0.72);
+      border: 1px solid rgba(245, 215, 116, 0.3);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-size: 0.9rem;
+      color: var(--text-muted-light);
+    }
+
+    .total-row.grand {
+      border-top: 1px solid rgba(245, 215, 116, 0.35);
+      padding-top: 9px;
+      margin-top: 6px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Printable Document Preview (A4 & 80mm Thermal) */
+    .doc-preview-shell {
+      background: var(--ivory-cream);
+      color: var(--text-dark);
+      border-radius: 18px;
+      padding: 26px;
+      border: 2px solid var(--gold-primary);
+      max-width: 820px;
+      margin: 18px auto 0;
+    }
+
+    .doc-preview-shell.thermal-mode {
+      max-width: 320px;
+      padding: 16px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid #061e14;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .doc-brand {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: #061e14;
+    }
+
+    .doc-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted-dark);
+      text-align: right;
+    }
+
+    .thermal-mode .doc-meta {
+      text-align: left;
+    }
+
+    .doc-table {
+      min-width: 100% !important;
+      margin: 12px 0;
+    }
+
+    .doc-table th {
+      background: #061e14;
+      color: var(--gold-bright);
+    }
+
+    .doc-table td {
+      color: var(--text-dark);
+      border-bottom: 1px solid #dfd7c6;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--gold-bright);
+      border: 1px solid rgba(245, 215, 116, 0.35);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      background: #061e14;
+      color: var(--gold-bright);
+      border: 1.5px solid var(--gold-bright);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid, .grid-2, .grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #14221c !important;
+      }
+      .crm-topbar, .tab-bar, .no-print, .toast {
+        display: none !important;
+      }
+      .crm-app {
+        display: block !important;
+        padding: 0 !important;
+      }
+      .tab-panel:not(.active) {
+        display: none !important;
+      }
+      .panel-card:not(.print-target) {
+        display: none !important;
+      }
+      .print-target {
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .doc-preview-shell {
+        max-width: 100% !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PIN Lock Screen -->
+  <section id="lock-screen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-crest">
+        <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Crest" />
+      </div>
+      <div class="lock-title">SHAN-E-ROHTAS</div>
+      <p class="lock-sub">Restaurant &amp; AC Party Hall CRM • Sasaram</p>
+      <form id="pin-form">
+        <input type="password" id="pin-input" class="pin-input" maxlength="8" inputmode="numeric" placeholder="••••" required autocomplete="off" />
+        <div id="lock-error" class="lock-error"></div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">Unlock CRM Desk</button>
+      </form>
+      <p class="lock-hint">Default PIN: <strong>2612</strong> (change anytime inside Settings tab)</p>
+    </div>
+  </section>
+
+  <!-- Main CRM Workspace -->
+  <main id="crm-app" class="crm-app">
+    <header class="crm-topbar">
+      <div class="container crm-topbar-inner">
+        <div class="brand-mini">
+          <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Logo" />
+          <div>
+            <h1>SHAN-E-ROHTAS CRM</h1>
+            <p>Burhan Mor, Sasaram • +91 7042566700</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span id="sync-status" class="sync-pill">Local + Sync Ready</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="pullFromSheet()">Pull Sheet</button>
+          <button type="button" id="sync-now-btn" class="btn btn-outline btn-sm" onclick="syncAllToSheet()">Push Sheet</button>
+          <a href="index.html" class="btn btn-outline btn-sm">Website</a>
+          <button type="button" class="btn btn-outline btn-sm" onclick="lockCrm()">Lock</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- Navigation Tabs -->
+      <nav class="tab-bar" aria-label="CRM Sections">
+        <button type="button" class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview &amp; Leads</button>
+        <button type="button" class="tab-btn" data-tab="billing" onclick="switchTab('billing')">Billing &amp; Quotation</button>
+        <button type="button" class="tab-btn" data-tab="menu" onclick="switchTab('menu')">Menu &amp; Packages</button>
+        <button type="button" class="tab-btn" data-tab="records" onclick="switchTab('records')">Saved Bills &amp; Quotes</button>
+        <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">Sheet &amp; Tax Settings</button>
+      </nav>
+
+      <!-- TAB 1: OVERVIEW & LEADS -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Billed Amount</div>
+            <div class="kpi-val" id="kpi-billed">₹0</div>
+            <div class="kpi-sub" id="kpi-inv-count">0 Invoices</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Party Hall Quotations</div>
+            <div class="kpi-val" id="kpi-quotes-amt">₹0</div>
+            <div class="kpi-sub" id="kpi-quotes-count">0 Quotations</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Website &amp; Walk-in Leads</div>
+            <div class="kpi-val" id="kpi-leads-count">0</div>
+            <div class="kpi-sub">Table &amp; Hall Inquiries</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Menu &amp; Packages</div>
+            <div class="kpi-val" id="kpi-menu-count">0</div>
+            <div class="kpi-sub">Active Items &amp; Hall Plates</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">Add Walk-in / Phone Booking Lead</div>
+          <p class="panel-desc">Website (`contact.html`) se aane wali inquiries yahan automatically show hoti hain; phone/walk-in inquiries bhi yahin add kar sakte hain.</p>
+          <form id="lead-form" class="grid-3" onsubmit="addManualLead(event)">
+            <div class="field">
+              <label>Guest Name</label>
+              <input type="text" id="lead-name" required placeholder="Guest full name" />
+            </div>
+            <div class="field">
+              <label>Mobile / WhatsApp</label>
+              <input type="tel" id="lead-phone" required placeholder="e.g. 9876543210" />
+            </div>
+            <div class="field">
+              <label>Service Type</label>
+              <select id="lead-service">
+                <option value="Family Table Reservation">Family Table Reservation</option>
+                <option value="AC Party Hall Booking">AC Party Hall Booking (Up to 500 Guests)</option>
+                <option value="Birthday Party + Kids Zone">Birthday Party + Kids Zone Combo</option>
+                <option value="Group Lunch / Dinner">Group Lunch / Dinner</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Seating / Zone</label>
+              <select id="lead-seating">
+                <option value="AC Family Dining">AC Family Dining</option>
+                <option value="Outdoor Courtyard">Outdoor Courtyard</option>
+                <option value="AC Party Hall">AC Party Hall</option>
+                <option value="Near Kids Play Zone">Near Kids Play Zone</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Preferred Date &amp; Slot</label>
+              <input type="text" id="lead-date-slot" placeholder="2026-12-28 • Dinner (7:30 PM - 10:30 PM)" />
+            </div>
+            <div class="field">
+              <label>Guests &amp; Notes</label>
+              <input type="text" id="lead-notes" placeholder="e.g. 25 guests, birthday cake" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-gold" style="align-self:flex-start;">+ Save Lead</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">Recent Bookings &amp; Inquiries</div>
+          <p class="panel-desc">Kisi bhi lead ko direct Quotation ya Billing tab mein bhej sakte hain ya status update kar sakte hain.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Guest</th>
+                  <th>Service &amp; Zone</th>
+                  <th>Date &amp; Slot</th>
+                  <th>Guests</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leads-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BILLING & QUOTATION BUILDER -->
+      <section id="tab-billing" class="tab-panel">
+        <div class="panel-card no-print">
+          <div class="panel-title">Invoice &amp; Party Hall Quotation Builder</div>
+          <p class="panel-desc">Restaurant dining bill ya AC Party Hall event quotation banayein. Tax (GST) ko on/off kar sakte hain aur A4 ya 80mm Thermal mode mein print/WhatsApp share kar sakte hain.</p>
+
+          <div class="grid-3">
+            <div class="field">
+              <label>Document Type</label>
+              <select id="doc-type" onchange="renderDocPreview()">
+                <option value="INVOICE">Restaurant / Hall Invoice</option>
+                <option value="QUOTATION">Party Hall / Event Quotation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Document Number</label>
+              <input type="text" id="doc-number" value="SER-INV-001" oninput="renderDocPreview()" />
+            </div>
+            <div class="field">
+              <label>Date</label>
+              <input type="date" id="doc-date" oninput="renderDocPreview()" />
+            </div>
+            <div class="field">
+              <label>Customer / Host Name</label>
+              <input type="text" id="cust-name" placeholder="Enter guest or client name" oninput="renderDocPreview()" />
+            </div>
+            <div class="field">
+              <label>Customer Phone (For WhatsApp)</label>
+              <input type="tel" id="cust-phone" placeholder="e.g. 9876543210" oninput="renderDocPreview()" />
+            </div>
+            <div class="field">
+              <label>Billing / Hall Mode</label>
+              <select id="doc-mode" onchange="renderDocPreview()">
+                <option value="Family Dining">Family Dining</option>
+                <option value="AC Party Hall Event">AC Party Hall Event</option>
+                <option value="Birthday + Kids Zone">Birthday + Kids Zone</option>
+                <option value="Takeaway / Parcel">Takeaway / Parcel</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tax Mode</label>
+              <select id="tax-mode" onchange="renderDocPreview()">
+                <option value="NON_GST">Non-GST / Standard Bill (0% Tax)</option>
+                <option value="GST_5">GST 5% (2.5% CGST + 2.5% SGST)</option>
+                <option value="GST_18">GST 18% (9% CGST + 9% SGST)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Discount (₹)</label>
+              <input type="number" id="doc-discount" min="0" step="1" value="0" oninput="renderDocPreview()" />
+            </div>
+            <div class="field">
+              <label>Advance Received (₹)</label>
+              <input type="number" id="doc-advance" min="0" step="1" value="0" oninput="renderDocPreview()" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="field">
+              <label>Quick Add From Menu / Hall Packages</label>
+              <div style="display:flex; gap:8px;">
+                <select id="menu-quick-select"></select>
+                <button type="button" class="btn btn-outline btn-sm" onclick="addSelectedMenuItem()">+ Add Item</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Or Add Custom Line Item</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="text" id="custom-item-name" placeholder="Item / Hall Package" style="flex:2; min-width:140px;" />
+                <input type="number" id="custom-item-qty" value="1" min="1" style="width:74px;" />
+                <input type="number" id="custom-item-rate" placeholder="Rate ₹" min="0" style="width:100px;" />
+                <button type="button" class="btn btn-outline btn-sm" onclick="addCustomItem()">+ Add</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item / Package</th>
+                  <th style="width:90px;">Qty / Plates</th>
+                  <th style="width:120px;">Rate (₹)</th>
+                  <th style="width:120px;">Amount (₹)</th>
+                  <th style="width:70px;">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="bill-items-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="field" style="margin-top:10px;">
+            <label>Remarks / Event &amp; Menu Notes</label>
+            <input type="text" id="doc-notes" placeholder="e.g. Evening slot 7:30 PM, stage decor & kids zone access" oninput="renderDocPreview()" />
+          </div>
+
+          <div class="totals-box">
+            <div class="total-row"><span>Subtotal</span><strong id="sum-subtotal">₹0</strong></div>
+            <div class="total-row"><span>Discount</span><strong id="sum-discount">- ₹0</strong></div>
+            <div class="total-row"><span>Taxable Amount</span><strong id="sum-taxable">₹0</strong></div>
+            <div class="total-row"><span>CGST</span><strong id="sum-cgst">₹0</strong></div>
+            <div class="total-row"><span>SGST</span><strong id="sum-sgst">₹0</strong></div>
+            <div class="total-row grand"><span>Grand Total</span><strong id="sum-grand">₹0</strong></div>
+            <div class="total-row"><span>Advance Paid</span><strong id="sum-advance">₹0</strong></div>
+            <div class="total-row"><span>Balance Due</span><strong id="sum-balance">₹0</strong></div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn btn-gold" onclick="saveCurrentDocument()">Save to Records &amp; Sheet</button>
+            <button type="button" class="btn btn-outline" onclick="togglePrintFormat()">Format: <span id="print-fmt-label">A4 Sheet</span></button>
+            <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
+            <button type="button" class="btn btn-outline" onclick="shareDocOnWhatsApp()">Share on WhatsApp</button>
+            <button type="button" class="btn btn-outline" onclick="startNewDocument()">New Doc</button>
+          </div>
+        </div>
+
+        <!-- Live Document Preview Card -->
+        <div class="panel-card print-target">
+          <div id="doc-preview-shell" class="doc-preview-shell"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MENU & PARTY HALL PACKAGES -->
+      <section id="tab-menu" class="tab-panel">
+        <div class="panel-card">
+          <div class="panel-title">Add Menu Item or Party Hall Package</div>
+          <p class="panel-desc">Yahan add kiye gaye items aur per-plate hall packages Billing &amp; Quotation tab ke dropdown mein turant available ho jaate hain.</p>
+          <form class="grid-3" onsubmit="addMenuItem(event)">
+            <div class="field">
+              <label>Item / Package Name</label>
+              <input type="text" id="menu-name" required placeholder="e.g. Royal Paneer Tikka or Silver Hall Package" />
+            </div>
+            <div class="field">
+              <label>Category</label>
+              <select id="menu-cat">
+                <option value="Starters & Tandoor">Starters &amp; Tandoor</option>
+                <option value="Main Course & Biryani">Main Course &amp; Biryani</option>
+                <option value="Chinese & Snacks">Chinese &amp; Snacks</option>
+                <option value="Desserts & Beverages">Desserts &amp; Beverages</option>
+                <option value="Party Hall Package">Party Hall Package (Per Plate / Hall)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Rate (₹)</label>
+              <input type="number" id="menu-rate" required min="0" step="1" placeholder="e.g. 280" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-gold" style="align-self:flex-start;">+ Add to Menu</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">Active Menu &amp; Packages</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item / Package</th>
+                  <th>Category</th>
+                  <th>Rate (₹)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="menu-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SAVED BILLS & QUOTATIONS -->
+      <section id="tab-records" class="tab-panel">
+        <div class="panel-card">
+          <div class="panel-title">Saved Invoices &amp; Quotations</div>
+          <p class="panel-desc">Kisi bhi saved bill ya quotation ko dubara load karke print, edit, ya invoice mein convert kar sakte hain.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Doc No.</th>
+                  <th>Type</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Total</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: GOOGLE SHEETS & BUSINESS SETTINGS -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="panel-card">
+          <div class="panel-title">Business, Tax &amp; Google Sheets Sync Settings</div>
+          <p class="panel-desc">Apne business details, PIN, aur Google Apps Script Web App URL yahan save karein. (FSSAI aur GST numbers baad mein ready hone par yahan add kiye ja sakte hain.)</p>
+
+          <form class="grid-2" onsubmit="saveSettings(event)">
+            <div class="field">
+              <label>Business Name</label>
+              <input type="text" id="cfg-biz-name" value="Shan-E-Rohtas" required />
+            </div>
+            <div class="field">
+              <label>Phone / WhatsApp</label>
+              <input type="text" id="cfg-biz-phone" value="+91 7042566700" required />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Address</label>
+              <input type="text" id="cfg-biz-addr" value="Burhan Mor, Near Mahindra Showroom, Sasaram, Rohtas, Bihar 821115" required />
+            </div>
+            <div class="field">
+              <label>FSSAI Number (Optional - Add Later)</label>
+              <input type="text" id="cfg-fssai" placeholder="Leave blank until issued" />
+            </div>
+            <div class="field">
+              <label>GSTIN (Optional - Add Later)</label>
+              <input type="text" id="cfg-gstin" placeholder="Leave blank until issued" />
+            </div>
+            <div class="field">
+              <label>CRM Unlock PIN</label>
+              <input type="text" id="cfg-pin" value="2612" maxlength="8" required />
+            </div>
+            <div class="field">
+              <label>Google Apps Script Web App URL (Optional Cloud Sync)</label>
+              <input type="url" id="cfg-webhook" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <div class="action-row">
+                <button type="submit" class="btn btn-gold">Save Settings</button>
+                <button type="button" class="btn btn-outline" onclick="copyAppsScriptCode()">Copy Google Apps Script Code</button>
+                <button type="button" class="btn btn-outline" onclick="exportJsonBackup()">Download JSON Backup</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">Google Apps Script Setup Guide (Clean Structured Sheets)</div>
+          <p class="panel-desc">Yeh script aapki Google Sheet mein 3 saaf tabs (<strong>Leads</strong>, <strong>Documents</strong>, aur <strong>Menu</strong>) proper columns ke saath automatically banata hai aur 2-way sync (Push &amp; Pull) support karta hai.<br>1. Google Drive mein ek nayi Google Sheet banayein (naam: <strong>Shan-E-Rohtas CRM</strong>).<br>2. Sheet mein <strong>Extensions &gt; Apps Script</strong> kholein, purana code hata kar neeche wala code paste karein aur Save karein.<br>3. <strong>Deploy &gt; New deployment &gt; Web app</strong> par click karein, <em>Execute as: Me</em> aur <em>Who has access: Anyone</em> chunein, aur Deploy karke Web App URL upar paste karein.</p>
+          <pre id="apps-script-box" style="background:#03110b; color:#ffefc2; padding:16px; border-radius:14px; overflow-x:auto; font-size:0.78rem; border:1px solid rgba(245,215,116,0.28);">function getOrCreateSheet(ss, name, headers) {
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(headers);
+    sh.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+  }
+  return sh;
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  var action = body.action || '';
+  var data = body.data || body;
+
+  var leadsSh = getOrCreateSheet(ss, 'Leads', ['Timestamp', 'ID', 'Name', 'Phone', 'Service', 'Seating', 'Date', 'Slot', 'Guests', 'Notes', 'Status', 'Source']);
+  var docsSh = getOrCreateSheet(ss, 'Documents', ['Timestamp', 'DocNo', 'Type', 'Date', 'Customer', 'Phone', 'Mode', 'TaxMode', 'Discount', 'Advance', 'GrandTotal', 'Notes', 'ItemsJSON']);
+  var menuSh = getOrCreateSheet(ss, 'Menu', ['ID', 'Name', 'Category', 'Rate']);
+
+  if (action === 'add_lead' && data.lead) {
+    var l = data.lead;
+    leadsSh.appendRow([new Date(), l.id || '', l.name || '', l.phone || '', l.service || '', l.seating || '', l.date || '', l.slot || '', l.guests || 1, l.notes || '', l.status || 'New Inquiry', l.source || 'Website']);
+  } else if (action === 'save_document' && data.document) {
+    var d = data.document;
+    docsSh.appendRow([new Date(), d.number || '', d.type || '', d.date || '', d.custName || '', d.custPhone || '', d.mode || '', d.taxMode || '', d.discount || 0, d.advance || 0, d.grand || 0, d.notes || '', JSON.stringify(d.items || [])]);
+  } else if (action === 'full_snapshot') {
+    if (Array.isArray(data.leads)) {
+      leadsSh.clearContents();
+      leadsSh.appendRow(['Timestamp', 'ID', 'Name', 'Phone', 'Service', 'Seating', 'Date', 'Slot', 'Guests', 'Notes', 'Status', 'Source']);
+      data.leads.forEach(function(l) {
+        leadsSh.appendRow([l.createdAt || new Date(), l.id || '', l.name || '', l.phone || '', l.service || '', l.seating || '', l.date || '', l.slot || '', l.guests || 1, l.notes || '', l.status || 'New Inquiry', l.source || 'CRM']);
+      });
+    }
+    if (Array.isArray(data.records)) {
+      docsSh.clearContents();
+      docsSh.appendRow(['Timestamp', 'DocNo', 'Type', 'Date', 'Customer', 'Phone', 'Mode', 'TaxMode', 'Discount', 'Advance', 'GrandTotal', 'Notes', 'ItemsJSON']);
+      data.records.forEach(function(d) {
+        docsSh.appendRow([new Date(), d.number || '', d.type || '', d.date || '', d.custName || '', d.custPhone || '', d.mode || '', d.taxMode || '', d.discount || 0, d.advance || 0, d.grand || 0, d.notes || '', JSON.stringify(d.items || [])]);
+      });
+    }
+    if (Array.isArray(data.menu)) {
+      menuSh.clearContents();
+      menuSh.appendRow(['ID', 'Name', 'Category', 'Rate']);
+      data.menu.forEach(function(m) {
+        menuSh.appendRow([m.id || '', m.name || '', m.cat || '', m.rate || 0]);
+      });
+    }
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var leadsSh = getOrCreateSheet(ss, 'Leads', ['Timestamp', 'ID', 'Name', 'Phone', 'Service', 'Seating', 'Date', 'Slot', 'Guests', 'Notes', 'Status', 'Source']);
+  var docsSh = getOrCreateSheet(ss, 'Documents', ['Timestamp', 'DocNo', 'Type', 'Date', 'Customer', 'Phone', 'Mode', 'TaxMode', 'Discount', 'Advance', 'GrandTotal', 'Notes', 'ItemsJSON']);
+  var menuSh = getOrCreateSheet(ss, 'Menu', ['ID', 'Name', 'Category', 'Rate']);
+
+  var leadsRows = leadsSh.getDataRange().getValues().slice(1).map(function(r) {
+    return { createdAt: r[0], id: String(r[1]), name: String(r[2]), phone: String(r[3]), service: String(r[4]), seating: String(r[5]), date: String(r[6]), slot: String(r[7]), guests: Number(r[8]) || 1, notes: String(r[9]), status: String(r[10] || 'New Inquiry'), source: String(r[11] || 'Sheet') };
+  });
+
+  var docRows = docsSh.getDataRange().getValues().slice(1).map(function(r) {
+    var items = [];
+    try { items = JSON.parse(r[12] || '[]'); } catch (err) {}
+    return { id: 'doc_' + r[1], number: String(r[1]), type: String(r[2]), date: String(r[3]), custName: String(r[4]), custPhone: String(r[5]), mode: String(r[6]), taxMode: String(r[7]), discount: Number(r[8]) || 0, advance: Number(r[9]) || 0, grand: Number(r[10]) || 0, notes: String(r[11]), items: items };
+  });
+
+  var menuRows = menuSh.getDataRange().getValues().slice(1).map(function(r) {
+    return { id: String(r[0]), name: String(r[1]), cat: String(r[2]), rate: Number(r[3]) || 0 };
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({
+    ok: true,
+    leads: leadsRows,
+    records: docRows,
+    menu: menuRows
+  })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      config: 'ser_crm_config_v1',
+      menu: 'ser_crm_menu_v1',
+      records: 'ser_crm_records_v1',
+      leads: 'ser_crm_leads'
+    };
+
+    const DEFAULT_CONFIG = {
+      bizName: 'Shan-E-Rohtas',
+      bizPhone: '+91 7042566700',
+      bizAddr: 'Burhan Mor, Near Mahindra Showroom, Sasaram, Rohtas, Bihar 821115',
+      fssai: '',
+      gstin: '',
+      pin: '2612',
+      webhook: ''
+    };
+
+    const DEFAULT_MENU = [
+      { id: 'm1', name: 'Paneer Tikka Masala', cat: 'Starters & Tandoor', rate: 260 },
+      { id: 'm2', name: 'Chicken Tandoori / Murgh Starter', cat: 'Starters & Tandoor', rate: 320 },
+      { id: 'm3', name: 'Royal Dum Biryani', cat: 'Main Course & Biryani', rate: 290 },
+      { id: 'm4', name: 'Butter Naan / Tandoori Roti', cat: 'Main Course & Biryani', rate: 45 },
+      { id: 'm5', name: 'AC Party Hall Silver Plate (Per Guest)', cat: 'Party Hall Package', rate: 550 },
+      { id: 'm6', name: 'AC Party Hall Gold Feast (Per Guest)', cat: 'Party Hall Package', rate: 790 }
+    ];
+
+    let state = {
+      config: loadJson(STORAGE_KEYS.config, DEFAULT_CONFIG),
+      menu: loadJson(STORAGE_KEYS.menu, DEFAULT_MENU),
+      records: loadJson(STORAGE_KEYS.records, []),
+      leads: loadJson(STORAGE_KEYS.leads, []),
+      billItems: [
+        { name: 'Paneer Tikka Masala', qty: 2, rate: 260 },
+        { name: 'Royal Dum Biryani', qty: 2, rate: 290 }
+      ],
+      thermalMode: false
+    };
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch (e) {
+        return structuredClone(fallback);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(state.config));
+      localStorage.setItem(STORAGE_KEYS.menu, JSON.stringify(state.menu));
+      localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(state.records));
+      localStorage.setItem(STORAGE_KEYS.leads, JSON.stringify(state.leads));
+      refreshAllViews();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // PIN Lock & Unlock
+    document.getElementById('pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = document.getElementById('pin-input').value.trim();
+      if (entered === String(state.config.pin || '2612')) {
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('crm-app').classList.add('active');
+        document.getElementById('doc-date').value = new Date().toISOString().slice(0, 10);
+        populateSettingsForm();
+        refreshAllViews();
+        pullFromSheet(true);
+        showToast('CRM Unlocked');
+      } else {
+        document.getElementById('lock-error').textContent = 'Invalid PIN. Try again.';
+      }
+    });
+
+    function lockCrm() {
+      document.getElementById('pin-input').value = '';
+      document.getElementById('lock-error').textContent = '';
+      document.getElementById('crm-app').classList.remove('active');
+      document.getElementById('lock-screen').style.display = 'flex';
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tabName));
+      if (tabName === 'billing') renderDocPreview();
+    }
+
+    // KPIs & Leads
+    function addManualLead(e) {
+      e.preventDefault();
+      const lead = {
+        id: 'SER-LEAD-' + Date.now(),
+        createdAt: new Date().toISOString(),
+        name: document.getElementById('lead-name').value.trim(),
+        phone: document.getElementById('lead-phone').value.trim(),
+        service: document.getElementById('lead-service').value,
+        seating: document.getElementById('lead-seating').value,
+        date: document.getElementById('lead-date-slot').value.trim() || 'Flexible',
+        slot: '',
+        guests: 1,
+        notes: document.getElementById('lead-notes').value.trim() || 'Walk-in / Call inquiry',
+        status: 'New Inquiry',
+        source: 'CRM Desk'
+      };
+      state.leads.unshift(lead);
+      e.target.reset();
+      saveState();
+      pushToWebhook('add_lead', { lead });
+      showToast('Lead Saved');
+    }
+
+    function updateLeadStatus(idx, status) {
+      if (!state.leads[idx]) return;
+      state.leads[idx].status = status;
+      saveState();
+      showToast('Lead Status Updated');
+    }
+
+    function convertLeadToDoc(idx, docType) {
+      const lead = state.leads[idx];
+      if (!lead) return;
+      document.getElementById('doc-type').value = docType;
+      document.getElementById('doc-number').value =
+        (docType === 'QUOTATION' ? 'SER-QT-' : 'SER-INV-') + String(state.records.length + 1).padStart(3, '0');
+      document.getElementById('cust-name').value = lead.name || '';
+      document.getElementById('cust-phone').value = lead.phone || '';
+      document.getElementById('doc-notes').value = `${lead.service} • ${lead.seating} • ${lead.date} • ${lead.notes}`;
+      switchTab('billing');
+      renderDocPreview();
+      showToast(`Loaded into ${docType}`);
+    }
+
+    function deleteLead(idx) {
+      state.leads.splice(idx, 1);
+      saveState();
+      showToast('Lead Removed');
+    }
+
+    function renderLeads() {
+      const tbody = document.getElementById('leads-tbody');
+      if (!state.leads.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted-light);">No booking inquiries yet. Website contact form inquiries will appear here automatically.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.leads.map((l, i) => `\n        <tr>\n          <td><strong>${escapeHtml(l.name)}</strong><br><span style="font-size:0.78rem; color:var(--text-muted-light);">${escapeHtml(l.phone)}</span></td>\n          <td>${escapeHtml(l.service)}<br><span class="badge">${escapeHtml(l.seating || 'Dining')}</span></td>\n          <td>${escapeHtml(l.date)}${l.slot ? '<br><span style="font-size:0.78rem; color:var(--gold-pale);">' + escapeHtml(l.slot) + '</span>' : ''}</td>\n          <td>${escapeHtml(l.guests || 1)}</td>\n          <td>\n            <select onchange="updateLeadStatus(${i}, this.value)" style="padding:5px 8px; border-radius:8px; background:#03110b; color:#f5d774; border:1px solid rgba(245,215,116,0.35); font-size:0.8rem;">\n              ${['New Inquiry', 'Follow-up Sent', 'Confirmed', 'Completed', 'Cancelled'].map((st) =>\n                `<option value="${st}" ${l.status === st ? 'selected' : ''}>${st}</option>`\n              ).join('')}\n            </select>\n          </td>\n          <td style="white-space:nowrap;">\n            <button type="button" class="btn btn-outline btn-sm" onclick="convertLeadToDoc(${i}, 'QUOTATION')">Quote</button>\n            <button type="button" class="btn btn-outline btn-sm" onclick="convertLeadToDoc(${i}, 'INVOICE')">Bill</button>\n            <button type="button" class="btn btn-outline btn-sm" onclick="deleteLead(${i})">×</button>\n          </td>\n        </tr>\n      `).join('');
+    }
+
+    // Menu & Packages
+    function addMenuItem(e) {
+      e.preventDefault();
+      state.menu.push({
+        id: 'm_' + Date.now(),
+        name: document.getElementById('menu-name').value.trim(),
+        cat: document.getElementById('menu-cat').value,
+        rate: Number(document.getElementById('menu-rate').value) || 0
+      });
+      e.target.reset();
+      saveState();
+      syncAllToSheet();
+      showToast('Menu Item Added');
+    }
+
+    function deleteMenuItem(idx) {
+      state.menu.splice(idx, 1);
+      saveState();
+      showToast('Menu Item Removed');
+    }
+
+    function renderMenu() {
+      const sel = document.getElementById('menu-quick-select');
+      sel.innerHTML = state.menu.map((m, i) =>
+        `<option value="${i}">${escapeHtml(m.name)} (${formatINR(m.rate)})</option>`
+      ).join('');
+
+      const tbody = document.getElementById('menu-tbody');
+      tbody.innerHTML = state.menu.map((m, i) => `\n        <tr>\n          <td><strong>${escapeHtml(m.name)}</strong></td>\n          <td>${escapeHtml(m.cat)}</td>\n          <td>${formatINR(m.rate)}</td>\n          <td><button type="button" class="btn btn-outline btn-sm" onclick="deleteMenuItem(${i})">Delete</button></td>\n        </tr>\n      `).join('');
+    }
+
+    // Billing & Quotation Items
+    function addSelectedMenuItem() {
+      const idx = Number(document.getElementById('menu-quick-select').value);
+      const item = state.menu[idx];
+      if (!item) return;
+      state.billItems.push({ name: item.name, qty: 1, rate: Number(item.rate) || 0 });
+      renderDocPreview();
+    }
+
+    function addCustomItem() {
+      const name = document.getElementById('custom-item-name').value.trim();
+      const qty = Math.max(1, Number(document.getElementById('custom-item-qty').value) || 1);
+      const rate = Math.max(0, Number(document.getElementById('custom-item-rate').value) || 0);
+      if (!name) {
+        showToast('Enter item or package name');
+        return;
+      }
+      state.billItems.push({ name, qty, rate });
+      document.getElementById('custom-item-name').value = '';
+      document.getElementById('custom-item-qty').value = '1';
+      document.getElementById('custom-item-rate').value = '';
+      renderDocPreview();
+    }
+
+    function updateBillItem(idx, field, val) {
+      if (!state.billItems[idx]) return;
+      if (field === 'name') state.billItems[idx].name = val;
+      if (field === 'qty') state.billItems[idx].qty = Math.max(1, Number(val) || 1);
+      if (field === 'rate') state.billItems[idx].rate = Math.max(0, Number(val) || 0);
+      renderDocPreview();
+    }
+
+    function removeBillItem(idx) {
+      state.billItems.splice(idx, 1);
+      renderDocPreview();
+    }
+
+    function computeTotals() {
+      const subtotal = state.billItems.reduce((sum, it) => sum + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
+      const discount = Math.max(0, Number(document.getElementById('doc-discount').value) || 0);
+      const taxable = Math.max(0, subtotal - discount);
+      const taxMode = document.getElementById('tax-mode').value;
+      const ratePct = taxMode === 'GST_5' ? 5 : taxMode === 'GST_18' ? 18 : 0;
+      const totalTax = (taxable * ratePct) / 100;
+      const cgst = totalTax / 2;
+      const sgst = totalTax / 2;
+      const grand = Math.round(taxable + totalTax);
+      const advance = Math.max(0, Number(document.getElementById('doc-advance').value) || 0);
+      const balance = Math.max(0, grand - advance);
+      return { subtotal, discount, taxable, ratePct, cgst, sgst, grand, advance, balance };
+    }
+
+    function renderDocPreview() {
+      const tbody = document.getElementById('bill-items-tbody');
+      tbody.innerHTML = state.billItems.map((it, i) => `\n        <tr>\n          <td><input type="text" value="${escapeHtml(it.name)}" oninput="updateBillItem(${i}, 'name', this.value)" style="width:100%; padding:7px 10px; border-radius:8px; border:1px solid rgba(245,215,116,0.28); background:#03110b; color:#f8f5ee;" /></td>\n          <td><input type="number" min="1" value="${it.qty}" oninput="updateBillItem(${i}, 'qty', this.value)" style="width:74px; padding:7px 8px; border-radius:8px; border:1px solid rgba(245,215,116,0.28); background:#03110b; color:#f8f5ee;" /></td>\n          <td><input type="number" min="0" value="${it.rate}" oninput="updateBillItem(${i}, 'rate', this.value)" style="width:98px; padding:7px 8px; border-radius:8px; border:1px solid rgba(245,215,116,0.28); background:#03110b; color:#f8f5ee;" /></td>\n          <td><strong>${formatINR((Number(it.qty) || 0) * (Number(it.rate) || 0))}</strong></td>\n          <td><button type="button" class="btn btn-outline btn-sm" onclick="removeBillItem(${i})">×</button></td>\n        </tr>\n      `).join('');
+
+      const t = computeTotals();
+      document.getElementById('sum-subtotal').textContent = formatINR(t.subtotal);
+      document.getElementById('sum-discount').textContent = '- ' + formatINR(t.discount);
+      document.getElementById('sum-taxable').textContent = formatINR(t.taxable);
+      document.getElementById('sum-cgst').textContent = formatINR(t.cgst);
+      document.getElementById('sum-sgst').textContent = formatINR(t.sgst);
+      document.getElementById('sum-grand').textContent = formatINR(t.grand);
+      document.getElementById('sum-advance').textContent = formatINR(t.advance);
+      document.getElementById('sum-balance').textContent = formatINR(t.balance);
+
+      const docType = document.getElementById('doc-type').value;
+      const docNo = document.getElementById('doc-number').value || 'SER-001';
+      const docDate = document.getElementById('doc-date').value || new Date().toISOString().slice(0, 10);
+      const custName = document.getElementById('cust-name').value.trim() || 'Valued Guest';
+      const custPhone = document.getElementById('cust-phone').value.trim();
+      const mode = document.getElementById('doc-mode').value;
+      const notes = document.getElementById('doc-notes').value.trim();
+
+      const shell = document.getElementById('doc-preview-shell');
+      shell.classList.toggle('thermal-mode', state.thermalMode);
+
+      const taxBadges = [
+        state.config.fssai ? `FSSAI: ${escapeHtml(state.config.fssai)}` : '',
+        state.config.gstin ? `GSTIN: ${escapeHtml(state.config.gstin)}` : ''
+      ].filter(Boolean).join(' • ');
+
+      shell.innerHTML = `\n        <div class="doc-header">\n          <div>\n            <div class="doc-brand">${escapeHtml(state.config.bizName)}</div>\n            <div style="font-size:0.82rem; color:#4a5d54;">${escapeHtml(state.config.bizAddr)}</div>\n            <div style="font-size:0.82rem; color:#4a5d54;">Tel / WhatsApp: ${escapeHtml(state.config.bizPhone)}</div>\n            ${taxBadges ? `<div style="font-size:0.78rem; color:#061e14; font-weight:600; margin-top:3px;">${taxBadges}</div>` : ''}\n          </div>\n          <div class="doc-meta">\n            <div><strong style="color:#061e14; font-size:0.95rem;">${docType}</strong></div>\n            <div>No: <strong>${escapeHtml(docNo)}</strong></div>\n            <div>Date: ${escapeHtml(docDate)}</div>\n            <div>Mode: ${escapeHtml(mode)}</div>\n          </div>\n        </div>\n        <div style="margin-bottom:12px; font-size:0.88rem;">\n          <strong>Guest / Client:</strong> ${escapeHtml(custName)}${custPhone ? ` (${escapeHtml(custPhone)})` : ''}\n        </div>\n        <table class="doc-table">\n          <thead>\n            <tr>\n              <th>Particulars</th>\n              <th>Qty</th>\n              <th>Rate</th>\n              <th>Total</th>\n            </tr>\n          </thead>\n          <tbody>\n            ${state.billItems.map((it) => `
+              <tr>
+                <td>${escapeHtml(it.name)}</td>
+                <td>${it.qty}</td>
+                <td>${formatINR(it.rate)}</td>
+                <td>${formatINR((Number(it.qty) || 0) * (Number(it.rate) || 0))}</td>
+              </tr>
+            `).join('')}\n          </tbody>\n        </table>\n        <div style="max-width:300px; margin-left:auto; font-size:0.86rem;">\n          <div style="display:flex; justify-content:space-between; padding:3px 0;"><span>Subtotal</span><span>${formatINR(t.subtotal)}</span></div>\n          ${t.discount > 0 ? `<div style="display:flex; justify-content:space-between; padding:3px 0;"><span>Discount</span><span>-${formatINR(t.discount)}</span></div>` : ''}\n          ${t.ratePct > 0 ? `
+            <div style="display:flex; justify-content:space-between; padding:3px 0;"><span>CGST (${t.ratePct / 2}%)</span><span>${formatINR(t.cgst)}</span></div>
+            <div style="display:flex; justify-content:space-between; padding:3px 0;"><span>SGST (${t.ratePct / 2}%)</span><span>${formatINR(t.sgst)}</span></div>
+          ` : ''}\n          <div style="display:flex; justify-content:space-between; padding:6px 0; margin-top:4px; border-top:1.5px solid #061e14; font-weight:700; font-size:1rem; color:#061e14;">\n            <span>Grand Total</span><span>${formatINR(t.grand)}</span>\n          </div>\n          ${t.advance > 0 ? `
+            <div style="display:flex; justify-content:space-between; padding:2px 0;"><span>Advance</span><span>${formatINR(t.advance)}</span></div>
+            <div style="display:flex; justify-content:space-between; padding:2px 0; font-weight:700;"><span>Balance Due</span><span>${formatINR(t.balance)}</span></div>
+          ` : ''}\n        </div>\n        ${notes ? `<div style="margin-top:12px; font-size:0.82rem; color:#4a5d54;"><strong>Note:</strong> ${escapeHtml(notes)}</div>` : ''}\n        <div style="margin-top:16px; text-align:center; font-size:0.78rem; color:#4a5d54; border-top:1px dashed #c8bfa8; padding-top:10px;">\n          Thank you for visiting ${escapeHtml(state.config.bizName)} • Sasaram, Rohtas\n        </div>\n      `;
+    }
+
+    function togglePrintFormat() {
+      state.thermalMode = !state.thermalMode;
+      document.getElementById('print-fmt-label').textContent = state.thermalMode ? '80mm Thermal' : 'A4 Sheet';
+      renderDocPreview();
+    }
+
+    function saveCurrentDocument() {
+      const t = computeTotals();
+      const rec = {
+        id: 'doc_' + Date.now(),
+        type: document.getElementById('doc-type').value,
+        number: document.getElementById('doc-number').value.trim() || 'SER-001',
+        date: document.getElementById('doc-date').value || new Date().toISOString().slice(0, 10),
+        custName: document.getElementById('cust-name').value.trim() || 'Valued Guest',
+        custPhone: document.getElementById('cust-phone').value.trim(),
+        mode: document.getElementById('doc-mode').value,
+        taxMode: document.getElementById('tax-mode').value,
+        discount: Number(document.getElementById('doc-discount').value) || 0,
+        advance: Number(document.getElementById('doc-advance').value) || 0,
+        notes: document.getElementById('doc-notes').value.trim(),
+        items: structuredClone(state.billItems),
+        grand: t.grand
+      };
+      state.records.unshift(rec);
+      saveState();
+      pushToWebhook('save_document', { document: rec });
+      showToast(`${rec.type} ${rec.number} Saved`);
+    }
+
+    function startNewDocument() {
+      const docType = document.getElementById('doc-type').value;
+      const prefix = docType === 'QUOTATION' ? 'SER-QT-' : 'SER-INV-';
+      document.getElementById('doc-number').value = prefix + String(state.records.length + 1).padStart(3, '0');
+      document.getElementById('cust-name').value = '';
+      document.getElementById('cust-phone').value = '';
+      document.getElementById('doc-discount').value = '0';
+      document.getElementById('doc-advance').value = '0';
+      document.getElementById('doc-notes').value = '';
+      state.billItems = [{ name: state.menu[0]?.name || 'Special Dish', qty: 1, rate: state.menu[0]?.rate || 250 }];
+      renderDocPreview();
+    }
+
+    function shareDocOnWhatsApp() {
+      const t = computeTotals();
+      const docType = document.getElementById('doc-type').value;
+      const docNo = document.getElementById('doc-number').value.trim() || 'SER-001';
+      const custName = document.getElementById('cust-name').value.trim() || 'Guest';
+      const phoneRaw = document.getElementById('cust-phone').value.replace(/\D/g, '');
+      const waPhone = phoneRaw.length === 10 ? '91' + phoneRaw : phoneRaw;
+
+      const lines = state.billItems.map((it) => `• ${it.name} x${it.qty} = ₹${(Number(it.qty) || 0) * (Number(it.rate) || 0)}`).join('
+');
+      const text = `*${state.config.bizName}* (${docType} #${docNo})\nGuest: ${custName}\n\n${lines}\n\nGrand Total: *${formatINR(t.grand)}*` +
+        (t.advance > 0 ? `\nAdvance: ${formatINR(t.advance)}\nBalance Due: *${formatINR(t.balance)}*` : '') +
+        `\n\n${state.config.bizAddr}\n${state.config.bizPhone}`;
+
+      const url = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+
+    // Saved Records
+    function loadRecordToEditor(idx, forceInvoice) {
+      const rec = state.records[idx];
+      if (!rec) return;
+      const nextType = forceInvoice ? 'INVOICE' : rec.type;
+      document.getElementById('doc-type').value = nextType;
+      document.getElementById('doc-number').value = forceInvoice
+        ? 'SER-INV-' + String(state.records.length + 1).padStart(3, '0')
+        : rec.number;
+      document.getElementById('doc-date').value = rec.date;
+      document.getElementById('cust-name').value = rec.custName;
+      document.getElementById('cust-phone').value = rec.custPhone || '';
+      document.getElementById('doc-mode').value = rec.mode || 'Family Dining';
+      document.getElementById('tax-mode').value = rec.taxMode || 'NON_GST';
+      document.getElementById('doc-discount').value = rec.discount || 0;
+      document.getElementById('doc-advance').value = rec.advance || 0;
+      document.getElementById('doc-notes').value = rec.notes || '';
+      state.billItems = structuredClone(rec.items || []);
+      switchTab('billing');
+      renderDocPreview();
+      showToast('Loaded Record');
+    }
+
+    function deleteRecord(idx) {
+      state.records.splice(idx, 1);
+      saveState();
+      showToast('Record Deleted');
+    }
+
+    function renderRecords() {
+      const tbody = document.getElementById('records-tbody');
+      if (!state.records.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted-light);">No saved bills or quotations yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.records.map((r, i) => `\n        <tr>\n          <td><strong>${escapeHtml(r.number)}</strong></td>\n          <td><span class="badge">${escapeHtml(r.type)}</span></td>\n          <td>${escapeHtml(r.date)}</td>\n          <td>${escapeHtml(r.custName)}</td>\n          <td><strong>${formatINR(r.grand)}</strong></td>\n          <td style="white-space:nowrap;">\n            <button type="button" class="btn btn-outline btn-sm" onclick="loadRecordToEditor(${i}, false)">Open</button>\n            ${r.type === 'QUOTATION' ? `<button type="button" class="btn btn-outline btn-sm" onclick="loadRecordToEditor(${i}, true)">To Bill</button>` : ''}\n            <button type="button" class="btn btn-outline btn-sm" onclick="deleteRecord(${i})">×</button>\n          </td>\n        </tr>\n      `).join('');
+    }
+
+    // Settings & Google Sheets Sync
+    function populateSettingsForm() {
+      document.getElementById('cfg-biz-name').value = state.config.bizName || 'Shan-E-Rohtas';
+      document.getElementById('cfg-biz-phone').value = state.config.bizPhone || '+91 7042566700';
+      document.getElementById('cfg-biz-addr').value = state.config.bizAddr || '';
+      document.getElementById('cfg-fssai').value = state.config.fssai || '';
+      document.getElementById('cfg-gstin').value = state.config.gstin || '';
+      document.getElementById('cfg-pin').value = state.config.pin || '2612';
+      document.getElementById('cfg-webhook').value = state.config.webhook || '';
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      state.config = {
+        bizName: document.getElementById('cfg-biz-name').value.trim() || 'Shan-E-Rohtas',
+        bizPhone: document.getElementById('cfg-biz-phone').value.trim() || '+91 7042566700',
+        bizAddr: document.getElementById('cfg-biz-addr').value.trim(),
+        fssai: document.getElementById('cfg-fssai').value.trim(),
+        gstin: document.getElementById('cfg-gstin').value.trim(),
+        pin: document.getElementById('cfg-pin').value.trim() || '2612',
+        webhook: document.getElementById('cfg-webhook').value.trim()
+      };
+      saveState();
+      renderDocPreview();
+      showToast('Settings Saved');
+    }
+
+    function pushToWebhook(action, data) {
+      if (!state.config.webhook) return;
+      fetch(state.config.webhook, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, data, timestamp: new Date().toISOString() })
+      }).catch(() => {});
+    }
+
+    async function pullFromSheet(silent) {
+      if (!state.config.webhook) {
+        if (!silent) {
+          showToast('Add Google Apps Script URL in Settings first');
+          switchTab('settings');
+        }
+        return;
+      }
+      try {
+        document.getElementById('sync-status').textContent = 'Syncing...';
+        const res = await fetch(state.config.webhook);
+        const json = await res.json();
+        if (json && json.ok) {
+          if (Array.isArray(json.leads) && json.leads.length) state.leads = json.leads;
+          if (Array.isArray(json.records) && json.records.length) state.records = json.records;
+          if (Array.isArray(json.menu) && json.menu.length) state.menu = json.menu;
+          saveState();
+          document.getElementById('sync-status').textContent = 'Sheet Synced';
+          if (!silent) showToast('Pulled Latest Data from Google Sheet');
+        }
+      } catch (err) {
+        document.getElementById('sync-status').textContent = 'Sheet Linked';
+        if (!silent) showToast('Could not read Sheet - check Web App permissions');
+      }
+    }
+
+    function syncAllToSheet() {
+      if (!state.config.webhook) {
+        showToast('Add Google Apps Script URL in Settings first');
+        switchTab('settings');
+        return;
+      }
+      pushToWebhook('full_snapshot', {
+        records: state.records,
+        leads: state.leads,
+        menu: state.menu
+      });
+      document.getElementById('sync-status').textContent = 'Pushed to Sheet';
+      showToast('All Data Synced to Google Sheet');
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById('apps-script-box').textContent;
+      navigator.clipboard?.writeText(code).then(() => showToast('Apps Script Copied'));
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `shan-e-rohtas-crm-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup Downloaded');
+    }
+
+    function refreshAllViews() {
+      const invoices = state.records.filter((r) => r.type === 'INVOICE');
+      const quotes = state.records.filter((r) => r.type === 'QUOTATION');
+      const billedSum = invoices.reduce((s, r) => s + (Number(r.grand) || 0), 0);
+      const quoteSum = quotes.reduce((s, r) => s + (Number(r.grand) || 0), 0);
+
+      document.getElementById('kpi-billed').textContent = formatINR(billedSum);
+      document.getElementById('kpi-inv-count').textContent = `${invoices.length} Invoices`;
+      document.getElementById('kpi-quotes-amt').textContent = formatINR(quoteSum);
+      document.getElementById('kpi-quotes-count').textContent = `${quotes.length} Quotations`;
+      document.getElementById('kpi-leads-count').textContent = String(state.leads.length);
+      document.getElementById('kpi-menu-count').textContent = String(state.menu.length);
+
+      document.getElementById('sync-status').textContent = state.config.webhook ? 'Sheet Linked' : 'Local Storage Ready';
+
+      renderLeads();
+      renderMenu();
+      renderRecords();
+      renderDocPreview();
+    }
+  </script>
+</body>
+</html>

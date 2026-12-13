@@ -1181,15 +1181,16 @@
                 <button type="submit" class="btn btn-gold">Save Settings</button>
                 <button type="button" class="btn btn-outline" onclick="copyAppsScriptCode()">Copy Google Apps Script Code</button>
                 <button type="button" class="btn btn-outline" onclick="exportJsonBackup()">Download JSON Backup</button>
+                <button type="button" class="btn btn-outline" onclick="resetForClientHandover()">Fresh Client Reset</button>
               </div>
             </div>
           </form>
         </div>
 
         <div class="panel-card">
-          <div class="panel-title">Google Apps Script Setup Guide (Clean Structured Sheets)</div>
-          <p class="panel-desc">Yeh script aapki Google Sheet mein 3 saaf tabs (<strong>Leads</strong>, <strong>Documents</strong>, aur <strong>Menu</strong>) proper columns ke saath automatically banata hai aur 2-way sync (Push &amp; Pull) support karta hai.<br>1. Google Drive mein ek nayi Google Sheet banayein (naam: <strong>Shan-E-Rohtas CRM</strong>).<br>2. Sheet mein <strong>Extensions &gt; Apps Script</strong> kholein, purana code hata kar neeche wala code paste karein aur Save karein.<br>3. <strong>Deploy &gt; New deployment &gt; Web app</strong> par click karein, <em>Execute as: Me</em> aur <em>Who has access: Anyone</em> chunein, aur Deploy karke Web App URL upar paste karein.</p>
-          <pre id="apps-script-box" style="background:#03110b; color:#ffefc2; padding:16px; border-radius:14px; overflow-x:auto; font-size:0.78rem; border:1px solid rgba(245,215,116,0.28);">function getOrCreateSheet(ss, name, headers) {
+          <div class="panel-title">Cloud Sync &amp; Data Safety (Owner Only)</div>
+          <p class="panel-desc">Yeh settings tab sirf aapke private CRM PIN unlock ke baad dikhta hai. Jab aap Google Sheet link karna chahein, tab "Copy Google Apps Script Code" par click karke code copy kar sakte hain aur kisi bhi waqt "Download JSON Backup" se apni file save rakh sakte hain.</p>
+          <pre id="apps-script-box" style="display:none;">function getOrCreateSheet(ss, name, headers) {
   var sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
@@ -1199,7 +1200,7 @@
   return sh;
 }
 
-var SECRET_TOKEN = ''; // Set same token here and in CRM Settings; leave empty only before setting token
+var SECRET_TOKEN = '';
 
 function isAuthorized(reqToken) {
   if (!SECRET_TOKEN) return true;
@@ -1287,6 +1288,30 @@ function doGet(e) {
   })).setMimeType(ContentService.MimeType.JSON);
 }</pre>
         </div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title">Client Handover &amp; Quick Guide</div>
+          <p class="panel-desc">Client ko deliver karne se pehle <strong>Fresh Client Reset</strong> daba kar test records/leads saaf karein aur apni required settings save karein. Client ko sirf neeche diya gaya simple flow samjhana kaafi hai:</p>
+          <div class="grid-2" style="gap:12px; font-size:0.86rem; color:var(--text-muted-light);">
+            <div style="background:rgba(3,17,11,0.65); border:1px solid rgba(245,215,116,0.24); border-radius:14px; padding:14px;">
+              <strong style="color:var(--gold-bright); display:block; margin-bottom:4px;">1. Unlock &amp; Lock</strong>
+              PIN daal kar CRM kholein; kaam ke baad top bar se <strong>Lock</strong> dabayein. PIN badalna ho toh Settings mein update karke <strong>Save Settings</strong> karein.
+            </div>
+            <div style="background:rgba(3,17,11,0.65); border:1px solid rgba(245,215,116,0.24); border-radius:14px; padding:14px;">
+              <strong style="color:var(--gold-bright); display:block; margin-bottom:4px;">2. Leads &amp; Full Venue Booking</strong>
+              Walk-in/call leads add karein (date calendar aur slot dropdown se chunein) aur kisi bhi lead ko direct <strong>Quote</strong> ya <strong>Bill</strong> mein bhejein.
+            </div>
+            <div style="background:rgba(3,17,11,0.65); border:1px solid rgba(245,215,116,0.24); border-radius:14px; padding:14px;">
+              <strong style="color:var(--gold-bright); display:block; margin-bottom:4px;">3. Prices &amp; % Offer</strong>
+              Menu aur bill items ke rates kabhi bhi badlein, <strong>Book Complete Shan-E-Rohtas</strong> add karein, aur <strong>Offer Discount (%)</strong> daal kar offer price &amp; savings dekhein.
+            </div>
+            <div style="background:rgba(3,17,11,0.65); border:1px solid rgba(245,215,116,0.24); border-radius:14px; padding:14px;">
+              <strong style="color:var(--gold-bright); display:block; margin-bottom:4px;">4. Save &amp; Share PDF</strong>
+              <strong>Save to Records</strong> se record save karein, aur <strong>Save / Share PDF</strong> ya <strong>WhatsApp Summary</strong> se customer ko bhejein.
+            </div>
+          </div>
+        </div>
+
       </section>
     </div>
   </main>
@@ -1913,61 +1938,18 @@ function doGet(e) {
     }, 180);
   };
 
-  window.shareDocOnWhatsApp = function() {
-    var t = computeTotals();
-    var docType = document.getElementById('doc-type').value;
-    var docNo = document.getElementById('doc-number').value.trim() || 'SER-QT-001';
-    var custName = document.getElementById('cust-name').value.trim() || 'Guest';
-    var mode = document.getElementById('doc-mode').value;
-    var slot = document.getElementById('doc-slot').value;
-    var phoneRaw = document.getElementById('cust-phone').value.replace(/\D/g, '');
-    var waPhone = phoneRaw.length === 10 ? ('91' + phoneRaw) : phoneRaw;
-
-    var lines = state.billItems.map(function(it) {
-      return '• ' + it.name + ' x' + it.qty + ' = ₹' + ((Number(it.qty) || 0) * (Number(it.rate) || 0)).toLocaleString('en-IN');
-    }).join('
-');
-
-    var text = '*' + state.config.bizName + '* (' + docType + ' #' + docNo + ')
-' +
-      'Guest: ' + custName + '
-' +
-      'Booking: ' + mode + '
-' +
-      'Slot: ' + slot + '
-
-' +
-      lines + '
-
-';
-
-    if (t.totalSavings > 0) {
-      text += 'Main Price: ' + formatINR(t.subtotal) + '
-' +
-              'Offer Discount: -' + formatINR(t.totalSavings) + ' (' + t.effectivePct + '% OFF)
-' +
-              'Offer Price: *' + formatINR(t.grand) + '*';
-    } else {
-      text += 'Grand Total: *' + formatINR(t.grand) + '*';
-    }
-
-    if (t.advance > 0) {
-      text += '
-Advance Paid: ' + formatINR(t.advance) + '
-Balance Due: *' + formatINR(t.balance) + '*';
-    }
-    text += '
-
-' + state.config.bizAddr + '
-' + state.config.bizPhone;
-
-    var url = waPhone
-      ? ('https://wa.me/' + waPhone + '?text=' + encodeURIComponent(text))
-      : ('https://wa.me/?text=' + encodeURIComponent(text));
-    window.open(url, '_blank');
+  window.shareDocOnWhatsApp = function() {\n    var t = computeTotals();\n    var docType = document.getElementById('doc-type').value;\n    var docNo = document.getElementById('doc-number').value.trim() || 'SER-QT-001';\n    var custName = document.getElementById('cust-name').value.trim() || 'Guest';\n    var mode = document.getElementById('doc-mode').value;\n    var slot = document.getElementById('doc-slot').value;\n    var phoneRaw = document.getElementById('cust-phone').value.replace(/\D/g, '');\n    var waPhone = phoneRaw.length === 10 ? ('91' + phoneRaw) : phoneRaw;\n\n    
+    var lines = state.billItems.map(function(it) {\n      return '• ' + it.name + ' x' + it.qty + ' = ₹' + ((Number(it.qty) || 0) * (Number(it.rate) || 0)).toLocaleString('en-IN');\n    }).join('\\n');\n\n    
+    var text = '*' + state.config.bizName + '* (' + docType + ' #' + docNo + ')\n' +\n      'Guest: ' + custName + '\n' +\n      'Booking: ' + mode + '\n' +\n      'Slot: ' + slot + '\n\n' +\n      lines + '\n\n';\n\n    
+    if (t.totalSavings > 0) {\n      text += 'Main Price: ' + formatINR(t.subtotal) + '\n' +\n              'Offer Discount: -' + formatINR(t.totalSavings) + ' (' + t.effectivePct + '% OFF)\n' +\n              'Offer Price: *' + formatINR(t.grand) + '*';\n    
+    } else {\n      text += 'Grand Total: *' + formatINR(t.grand) + '*';\n    }\n\n    
+    if (t.advance > 0) {\n      text += '\nAdvance Paid: ' + formatINR(t.advance) + '\nBalance Due: *' + formatINR(t.balance) + '*';\n    }\n    
+    text += '\n\n' + state.config.bizAddr + '\n' + state.config.bizPhone;\n\n    
+    var url = waPhone\n      ? ('https://wa.me/' + waPhone + '?text=' + encodeURIComponent(text))\n      : ('https://wa.me/?text=' + encodeURIComponent(text));\n    
+    window.open(url, '_blank');\n
   };
 
-  window.loadRecordToEditor = function(idx, forceInvoice) {
+  \n\n  window.loadRecordToEditor = function(idx, forceInvoice) {
     var rec = state.records[idx];
     if (!rec) return;
     var nextType = forceInvoice ? 'INVOICE' : rec.type;
@@ -2112,6 +2094,28 @@ Balance Due: *' + formatINR(t.balance) + '*';
         showToast('Apps Script Copied');
       }).catch(function() {});
     }
+  };
+
+  window.resetForClientHandover = function() {
+    state.leads = [];
+    state.records = [];
+    state.billItems = [
+      { name: 'Book Complete Shan-E-Rohtas (Full Venue Exclusive: Dining + AC Hall + Kids Zone)', qty: 1, rate: 45000 }
+    ];
+    var offerPctEl = document.getElementById('offer-pct');
+    var discEl = document.getElementById('doc-discount');
+    var advEl = document.getElementById('doc-advance');
+    var custEl = document.getElementById('cust-name');
+    var phoneEl = document.getElementById('cust-phone');
+    var notesEl = document.getElementById('doc-notes');
+    if (offerPctEl) offerPctEl.value = '0';
+    if (discEl) discEl.value = '0';
+    if (advEl) advEl.value = '0';
+    if (custEl) custEl.value = '';
+    if (phoneEl) phoneEl.value = '';
+    if (notesEl) notesEl.value = '';
+    saveState();
+    showToast('Cleared Test Leads & Records for Client Handover');
   };
 
   window.exportJsonBackup = function() {

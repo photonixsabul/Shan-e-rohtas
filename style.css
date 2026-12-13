@@ -2053,6 +2053,43 @@ body {
   color: var(--text-light);
 }
 
+.chef-leadership-card.no-photo {
+  grid-template-columns: 1fr;
+}
+
+.chef-highlights-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.chef-highlight-tile {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(6, 30, 20, 0.72);
+  border: 1px solid rgba(245, 215, 116, 0.28);
+}
+
+.chef-highlight-tile strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--gold-bright);
+  margin-bottom: 3px;
+}
+
+.chef-highlight-tile span {
+  font-size: 0.8rem;
+  color: var(--text-muted-light);
+}
+
+@media (max-width: 720px) {
+  .chef-highlights-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
 .chef-portrait-wrap {
   border-radius: 16px;
   overflow: hidden;

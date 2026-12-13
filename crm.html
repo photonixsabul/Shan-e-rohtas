@@ -611,7 +611,6 @@
         <div id="lock-error" class="lock-error"></div>
         <button type="submit" class="btn btn-gold" style="width:100%;">Unlock CRM Desk</button>
       </form>
-      <p class="lock-hint">Default PIN: <strong>2612</strong> (change anytime inside Settings tab)</p>
     </div>
   </section>
 
@@ -964,6 +963,10 @@
               <label>Google Apps Script Web App URL (Optional Cloud Sync)</label>
               <input type="url" id="cfg-webhook" placeholder="https://script.google.com/macros/s/.../exec" />
             </div>
+            <div class="field">
+              <label>Secret Sync Token (Prevents Unauthorized Sheet Writes)</label>
+              <input type="text" id="cfg-token" placeholder="Set a private token e.g. SER_SECRET_8211" />
+            </div>
             <div class="field" style="grid-column: 1 / -1;">
               <div class="action-row">
                 <button type="submit" class="btn btn-gold">Save Settings</button>
@@ -987,9 +990,20 @@
   return sh;
 }
 
+var SECRET_TOKEN = ''; // Set same token here and in CRM Settings; leave empty only before setting token
+
+function isAuthorized(reqToken) {
+  if (!SECRET_TOKEN) return true;
+  return String(reqToken || '') === String(SECRET_TOKEN);
+}
+
 function doPost(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  if (!isAuthorized(body.token)) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized token' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   var action = body.action || '';
   var data = body.data || body;
 
@@ -1032,6 +1046,11 @@ function doPost(e) {
 }
 
 function doGet(e) {
+  var reqToken = (e && e.parameter && e.parameter.token) || '';
+  if (!isAuthorized(reqToken)) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized token' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var leadsSh = getOrCreateSheet(ss, 'Leads', ['Timestamp', 'ID', 'Name', 'Phone', 'Service', 'Seating', 'Date', 'Slot', 'Guests', 'Notes', 'Status', 'Source']);
   var docsSh = getOrCreateSheet(ss, 'Documents', ['Timestamp', 'DocNo', 'Type', 'Date', 'Customer', 'Phone', 'Mode', 'TaxMode', 'Discount', 'Advance', 'GrandTotal', 'Notes', 'ItemsJSON']);
@@ -1079,7 +1098,8 @@ function doGet(e) {
       fssai: '',
       gstin: '',
       pin: '2612',
-      webhook: ''
+      webhook: '',
+      token: ''
     };
 
     const DEFAULT_MENU = [
@@ -1103,12 +1123,16 @@ function doGet(e) {
       thermalMode: false
     };
 
+    function cloneData(val) {
+      return JSON.parse(JSON.stringify(val));
+    }
+
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : structuredClone(fallback);
+        return raw ? JSON.parse(raw) : cloneData(fallback);
       } catch (e) {
-        return structuredClone(fallback);
+        return cloneData(fallback);
       }
     }
 
@@ -1139,11 +1163,28 @@ function doGet(e) {
       }[m]));
     }
 
-    // PIN Lock & Unlock
+    // PIN Lock & Unlock with wrong PIN alert & brute-force cooldown
+    let wrongPinAttempts = 0;
+    let pinCooldownUntil = 0;
+
     document.getElementById('pin-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      const errEl = document.getElementById('lock-error');
+      const now = Date.now();
+      if (now < pinCooldownUntil) {
+        const secLeft = Math.ceil((pinCooldownUntil - now) / 1000);
+        const msg = 'Too many wrong PIN attempts. Wait ' + secLeft + 's and try again.';
+        errEl.textContent = msg;
+        showToast(msg);
+        return;
+      }
+
       const entered = document.getElementById('pin-input').value.trim();
-      if (entered === String(state.config.pin || '2612')) {
+      const validPin = String(state.config.pin || '2612');
+      if (entered === validPin) {
+        wrongPinAttempts = 0;
+        pinCooldownUntil = 0;
+        errEl.textContent = '';
         document.getElementById('lock-screen').style.display = 'none';
         document.getElementById('crm-app').classList.add('active');
         document.getElementById('doc-date').value = new Date().toISOString().slice(0, 10);
@@ -1152,7 +1193,20 @@ function doGet(e) {
         pullFromSheet(true);
         showToast('CRM Unlocked');
       } else {
-        document.getElementById('lock-error').textContent = 'Invalid PIN. Try again.';
+        wrongPinAttempts += 1;
+        document.getElementById('pin-input').value = '';
+        if (wrongPinAttempts >= 5) {
+          pinCooldownUntil = Date.now() + 30000;
+          wrongPinAttempts = 0;
+          const lockMsg = 'Wrong PIN 5 times. Locked for 30 seconds.';
+          errEl.textContent = lockMsg;
+          showToast(lockMsg);
+        } else {
+          const left = 5 - wrongPinAttempts;
+          const msg = 'Wrong PIN! Access denied (' + left + ' attempts left).';
+          errEl.textContent = msg;
+          showToast(msg);
+        }
       }
     });
 
@@ -1378,7 +1432,7 @@ function doGet(e) {
         discount: Number(document.getElementById('doc-discount').value) || 0,
         advance: Number(document.getElementById('doc-advance').value) || 0,
         notes: document.getElementById('doc-notes').value.trim(),
-        items: structuredClone(state.billItems),
+        items: cloneData(state.billItems),
         grand: t.grand
       };
       state.records.unshift(rec);
@@ -1408,8 +1462,7 @@ function doGet(e) {
       const phoneRaw = document.getElementById('cust-phone').value.replace(/\D/g, '');
       const waPhone = phoneRaw.length === 10 ? '91' + phoneRaw : phoneRaw;
 
-      const lines = state.billItems.map((it) => `• ${it.name} x${it.qty} = ₹${(Number(it.qty) || 0) * (Number(it.rate) || 0)}`).join('
-');
+      const lines = state.billItems.map((it) => `• ${it.name} x${it.qty} = ₹${(Number(it.qty) || 0) * (Number(it.rate) || 0)}`).join('\n');
       const text = `*${state.config.bizName}* (${docType} #${docNo})\nGuest: ${custName}\n\n${lines}\n\nGrand Total: *${formatINR(t.grand)}*` +
         (t.advance > 0 ? `\nAdvance: ${formatINR(t.advance)}\nBalance Due: *${formatINR(t.balance)}*` : '') +
         `\n\n${state.config.bizAddr}\n${state.config.bizPhone}`;
@@ -1437,7 +1490,7 @@ function doGet(e) {
       document.getElementById('doc-discount').value = rec.discount || 0;
       document.getElementById('doc-advance').value = rec.advance || 0;
       document.getElementById('doc-notes').value = rec.notes || '';
-      state.billItems = structuredClone(rec.items || []);
+      state.billItems = cloneData(rec.items || []);
       switchTab('billing');
       renderDocPreview();
       showToast('Loaded Record');
@@ -1467,6 +1520,7 @@ function doGet(e) {
       document.getElementById('cfg-gstin').value = state.config.gstin || '';
       document.getElementById('cfg-pin').value = state.config.pin || '2612';
       document.getElementById('cfg-webhook').value = state.config.webhook || '';
+      document.getElementById('cfg-token').value = state.config.token || '';
     }
 
     function saveSettings(e) {
@@ -1478,7 +1532,8 @@ function doGet(e) {
         fssai: document.getElementById('cfg-fssai').value.trim(),
         gstin: document.getElementById('cfg-gstin').value.trim(),
         pin: document.getElementById('cfg-pin').value.trim() || '2612',
-        webhook: document.getElementById('cfg-webhook').value.trim()
+        webhook: document.getElementById('cfg-webhook').value.trim(),
+        token: document.getElementById('cfg-token').value.trim()
       };
       saveState();
       renderDocPreview();
@@ -1491,7 +1546,7 @@ function doGet(e) {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, data, timestamp: new Date().toISOString() })
+        body: JSON.stringify({ action, token: state.config.token || '', data, timestamp: new Date().toISOString() })
       }).catch(() => {});
     }
 
@@ -1505,7 +1560,8 @@ function doGet(e) {
       }
       try {
         document.getElementById('sync-status').textContent = 'Syncing...';
-        const res = await fetch(state.config.webhook);
+        const pullUrl = state.config.webhook + (state.config.webhook.indexOf('?') === -1 ? '?' : '&') + 'token=' + encodeURIComponent(state.config.token || '');
+        const res = await fetch(pullUrl);
         const json = await res.json();
         if (json && json.ok) {
           if (Array.isArray(json.leads) && json.leads.length) state.leads = json.leads;

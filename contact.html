@@ -115,9 +115,18 @@
             <label for="guest-service">Booking For</label>
             <select id="guest-service">
               <option value="Family Table Reservation">Family Table Reservation</option>
-              <option value="AC Party Hall Booking">AC Party Hall Booking</option>
-              <option value="Birthday Party + Kids Zone">Birthday Party + Kids Zone</option>
+              <option value="AC Party Hall Booking">AC Party Hall Booking (Up to 500 Guests)</option>
+              <option value="Birthday Party + Kids Zone">Birthday Party + Kids Zone Combo</option>
               <option value="Group Lunch / Dinner">Group Lunch / Dinner</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="guest-seating">Seating / Zone Preference</label>
+            <select id="guest-seating">
+              <option value="AC Family Dining">AC Family Dining</option>
+              <option value="Outdoor Courtyard">Outdoor Courtyard</option>
+              <option value="AC Party Hall">AC Party Hall</option>
+              <option value="Near Kids Play Zone">Near Kids Play Zone</option>
             </select>
           </div>
           <div class="form-group">
@@ -125,12 +134,21 @@
             <input type="date" id="guest-date" required />
           </div>
           <div class="form-group">
+            <label for="guest-slot">Preferred Time Slot</label>
+            <select id="guest-slot">
+              <option value="Lunch (12:00 PM - 3:30 PM)">Lunch (12:00 PM – 3:30 PM)</option>
+              <option value="Evening Snacks & Kids Outing (4:00 PM - 7:00 PM)">Evening Snacks &amp; Kids Outing (4:00 PM – 7:00 PM)</option>
+              <option value="Dinner (7:30 PM - 10:30 PM)" selected>Dinner (7:30 PM – 10:30 PM)</option>
+              <option value="Full / Half-Day Party Hall Event">Full / Half-Day Party Hall Event</option>
+            </select>
+          </div>
+          <div class="form-group">
             <label for="guest-count">Number of Guests</label>
             <input type="number" id="guest-count" min="1" max="500" value="4" required />
           </div>
           <div class="form-group">
             <label for="guest-notes">Special Request</label>
-            <input type="text" id="guest-notes" placeholder="Timing or celebration note" />
+            <input type="text" id="guest-notes" placeholder="Cake, decor, or menu preference" />
           </div>
           <div class="form-group full">
             <button type="submit" class="btn btn-gold" style="width:100%;">Send Booking on WhatsApp</button>

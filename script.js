@@ -185,6 +185,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof gtag === 'function') gtag('event', eventName, params);
   };
 
+  // Optional Google Apps Script Web App URL for live CRM / Google Sheet lead sync
+  const SER_CRM_WEBHOOK_URL = '';
+
   const bookingForm = document.getElementById('whatsapp-booking-form');
   if (bookingForm) {
     bookingForm.addEventListener('submit', (e) => {
@@ -192,13 +195,49 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = document.getElementById('guest-name').value.trim();
       const phone = document.getElementById('guest-phone').value.trim();
       const service = document.getElementById('guest-service').value;
+      const seatingEl = document.getElementById('guest-seating');
+      const seating = seatingEl ? seatingEl.value : 'AC Family Dining';
       const date = document.getElementById('guest-date').value;
+      const slotEl = document.getElementById('guest-slot');
+      const slot = slotEl ? slotEl.value : 'Standard Timing';
       const guests = document.getElementById('guest-count').value;
       const notes = document.getElementById('guest-notes').value.trim();
 
+      const leadPayload = {
+        id: 'SER-LEAD-' + Date.now(),
+        createdAt: new Date().toISOString(),
+        name,
+        phone,
+        service,
+        seating,
+        date,
+        slot,
+        guests: Number(guests) || 1,
+        notes: notes || 'Standard inquiry',
+        status: 'New Inquiry',
+        source: 'Website Contact Form'
+      };
+
+      // Save lead locally so CRM page on same browser/device can import instantly
+      try {
+        const existingLeads = JSON.parse(localStorage.getItem('ser_crm_leads') || '[]');
+        existingLeads.unshift(leadPayload);
+        localStorage.setItem('ser_crm_leads', JSON.stringify(existingLeads));
+      } catch (err) {}
+
+      // Sync to Google Sheets / Apps Script if webhook URL is configured
+      if (SER_CRM_WEBHOOK_URL) {
+        fetch(SER_CRM_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'add_lead', lead: leadPayload })
+        }).catch(() => {});
+      }
+
       trackEvent('generate_lead', {
         event_category: 'booking_form',
-        event_label: service,
+        event_label: `${service} | ${slot}`,
         page_path: window.location.pathname
       });
 
@@ -206,7 +245,9 @@ document.addEventListener('DOMContentLoaded', () => {
                   `Name: ${encodeURIComponent(name)}%0A` +
                   `Phone: ${encodeURIComponent(phone)}%0A` +
                   `Booking For: ${encodeURIComponent(service)}%0A` +
+                  `Seating / Zone: ${encodeURIComponent(seating)}%0A` +
                   `Date: ${encodeURIComponent(date)}%0A` +
+                  `Time Slot: ${encodeURIComponent(slot)}%0A` +
                   `Guests: ${encodeURIComponent(guests)}%0A` +
                   `Details: ${encodeURIComponent(notes || 'Standard inquiry')}`;
 

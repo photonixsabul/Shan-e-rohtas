@@ -1084,6 +1084,7 @@ function doGet(e) {
   <div id="toast" class="toast"></div>
 
   <script>
+
     const STORAGE_KEYS = {
       config: 'ser_crm_config_v1',
       menu: 'ser_crm_menu_v1',
@@ -1628,6 +1629,62 @@ function doGet(e) {
       renderRecords();
       renderDocPreview();
     }
-  </script>
+  
+
+(function() {
+  function unlockNow() {
+    var lockEl = document.getElementById('lock-screen');
+    var appEl = document.getElementById('crm-app');
+    if (lockEl) lockEl.style.display = 'none';
+    if (appEl) {
+      appEl.style.display = 'block';
+      appEl.classList.add('active');
+    }
+  }
+
+  function wirePinForm() {
+    var form = document.getElementById('pin-form');
+    if (!form || form.dataset.wired) return;
+    form.dataset.wired = '1';
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var input = document.getElementById('pin-input');
+      var errEl = document.getElementById('lock-error');
+      var entered = input ? String(input.value || '').trim() : '';
+      var cfgPin = '2612';
+      try {
+        var rawCfg = localStorage.getItem('ser_crm_config_v1');
+        if (rawCfg) {
+          var parsedCfg = JSON.parse(rawCfg);
+          if (parsedCfg && parsedCfg.pin) cfgPin = String(parsedCfg.pin);
+        }
+      } catch (err) {}
+
+      if (entered === cfgPin) {
+        if (errEl) errEl.textContent = '';
+        unlockNow();
+        try {
+          var dEl = document.getElementById('doc-date');
+          if (dEl && !dEl.value) dEl.value = new Date().toISOString().slice(0, 10);
+          if (typeof populateSettingsForm === 'function') populateSettingsForm();
+          if (typeof refreshAllViews === 'function') refreshAllViews();
+          if (typeof pullFromSheet === 'function') pullFromSheet(true);
+          if (typeof showToast === 'function') showToast('CRM Unlocked');
+        } catch (err2) {}
+      } else {
+        if (input) input.value = '';
+        if (errEl) errEl.textContent = 'Wrong PIN! Access denied.';
+        try { if (typeof showToast === 'function') showToast('Wrong PIN! Access denied.'); } catch (err3) {}
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wirePinForm);
+  } else {
+    wirePinForm();
+  }
+})();
+</script>
 </body>
 </html>

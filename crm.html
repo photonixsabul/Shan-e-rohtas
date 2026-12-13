@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="SHAN-E-ROHTAS.PNG" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --emerald-void: #03110b;
@@ -64,7 +64,7 @@
     .lock-card {
       width: 100%;
       max-width: 420px;
-      background: rgba(7, 30, 20, 0.92);
+      background: rgba(7, 30, 20, 0.94);
       border: 1.5px solid rgba(245, 215, 116, 0.48);
       border-radius: 24px;
       padding: 32px 24px;
@@ -73,17 +73,20 @@
     }
 
     .lock-crest {
-      width: 74px;
-      height: 74px;
+      width: 76px;
+      height: 76px;
       border-radius: 50%;
       margin: 0 auto 14px;
       background: var(--navy-crest);
       border: 2px solid var(--gold-bright);
       padding: 4px;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .lock-crest img {
+    .lock-crest img, .lock-crest svg {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -108,7 +111,7 @@
       padding: 14px 16px;
       border-radius: 14px;
       border: 1.5px solid rgba(245, 215, 116, 0.42);
-      background: rgba(3, 17, 11, 0.85);
+      background: rgba(3, 17, 11, 0.88);
       color: var(--gold-bright);
       font-size: 1.25rem;
       font-weight: 700;
@@ -130,13 +133,6 @@
       margin-bottom: 10px;
     }
 
-    .lock-hint {
-      margin-top: 14px;
-      font-size: 0.76rem;
-      color: var(--text-muted-light);
-      opacity: 0.85;
-    }
-
     /* Top App Header */
     .crm-app {
       display: none;
@@ -151,7 +147,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(3, 17, 11, 0.92);
+      background: rgba(3, 17, 11, 0.94);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-gold);
       padding: 12px 0;
@@ -171,13 +167,24 @@
       gap: 12px;
     }
 
-    .brand-mini img {
-      width: 44px;
-      height: 44px;
+    .brand-mini-crest {
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       border: 1.5px solid var(--gold-primary);
       background: var(--navy-crest);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mini-crest img, .brand-mini-crest svg {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
+      border-radius: 50%;
     }
 
     .brand-mini h1 {
@@ -207,8 +214,8 @@
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 600;
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(245, 215, 116, 0.34);
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(245, 215, 116, 0.36);
       color: var(--gold-pale);
     }
 
@@ -232,7 +239,6 @@
       transform: scale(0.98);
     }
 
-    /* Color-wheel high-contrast deep emerald ink on Gold buttons */
     .btn-gold {
       background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary) 60%, #b58c1f);
       color: #04150e !important;
@@ -245,13 +251,13 @@
     }
 
     .btn-outline {
-      background: rgba(13, 54, 37, 0.55);
-      border-color: rgba(245, 215, 116, 0.42);
+      background: rgba(13, 54, 37, 0.6);
+      border-color: rgba(245, 215, 116, 0.44);
       color: var(--gold-bright);
     }
 
     .btn-outline:hover {
-      background: rgba(212, 175, 55, 0.18);
+      background: rgba(212, 175, 55, 0.2);
     }
 
     .btn-sm {
@@ -275,8 +281,8 @@
     .tab-btn {
       padding: 10px 18px;
       border-radius: 999px;
-      border: 1px solid rgba(245, 215, 116, 0.32);
-      background: rgba(7, 30, 20, 0.72);
+      border: 1px solid rgba(245, 215, 116, 0.34);
+      background: rgba(7, 30, 20, 0.78);
       color: var(--text-light);
       font-size: 0.86rem;
       font-weight: 600;
@@ -310,7 +316,7 @@
     }
 
     .kpi-card {
-      background: rgba(7, 30, 20, 0.84);
+      background: rgba(7, 30, 20, 0.88);
       border: 1px solid var(--border-gold);
       border-radius: 18px;
       padding: 18px;
@@ -339,16 +345,17 @@
 
     /* Surface Cards */
     .panel-card {
-      background: rgba(7, 30, 20, 0.86);
+      background: rgba(7, 30, 20, 0.88);
       border: 1px solid var(--border-gold);
-      border-radius: 20px;
-      padding: 22px;
-      margin-bottom: 18px;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
     }
 
     .panel-title {
       font-family: var(--font-serif);
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       color: var(--gold-bright);
       margin-bottom: 6px;
     }
@@ -368,7 +375,7 @@
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      gap: 16px;
     }
 
     .field {
@@ -382,6 +389,7 @@
       font-size: 0.8rem;
       font-weight: 600;
       color: var(--gold-bright);
+      letter-spacing: 0.3px;
     }
 
     .field input,
@@ -390,20 +398,44 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
+      min-height: 46px;
       padding: 11px 14px;
       border-radius: 12px;
-      border: 1px solid rgba(245, 215, 116, 0.34);
-      background: rgba(3, 17, 11, 0.82);
+      border: 1px solid rgba(245, 215, 116, 0.36);
+      background: rgba(3, 17, 11, 0.86);
       color: var(--text-light);
       font-family: var(--font-sans);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       outline: none;
+      color-scheme: dark;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .field input:focus,
     .field select:focus,
     .field textarea:focus {
       border-color: var(--gold-bright);
+      box-shadow: 0 0 0 3px rgba(245, 215, 116, 0.16);
+    }
+
+    .date-slot-row {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 8px;
+    }
+
+    /* Quick Buyout Preset Strip */
+    .buyout-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16), rgba(13, 54, 37, 0.72));
+      border: 1px solid rgba(245, 215, 116, 0.45);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
     }
 
     /* Line Items Table */
@@ -411,7 +443,7 @@
       width: 100%;
       overflow-x: auto;
       border-radius: 14px;
-      border: 1px solid rgba(245, 215, 116, 0.24);
+      border: 1px solid rgba(245, 215, 116, 0.26);
       margin: 14px 0;
     }
 
@@ -429,7 +461,7 @@
     }
 
     th {
-      background: rgba(13, 54, 37, 0.72);
+      background: rgba(13, 54, 37, 0.78);
       color: var(--gold-bright);
       font-weight: 700;
       font-size: 0.78rem;
@@ -438,12 +470,12 @@
     }
 
     .totals-box {
-      max-width: 380px;
+      max-width: 420px;
       margin-left: auto;
-      background: rgba(3, 17, 11, 0.72);
-      border: 1px solid rgba(245, 215, 116, 0.3);
+      background: rgba(3, 17, 11, 0.78);
+      border: 1px solid rgba(245, 215, 116, 0.34);
       border-radius: 16px;
-      padding: 16px;
+      padding: 16px 18px;
       margin-top: 14px;
     }
 
@@ -455,12 +487,17 @@
       color: var(--text-muted-light);
     }
 
+    .total-row.offer-highlight {
+      color: #7ef2b2;
+      font-weight: 600;
+    }
+
     .total-row.grand {
-      border-top: 1px solid rgba(245, 215, 116, 0.35);
+      border-top: 1px solid rgba(245, 215, 116, 0.38);
       padding-top: 9px;
       margin-top: 6px;
-      font-size: 1.08rem;
-      font-weight: 700;
+      font-size: 1.12rem;
+      font-weight: 800;
       color: var(--gold-bright);
     }
 
@@ -468,7 +505,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 18px;
     }
 
     /* Printable & Shareable Document Preview (Royal Emerald & Gold Card + 80mm Thermal) */
@@ -514,19 +551,30 @@
       gap: 14px;
     }
 
-    .doc-crest {
-      width: 58px;
-      height: 58px;
+    .doc-crest-box {
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       border: 2px solid var(--gold-bright);
       background: #06182c;
-      object-fit: cover;
+      overflow: hidden;
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .thermal-mode .doc-crest {
-      width: 42px;
-      height: 42px;
+    .doc-crest-box img, .doc-crest-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .thermal-mode .doc-crest-box {
+      width: 44px;
+      height: 44px;
     }
 
     .doc-brand {
@@ -596,26 +644,6 @@
       text-align: left;
     }
 
-    .doc-terms-box {
-      margin-top: 14px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px dashed #b58c1f;
-      font-size: 0.8rem;
-      color: #2f4038;
-    }
-
-    .doc-meta {
-      font-size: 0.82rem;
-      color: var(--text-muted-dark);
-      text-align: right;
-    }
-
-    .thermal-mode .doc-meta {
-      text-align: left;
-    }
-
     .doc-table {
       min-width: 100% !important;
       margin: 12px 0;
@@ -629,6 +657,27 @@
     .doc-table td {
       color: var(--text-dark);
       border-bottom: 1px solid #dfd7c6;
+    }
+
+    .doc-terms-box {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px dashed #b58c1f;
+      font-size: 0.8rem;
+      color: #2f4038;
+    }
+
+    .offer-pill-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #061e14;
+      color: #f5d774;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
     }
 
     .badge {
@@ -659,15 +708,28 @@
     }
 
     @media (max-width: 900px) {
-      .kpi-grid, .grid-2, .grid-3 {
+      .kpi-grid, .grid-2, .grid-3, .date-slot-row {
         grid-template-columns: minmax(0, 1fr);
+      }
+      .doc-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .doc-meta {
+        text-align: left;
       }
     }
 
     @media print {
-      body {
+      @page {
+        size: auto;
+        margin: 10mm;
+      }
+      html, body {
         background: #ffffff !important;
         color: #14221c !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       .crm-topbar, .tab-bar, .no-print, .toast {
         display: none !important;
@@ -685,13 +747,14 @@
       .print-target {
         background: transparent !important;
         border: none !important;
+        box-shadow: none !important;
         padding: 0 !important;
         margin: 0 !important;
       }
       .doc-preview-shell {
         max-width: 100% !important;
-        border: none !important;
-        padding: 0 !important;
+        margin: 0 auto !important;
+        box-shadow: none !important;
       }
     }
   </style>
@@ -701,9 +764,7 @@
   <!-- PIN Lock Screen -->
   <section id="lock-screen" class="lock-screen">
     <div class="lock-card">
-      <div class="lock-crest">
-        <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Crest" />
-      </div>
+      <div class="lock-crest" id="lock-crest-box"></div>
       <div class="lock-title">SHAN-E-ROHTAS</div>
       <p class="lock-sub">Restaurant &amp; AC Party Hall CRM • Sasaram</p>
       <form id="pin-form">
@@ -719,7 +780,7 @@
     <header class="crm-topbar">
       <div class="container crm-topbar-inner">
         <div class="brand-mini">
-          <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Logo" />
+          <div class="brand-mini-crest" id="topbar-crest-box"></div>
           <div>
             <h1>SHAN-E-ROHTAS CRM</h1>
             <p>Burhan Mor, Sasaram • +91 7042566700</p>
@@ -772,7 +833,7 @@
 
         <div class="panel-card">
           <div class="panel-title">Add Walk-in / Phone Booking Lead</div>
-          <p class="panel-desc">Website (`contact.html`) se aane wali inquiries yahan automatically show hoti hain; phone/walk-in inquiries bhi yahin add kar sakte hain.</p>
+          <p class="panel-desc">Date calendar aur time slot dropdown se seedha chunein (kuch type karne ki zaroorat nahi). Complete Shan-E-Rohtas full venue booking bhi select kar sakte hain.</p>
           <form id="lead-form" class="grid-3" onsubmit="addManualLead(event)">
             <div class="field">
               <label>Guest Name</label>
@@ -789,6 +850,7 @@
                 <option value="AC Party Hall Booking">AC Party Hall Booking (Up to 500 Guests)</option>
                 <option value="Birthday Party + Kids Zone">Birthday Party + Kids Zone Combo</option>
                 <option value="Group Lunch / Dinner">Group Lunch / Dinner</option>
+                <option value="Book Complete Shan-E-Rohtas (Full Venue Buyout)">Book Complete Shan-E-Rohtas (Full Venue Buyout)</option>
               </select>
             </div>
             <div class="field">
@@ -798,11 +860,22 @@
                 <option value="Outdoor Courtyard">Outdoor Courtyard</option>
                 <option value="AC Party Hall">AC Party Hall</option>
                 <option value="Near Kids Play Zone">Near Kids Play Zone</option>
+                <option value="Complete Shan-E-Rohtas (All Zones)">Complete Shan-E-Rohtas (All Zones)</option>
               </select>
             </div>
             <div class="field">
-              <label>Preferred Date &amp; Slot</label>
-              <input type="text" id="lead-date-slot" placeholder="2026-12-28 • Dinner (7:30 PM - 10:30 PM)" />
+              <label>Preferred Date &amp; Time Slot (Tap to Select)</label>
+              <div class="date-slot-row">
+                <input type="date" id="lead-date" required />
+                <select id="lead-slot">
+                  <option value="Lunch (12:00 PM - 3:30 PM)">Lunch (12:00 PM - 3:30 PM)</option>
+                  <option value="Evening Snacks & Kids Outing (4:00 PM - 7:00 PM)">Evening (4:00 PM - 7:00 PM)</option>
+                  <option value="Dinner (7:30 PM - 10:30 PM)" selected>Dinner (7:30 PM - 10:30 PM)</option>
+                  <option value="Half-Day Event (11:00 AM - 4:30 PM)">Half-Day Event (11 AM - 4:30 PM)</option>
+                  <option value="Evening Grand Event (6:00 PM - 11:00 PM)">Evening Event (6 PM - 11 PM)</option>
+                  <option value="Full Day Complete Venue Buyout (11:00 AM - 11:00 PM)">Full Day Complete Venue (11 AM - 11 PM)</option>
+                </select>
+              </div>
             </div>
             <div class="field">
               <label>Guests &amp; Notes</label>
@@ -839,23 +912,32 @@
       <section id="tab-billing" class="tab-panel">
         <div class="panel-card no-print">
           <div class="panel-title">Invoice &amp; Party Hall Quotation Builder</div>
-          <p class="panel-desc">Restaurant dining bill ya AC Party Hall event quotation banayein. Tax (GST) ko on/off kar sakte hain aur A4 ya 80mm Thermal mode mein print/WhatsApp share kar sakte hain.</p>
+          <p class="panel-desc">Dining bill, Party Hall package, ya Complete Shan-E-Rohtas full-venue quotation banayein. Apne hisaab se koi bhi price edit/add karein aur percent (%) offer chalayein.</p>
+
+          <!-- Complete Shan-E-Rohtas Full Venue Quick Preset -->
+          <div class="buyout-strip">
+            <div>
+              <strong style="color:var(--gold-bright); font-size:0.95rem; display:block;">Book Complete Shan-E-Rohtas (Full Venue Exclusive)</strong>
+              <span style="font-size:0.8rem; color:var(--text-muted-light);">Family Dining + AC Party Hall + Kids Play Zone ek saath exclusive event ke liye quotation mein add karein (rate aap kabhi bhi change kar sakte hain).</span>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" onclick="addCompleteVenuePreset()">+ Add Complete Venue Package</button>
+          </div>
 
           <div class="grid-3">
             <div class="field">
               <label>Document Type</label>
               <select id="doc-type" onchange="renderDocPreview()">
+                <option value="QUOTATION">Party Hall / Venue Quotation</option>
                 <option value="INVOICE">Restaurant / Hall Invoice</option>
-                <option value="QUOTATION">Party Hall / Event Quotation</option>
               </select>
             </div>
             <div class="field">
               <label>Document Number</label>
-              <input type="text" id="doc-number" value="SER-INV-001" oninput="renderDocPreview()" />
+              <input type="text" id="doc-number" value="SER-QT-001" oninput="renderDocPreview()" />
             </div>
             <div class="field">
-              <label>Date</label>
-              <input type="date" id="doc-date" oninput="renderDocPreview()" />
+              <label>Event / Bill Date</label>
+              <input type="date" id="doc-date" onchange="renderDocPreview()" />
             </div>
             <div class="field">
               <label>Customer / Host Name</label>
@@ -866,12 +948,23 @@
               <input type="tel" id="cust-phone" placeholder="e.g. 9876543210" oninput="renderDocPreview()" />
             </div>
             <div class="field">
-              <label>Billing / Hall Mode</label>
+              <label>Booking / Venue Mode</label>
               <select id="doc-mode" onchange="renderDocPreview()">
-                <option value="Family Dining">Family Dining</option>
+                <option value="Book Complete Shan-E-Rohtas (Full Venue)">Book Complete Shan-E-Rohtas (Full Venue)</option>
                 <option value="AC Party Hall Event">AC Party Hall Event</option>
+                <option value="Family Dining">Family Dining</option>
                 <option value="Birthday + Kids Zone">Birthday + Kids Zone</option>
                 <option value="Takeaway / Parcel">Takeaway / Parcel</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Event Time Slot (Select)</label>
+              <select id="doc-slot" onchange="renderDocPreview()">
+                <option value="Full Day Exclusive (11:00 AM - 11:00 PM)">Full Day Exclusive (11:00 AM - 11:00 PM)</option>
+                <option value="Evening Grand Slot (6:00 PM - 11:00 PM)">Evening Grand Slot (6:00 PM - 11:00 PM)</option>
+                <option value="Half-Day Morning/Lunch (11:00 AM - 4:30 PM)">Half-Day Morning/Lunch (11:00 AM - 4:30 PM)</option>
+                <option value="Dinner Slot (7:30 PM - 10:30 PM)">Dinner Slot (7:30 PM - 10:30 PM)</option>
+                <option value="Lunch Slot (12:00 PM - 3:30 PM)">Lunch Slot (12:00 PM - 3:30 PM)</option>
               </select>
             </div>
             <div class="field">
@@ -883,29 +976,41 @@
               </select>
             </div>
             <div class="field">
-              <label>Discount (₹)</label>
-              <input type="number" id="doc-discount" min="0" step="1" value="0" oninput="renderDocPreview()" />
-            </div>
-            <div class="field">
               <label>Advance Received (₹)</label>
               <input type="number" id="doc-advance" min="0" step="1" value="0" oninput="renderDocPreview()" />
             </div>
           </div>
 
+          <!-- Offer Percentage & Extra Flat Discount Controls -->
+          <div class="grid-3" style="margin-top:16px;">
+            <div class="field">
+              <label>Offer Name / Label (Optional)</label>
+              <input type="text" id="offer-label" placeholder="e.g. Grand Opening Offer / Festive Offer" value="Special Festive Offer" oninput="renderDocPreview()" />
+            </div>
+            <div class="field">
+              <label>Offer Discount (%)</label>
+              <input type="number" id="offer-pct" min="0" max="100" step="0.5" value="0" placeholder="e.g. 10 or 15" oninput="renderDocPreview()" />
+            </div>
+            <div class="field">
+              <label>Extra Flat Discount (₹)</label>
+              <input type="number" id="doc-discount" min="0" step="1" value="0" placeholder="e.g. 500" oninput="renderDocPreview()" />
+            </div>
+          </div>
+
           <div class="grid-2" style="margin-top:16px;">
             <div class="field">
-              <label>Quick Add From Menu / Hall Packages</label>
+              <label>Quick Add From Menu / Hall / Complete Venue Packages</label>
               <div style="display:flex; gap:8px;">
                 <select id="menu-quick-select"></select>
                 <button type="button" class="btn btn-outline btn-sm" onclick="addSelectedMenuItem()">+ Add Item</button>
               </div>
             </div>
             <div class="field">
-              <label>Or Add Custom Line Item</label>
+              <label>Or Add Custom Item / Venue Charge</label>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <input type="text" id="custom-item-name" placeholder="Item / Hall Package" style="flex:2; min-width:140px;" />
+                <input type="text" id="custom-item-name" placeholder="Package / Item Name" style="flex:2; min-width:140px;" />
                 <input type="number" id="custom-item-qty" value="1" min="1" style="width:74px;" />
-                <input type="number" id="custom-item-rate" placeholder="Rate ₹" min="0" style="width:100px;" />
+                <input type="number" id="custom-item-rate" placeholder="Price ₹" min="0" style="width:105px;" />
                 <button type="button" class="btn btn-outline btn-sm" onclick="addCustomItem()">+ Add</button>
               </div>
             </div>
@@ -915,9 +1020,9 @@
             <table>
               <thead>
                 <tr>
-                  <th>Item / Package</th>
-                  <th style="width:90px;">Qty / Plates</th>
-                  <th style="width:120px;">Rate (₹)</th>
+                  <th>Particulars / Package (Editable)</th>
+                  <th style="width:95px;">Qty / Plates</th>
+                  <th style="width:130px;">Rate ₹ (Editable)</th>
                   <th style="width:120px;">Amount (₹)</th>
                   <th style="width:70px;">Remove</th>
                 </tr>
@@ -928,26 +1033,27 @@
 
           <div class="field" style="margin-top:10px;">
             <label>Remarks / Event &amp; Menu Notes</label>
-            <input type="text" id="doc-notes" placeholder="e.g. Evening slot 7:30 PM, stage decor & kids zone access" oninput="renderDocPreview()" />
+            <input type="text" id="doc-notes" placeholder="e.g. Complete venue booking with stage decor, AC hall, dining & kids play zone" oninput="renderDocPreview()" />
           </div>
 
           <div class="totals-box">
-            <div class="total-row"><span>Subtotal</span><strong id="sum-subtotal">₹0</strong></div>
-            <div class="total-row"><span>Discount</span><strong id="sum-discount">- ₹0</strong></div>
-            <div class="total-row"><span>Taxable Amount</span><strong id="sum-taxable">₹0</strong></div>
-            <div class="total-row"><span>CGST</span><strong id="sum-cgst">₹0</strong></div>
-            <div class="total-row"><span>SGST</span><strong id="sum-sgst">₹0</strong></div>
-            <div class="total-row grand"><span>Grand Total</span><strong id="sum-grand">₹0</strong></div>
+            <div class="total-row"><span>Main Price (Subtotal)</span><strong id="sum-subtotal">₹0</strong></div>
+            <div class="total-row offer-highlight" id="row-offer-pct" style="display:none;"><span id="sum-offer-label">Offer Discount (0%)</span><strong id="sum-offer-amt">- ₹0</strong></div>
+            <div class="total-row" id="row-flat-disc" style="display:none;"><span>Extra Flat Discount</span><strong id="sum-discount">- ₹0</strong></div>
+            <div class="total-row" id="row-total-saved" style="display:none; color:#7ef2b2;"><span>Total Savings</span><strong id="sum-saved">₹0 (0%)</strong></div>
+            <div class="total-row"><span>Offer Price (After Discount)</span><strong id="sum-taxable">₹0</strong></div>
+            <div class="total-row" id="row-cgst" style="display:none;"><span>CGST</span><strong id="sum-cgst">₹0</strong></div>
+            <div class="total-row" id="row-sgst" style="display:none;"><span>SGST</span><strong id="sum-sgst">₹0</strong></div>
+            <div class="total-row grand"><span>Final Payable Total</span><strong id="sum-grand">₹0</strong></div>
             <div class="total-row"><span>Advance Paid</span><strong id="sum-advance">₹0</strong></div>
             <div class="total-row"><span>Balance Due</span><strong id="sum-balance">₹0</strong></div>
           </div>
 
           <div class="action-row">
             <button type="button" class="btn btn-gold" onclick="saveCurrentDocument()">Save to Records &amp; Sheet</button>
-            <button type="button" class="btn btn-gold" onclick="shareDesignedCard()">Share Designed Card</button>
-            <button type="button" class="btn btn-outline" onclick="shareDocOnWhatsApp()">WhatsApp Text</button>
-            <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
-            <button type="button" class="btn btn-outline" onclick="togglePrintFormat()">Format: <span id="print-fmt-label">A4 Sheet</span></button>
+            <button type="button" class="btn btn-gold" onclick="exportAndSharePdf()">Save / Share PDF</button>
+            <button type="button" class="btn btn-outline" onclick="shareDocOnWhatsApp()">WhatsApp Summary</button>
+            <button type="button" class="btn btn-outline" onclick="togglePrintFormat()">Size: <span id="print-fmt-label">A4 Sheet</span></button>
             <button type="button" class="btn btn-outline" onclick="startNewDocument()">New Doc</button>
           </div>
         </div>
@@ -961,43 +1067,45 @@
       <!-- TAB 3: MENU & PARTY HALL PACKAGES -->
       <section id="tab-menu" class="tab-panel">
         <div class="panel-card">
-          <div class="panel-title">Add Menu Item or Party Hall Package</div>
-          <p class="panel-desc">Yahan add kiye gaye items aur per-plate hall packages Billing &amp; Quotation tab ke dropdown mein turant available ho jaate hain.</p>
+          <div class="panel-title">Add Menu Item, Party Hall or Complete Venue Package</div>
+          <p class="panel-desc">Yahan aap apni marzi se kisi bhi item, party hall plate, ya Complete Shan-E-Rohtas buyout ka price add ya edit kar sakte hain.</p>
           <form class="grid-3" onsubmit="addMenuItem(event)">
             <div class="field">
               <label>Item / Package Name</label>
-              <input type="text" id="menu-name" required placeholder="e.g. Royal Paneer Tikka or Silver Hall Package" />
+              <input type="text" id="menu-name" required placeholder="e.g. Complete Shan-E-Rohtas Full Venue Booking" />
             </div>
             <div class="field">
               <label>Category</label>
               <select id="menu-cat">
+                <option value="Complete Venue Buyout">Complete Venue Buyout (Full Shan-E-Rohtas)</option>
+                <option value="Party Hall Package">Party Hall Package (Per Plate / Hall)</option>
                 <option value="Starters & Tandoor">Starters &amp; Tandoor</option>
                 <option value="Main Course & Biryani">Main Course &amp; Biryani</option>
                 <option value="Chinese & Snacks">Chinese &amp; Snacks</option>
                 <option value="Desserts & Beverages">Desserts &amp; Beverages</option>
-                <option value="Party Hall Package">Party Hall Package (Per Plate / Hall)</option>
               </select>
             </div>
             <div class="field">
-              <label>Rate (₹)</label>
-              <input type="number" id="menu-rate" required min="0" step="1" placeholder="e.g. 280" />
+              <label>Rate / Price (₹)</label>
+              <input type="number" id="menu-rate" required min="0" step="1" placeholder="e.g. 55000" />
             </div>
             <div class="field" style="grid-column: 1 / -1;">
-              <button type="submit" class="btn btn-gold" style="align-self:flex-start;">+ Add to Menu</button>
+              <button type="submit" class="btn btn-gold" style="align-self:flex-start;">+ Add Item / Package</button>
             </div>
           </form>
         </div>
 
         <div class="panel-card">
-          <div class="panel-title">Active Menu &amp; Packages</div>
+          <div class="panel-title">Active Menu &amp; Packages (Editable Prices)</div>
+          <p class="panel-desc">Kisi bhi item ka rate seedha table mein badal sakte hain-save automatically ho jayega.</p>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Item / Package</th>
                   <th>Category</th>
-                  <th>Rate (₹)</th>
-                  <th>Action</th>
+                  <th style="width:150px;">Price ₹ (Edit Anytime)</th>
+                  <th style="width:110px;">Action</th>
                 </tr>
               </thead>
               <tbody id="menu-tbody"></tbody>
@@ -1010,7 +1118,7 @@
       <section id="tab-records" class="tab-panel">
         <div class="panel-card">
           <div class="panel-title">Saved Invoices &amp; Quotations</div>
-          <p class="panel-desc">Kisi bhi saved bill ya quotation ko dubara load karke print, edit, ya invoice mein convert kar sakte hain.</p>
+          <p class="panel-desc">Kisi bhi saved bill ya quotation ko dubara load karke PDF save/print, edit, ya invoice mein convert kar sakte hain.</p>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1019,7 +1127,7 @@
                   <th>Type</th>
                   <th>Date</th>
                   <th>Customer</th>
-                  <th>Total</th>
+                  <th>Final Total</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -1109,7 +1217,7 @@ function doPost(e) {
   var data = body.data || body;
 
   var leadsSh = getOrCreateSheet(ss, 'Leads', ['Timestamp', 'ID', 'Name', 'Phone', 'Service', 'Seating', 'Date', 'Slot', 'Guests', 'Notes', 'Status', 'Source']);
-  var docsSh = getOrCreateSheet(ss, 'Documents', ['Timestamp', 'DocNo', 'Type', 'Date', 'Customer', 'Phone', 'Mode', 'TaxMode', 'Discount', 'Advance', 'GrandTotal', 'Notes', 'ItemsJSON']);
+  var docsSh = getOrCreateSheet(ss, 'Documents', ['Timestamp', 'DocNo', 'Type', 'Date', 'Customer', 'Phone', 'Mode', 'TaxMode', 'OfferPct', 'Discount', 'Advance', 'GrandTotal', 'Notes', 'ItemsJSON']);
   var menuSh = getOrCreateSheet(ss, 'Menu', ['ID', 'Name', 'Category', 'Rate']);
 
   if (action === 'add_lead' && data.lead) {
@@ -1117,7 +1225,7 @@ function doPost(e) {
     leadsSh.appendRow([new Date(), l.id || '', l.name || '', l.phone || '', l.service || '', l.seating || '', l.date || '', l.slot || '', l.guests || 1, l.notes || '', l.status || 'New Inquiry', l.source || 'Website']);
   } else if (action === 'save_document' && data.document) {
     var d = data.document;
-    docsSh.appendRow([new Date(), d.number || '', d.type || '', d.date || '', d.custName || '', d.custPhone || '', d.mode || '', d.taxMode || '', d.discount || 0, d.advance || 0, d.grand || 0, d.notes || '', JSON.stringify(d.items || [])]);
+    docsSh.appendRow([new Date(), d.number || '', d.type || '', d.date || '', d.custName || '', d.custPhone || '', d.mode || '', d.taxMode || '', d.offerPct || 0, d.discount || 0, d.advance || 0, d.grand || 0, d.notes || '', JSON.stringify(d.items || [])]);
   } else if (action === 'full_snapshot') {
     if (Array.isArray(data.leads)) {
       leadsSh.clearContents();
@@ -1128,9 +1236,9 @@ function doPost(e) {
     }
     if (Array.isArray(data.records)) {
       docsSh.clearContents();
-      docsSh.appendRow(['Timestamp', 'DocNo', 'Type', 'Date', 'Customer', 'Phone', 'Mode', 'TaxMode', 'Discount', 'Advance', 'GrandTotal', 'Notes', 'ItemsJSON']);
+      docsSh.appendRow(['Timestamp', 'DocNo', 'Type', 'Date', 'Customer', 'Phone', 'Mode', 'TaxMode', 'OfferPct', 'Discount', 'Advance', 'GrandTotal', 'Notes', 'ItemsJSON']);
       data.records.forEach(function(d) {
-        docsSh.appendRow([new Date(), d.number || '', d.type || '', d.date || '', d.custName || '', d.custPhone || '', d.mode || '', d.taxMode || '', d.discount || 0, d.advance || 0, d.grand || 0, d.notes || '', JSON.stringify(d.items || [])]);
+        docsSh.appendRow([new Date(), d.number || '', d.type || '', d.date || '', d.custName || '', d.custPhone || '', d.mode || '', d.taxMode || '', d.offerPct || 0, d.discount || 0, d.advance || 0, d.grand || 0, d.notes || '', JSON.stringify(d.items || [])]);
       });
     }
     if (Array.isArray(data.menu)) {
@@ -1154,7 +1262,7 @@ function doGet(e) {
   }
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var leadsSh = getOrCreateSheet(ss, 'Leads', ['Timestamp', 'ID', 'Name', 'Phone', 'Service', 'Seating', 'Date', 'Slot', 'Guests', 'Notes', 'Status', 'Source']);
-  var docsSh = getOrCreateSheet(ss, 'Documents', ['Timestamp', 'DocNo', 'Type', 'Date', 'Customer', 'Phone', 'Mode', 'TaxMode', 'Discount', 'Advance', 'GrandTotal', 'Notes', 'ItemsJSON']);
+  var docsSh = getOrCreateSheet(ss, 'Documents', ['Timestamp', 'DocNo', 'Type', 'Date', 'Customer', 'Phone', 'Mode', 'TaxMode', 'OfferPct', 'Discount', 'Advance', 'GrandTotal', 'Notes', 'ItemsJSON']);
   var menuSh = getOrCreateSheet(ss, 'Menu', ['ID', 'Name', 'Category', 'Rate']);
 
   var leadsRows = leadsSh.getDataRange().getValues().slice(1).map(function(r) {
@@ -1163,8 +1271,8 @@ function doGet(e) {
 
   var docRows = docsSh.getDataRange().getValues().slice(1).map(function(r) {
     var items = [];
-    try { items = JSON.parse(r[12] || '[]'); } catch (err) {}
-    return { id: 'doc_' + r[1], number: String(r[1]), type: String(r[2]), date: String(r[3]), custName: String(r[4]), custPhone: String(r[5]), mode: String(r[6]), taxMode: String(r[7]), discount: Number(r[8]) || 0, advance: Number(r[9]) || 0, grand: Number(r[10]) || 0, notes: String(r[11]), items: items };
+    try { items = JSON.parse(r[13] || '[]'); } catch (err) {}
+    return { id: 'doc_' + r[1], number: String(r[1]), type: String(r[2]), date: String(r[3]), custName: String(r[4]), custPhone: String(r[5]), mode: String(r[6]), taxMode: String(r[7]), offerPct: Number(r[8]) || 0, discount: Number(r[9]) || 0, advance: Number(r[10]) || 0, grand: Number(r[11]) || 0, notes: String(r[12]), items: items };
   });
 
   var menuRows = menuSh.getDataRange().getValues().slice(1).map(function(r) {
@@ -1179,6 +1287,7 @@ function doGet(e) {
   })).setMimeType(ContentService.MimeType.JSON);
 }</pre>
         </div>
+      </section>
     </div>
   </main>
 
@@ -1188,10 +1297,37 @@ function doGet(e) {
 (function() {
   var STORAGE_KEYS = {
     config: 'ser_crm_config_v1',
-    menu: 'ser_crm_menu_v1',
-    records: 'ser_crm_records_v1',
+    menu: 'ser_crm_menu_v2',
+    records: 'ser_crm_records_v2',
     leads: 'ser_crm_leads'
   };
+
+  // Embedded crisp vector crest SVG so logo NEVER appears blank offline, in PDF, or on any device
+  var CREST_SVG =
+    '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shan-E-Rohtas Crest">' +
+      '<defs>' +
+        '<radialGradient id="serBg" cx="50%" cy="40%" r="60%">' +
+          '<stop offset="0%" stop-color="#144933"/>' +
+          '<stop offset="100%" stop-color="#04150e"/>' +
+        '</radialGradient>' +
+        '<linearGradient id="serGold" x1="0%" y1="0%" x2="100%" y2="100%">' +
+          '<stop offset="0%" stop-color="#ffefc2"/>' +
+          '<stop offset="50%" stop-color="#f5d774"/>' +
+          '<stop offset="100%" stop-color="#b58c1f"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<circle cx="60" cy="60" r="58" fill="url(#serBg)" stroke="url(#serGold)" stroke-width="3"/>' +
+      '<circle cx="60" cy="60" r="51" fill="none" stroke="url(#serGold)" stroke-width="1" stroke-dasharray="3 2"/>' +
+      '<path d="M36 46 L44 33 L53 43 L60 30 L67 43 L76 33 L84 46 Z" fill="url(#serGold)"/>' +
+      '<rect x="36" y="48" width="48" height="3.5" rx="1.75" fill="url(#serGold)"/>' +
+      '<text x="60" y="73" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="22" fill="url(#serGold)" letter-spacing="1.5">SER</text>' +
+      '<text x="60" y="88" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="6.4" fill="#ffefc2" letter-spacing="1.8">SHAN-E-ROHTAS</text>' +
+    '</svg>';
+
+  function renderCrestHtml(imgClass) {
+    return '<img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Crest" class="' + (imgClass || '') + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" />' +
+           '<span style="display:none;width:100%;height:100%;">' + CREST_SVG + '</span>';
+  }
 
   var DEFAULT_CONFIG = {
     bizName: 'Shan-E-Rohtas',
@@ -1205,12 +1341,13 @@ function doGet(e) {
   };
 
   var DEFAULT_MENU = [
-    { id: 'm1', name: 'Paneer Tikka Masala', cat: 'Starters & Tandoor', rate: 260 },
-    { id: 'm2', name: 'Chicken Tandoori / Murgh Starter', cat: 'Starters & Tandoor', rate: 320 },
-    { id: 'm3', name: 'Royal Dum Biryani', cat: 'Main Course & Biryani', rate: 290 },
-    { id: 'm4', name: 'Butter Naan / Tandoori Roti', cat: 'Main Course & Biryani', rate: 45 },
-    { id: 'm5', name: 'AC Party Hall Silver Plate (Per Guest)', cat: 'Party Hall Package', rate: 550 },
-    { id: 'm6', name: 'AC Party Hall Gold Feast (Per Guest)', cat: 'Party Hall Package', rate: 790 }
+    { id: 'm_full', name: 'Book Complete Shan-E-Rohtas (Full Venue Exclusive: Dining + AC Hall + Kids Zone)', cat: 'Complete Venue Buyout', rate: 45000 },
+    { id: 'm1', name: 'AC Party Hall Silver Plate (Per Guest)', cat: 'Party Hall Package', rate: 550 },
+    { id: 'm2', name: 'AC Party Hall Gold Feast (Per Guest)', cat: 'Party Hall Package', rate: 790 },
+    { id: 'm3', name: 'Paneer Tikka Masala', cat: 'Starters & Tandoor', rate: 260 },
+    { id: 'm4', name: 'Chicken Tandoori / Murgh Starter', cat: 'Starters & Tandoor', rate: 320 },
+    { id: 'm5', name: 'Royal Dum Biryani', cat: 'Main Course & Biryani', rate: 290 },
+    { id: 'm6', name: 'Butter Naan / Tandoori Roti', cat: 'Main Course & Biryani', rate: 45 }
   ];
 
   function cloneData(val) {
@@ -1232,8 +1369,7 @@ function doGet(e) {
     records: loadJson(STORAGE_KEYS.records, []),
     leads: loadJson(STORAGE_KEYS.leads, []),
     billItems: [
-      { name: 'Paneer Tikka Masala', qty: 2, rate: 260 },
-      { name: 'Royal Dum Biryani', qty: 2, rate: 290 }
+      { name: 'Book Complete Shan-E-Rohtas (Full Venue Exclusive: Dining + AC Hall + Kids Zone)', qty: 1, rate: 45000 }
     ],
     thermalMode: false
   };
@@ -1270,6 +1406,14 @@ function doGet(e) {
     refreshAllViews();
   }
 
+  function setDefaultDates() {
+    var today = new Date().toISOString().slice(0, 10);
+    var leadDate = document.getElementById('lead-date');
+    var docDate = document.getElementById('doc-date');
+    if (leadDate && !leadDate.value) leadDate.value = today;
+    if (docDate && !docDate.value) docDate.value = today;
+  }
+
   function unlockWorkspace() {
     var lockEl = document.getElementById('lock-screen');
     var appEl = document.getElementById('crm-app');
@@ -1278,10 +1422,7 @@ function doGet(e) {
       appEl.style.display = 'block';
       appEl.classList.add('active');
     }
-    var docDate = document.getElementById('doc-date');
-    if (docDate && !docDate.value) {
-      docDate.value = new Date().toISOString().slice(0, 10);
-    }
+    setDefaultDates();
     populateSettingsForm();
     refreshAllViews();
     pullFromSheet(true);
@@ -1367,8 +1508,8 @@ function doGet(e) {
       phone: document.getElementById('lead-phone').value.trim(),
       service: document.getElementById('lead-service').value,
       seating: document.getElementById('lead-seating').value,
-      date: document.getElementById('lead-date-slot').value.trim() || 'Flexible',
-      slot: '',
+      date: document.getElementById('lead-date').value || new Date().toISOString().slice(0, 10),
+      slot: document.getElementById('lead-slot').value,
       guests: 1,
       notes: document.getElementById('lead-notes').value.trim() || 'Walk-in / Call inquiry',
       status: 'New Inquiry',
@@ -1376,6 +1517,7 @@ function doGet(e) {
     };
     state.leads.unshift(lead);
     if (e && e.target && e.target.reset) e.target.reset();
+    setDefaultDates();
     saveState();
     pushToWebhook('add_lead', { lead: lead });
     showToast('Lead Saved');
@@ -1396,7 +1538,12 @@ function doGet(e) {
       (docType === 'QUOTATION' ? 'SER-QT-' : 'SER-INV-') + String(state.records.length + 1).padStart(3, '0');
     document.getElementById('cust-name').value = lead.name || '';
     document.getElementById('cust-phone').value = lead.phone || '';
-    document.getElementById('doc-notes').value = (lead.service || '') + ' • ' + (lead.seating || '') + ' • ' + (lead.date || '') + ' • ' + (lead.notes || '');
+    if (lead.date) document.getElementById('doc-date').value = lead.date;
+    if (lead.service && lead.service.indexOf('Complete') !== -1) {
+      document.getElementById('doc-mode').value = 'Book Complete Shan-E-Rohtas (Full Venue)';
+      window.addCompleteVenuePreset(true);
+    }
+    document.getElementById('doc-notes').value = (lead.service || '') + ' | ' + (lead.seating || '') + ' | ' + (lead.slot || '') + ' | ' + (lead.notes || '');
     window.switchTab('billing');
     renderDocPreview();
     showToast('Loaded into ' + docType);
@@ -1446,13 +1593,20 @@ function doGet(e) {
     if (e && e.target && e.target.reset) e.target.reset();
     saveState();
     window.syncAllToSheet();
-    showToast('Menu Item Added');
+    showToast('Item / Package Added');
+  };
+
+  window.updateMenuRate = function(idx, val) {
+    if (!state.menu[idx]) return;
+    state.menu[idx].rate = Math.max(0, Number(val) || 0);
+    saveState();
+    showToast('Price Updated');
   };
 
   window.deleteMenuItem = function(idx) {
     state.menu.splice(idx, 1);
     saveState();
-    showToast('Menu Item Removed');
+    showToast('Item Removed');
   };
 
   function renderMenu() {
@@ -1468,11 +1622,26 @@ function doGet(e) {
       return '<tr>' +
         '<td><strong>' + escapeHtml(m.name) + '</strong></td>' +
         '<td>' + escapeHtml(m.cat) + '</td>' +
-        '<td>' + formatINR(m.rate) + '</td>' +
+        '<td><input type="number" min="0" value="' + (Number(m.rate) || 0) + '" onchange="updateMenuRate(' + i + ', this.value)" style="width:120px; padding:7px 10px; border-radius:8px; border:1px solid rgba(245,215,116,0.34); background:#03110b; color:#f5d774; font-weight:700;" /></td>' +
         '<td><button type="button" class="btn btn-outline btn-sm" onclick="deleteMenuItem(' + i + ')">Delete</button></td>' +
       '</tr>';
     }).join('');
   }
+
+  window.addCompleteVenuePreset = function(replaceList) {
+    var venuePkg = state.menu.find(function(m) {
+      return m.cat === 'Complete Venue Buyout' || m.name.indexOf('Complete Shan-E-Rohtas') !== -1;
+    }) || { name: 'Book Complete Shan-E-Rohtas (Full Venue Exclusive: Dining + AC Hall + Kids Zone)', rate: 45000 };
+
+    document.getElementById('doc-mode').value = 'Book Complete Shan-E-Rohtas (Full Venue)';
+    if (replaceList) {
+      state.billItems = [{ name: venuePkg.name, qty: 1, rate: Number(venuePkg.rate) || 45000 }];
+    } else {
+      state.billItems.push({ name: venuePkg.name, qty: 1, rate: Number(venuePkg.rate) || 45000 });
+    }
+    renderDocPreview();
+    if (!replaceList) showToast('Complete Shan-E-Rohtas Package Added');
+  };
 
   window.addSelectedMenuItem = function() {
     var idx = Number(document.getElementById('menu-quick-select').value);
@@ -1514,8 +1683,14 @@ function doGet(e) {
     var subtotal = state.billItems.reduce(function(sum, it) {
       return sum + (Number(it.qty) || 0) * (Number(it.rate) || 0);
     }, 0);
-    var discount = Math.max(0, Number(document.getElementById('doc-discount').value) || 0);
-    var taxable = Math.max(0, subtotal - discount);
+    var offerPct = Math.min(100, Math.max(0, Number(document.getElementById('offer-pct').value) || 0));
+    var offerLabel = (document.getElementById('offer-label').value || '').trim() || 'Special Offer';
+    var offerAmt = Math.round((subtotal * offerPct) / 100);
+    var flatDiscount = Math.max(0, Number(document.getElementById('doc-discount').value) || 0);
+    var totalSavings = Math.min(subtotal, offerAmt + flatDiscount);
+    var effectivePct = subtotal > 0 ? Math.round((totalSavings / subtotal) * 1000) / 10 : 0;
+    var taxable = Math.max(0, subtotal - totalSavings);
+
     var taxMode = document.getElementById('tax-mode').value;
     var ratePct = taxMode === 'GST_5' ? 5 : (taxMode === 'GST_18' ? 18 : 0);
     var totalTax = (taxable * ratePct) / 100;
@@ -1524,7 +1699,23 @@ function doGet(e) {
     var grand = Math.round(taxable + totalTax);
     var advance = Math.max(0, Number(document.getElementById('doc-advance').value) || 0);
     var balance = Math.max(0, grand - advance);
-    return { subtotal: subtotal, discount: discount, taxable: taxable, ratePct: ratePct, cgst: cgst, sgst: sgst, grand: grand, advance: advance, balance: balance };
+
+    return {
+      subtotal: subtotal,
+      offerPct: offerPct,
+      offerLabel: offerLabel,
+      offerAmt: offerAmt,
+      flatDiscount: flatDiscount,
+      totalSavings: totalSavings,
+      effectivePct: effectivePct,
+      taxable: taxable,
+      ratePct: ratePct,
+      cgst: cgst,
+      sgst: sgst,
+      grand: grand,
+      advance: advance,
+      balance: balance
+    };
   }
 
   window.renderDocPreview = function() {
@@ -1534,8 +1725,8 @@ function doGet(e) {
         var amt = (Number(it.qty) || 0) * (Number(it.rate) || 0);
         return '<tr>' +
           '<td><input type="text" value="' + escapeHtml(it.name) + '" oninput="updateBillItem(' + i + ', \'name\', this.value)" style="width:100%; padding:7px 10px; border-radius:8px; border:1px solid rgba(245,215,116,0.28); background:#03110b; color:#f8f5ee;" /></td>' +
-          '<td><input type="number" min="1" value="' + it.qty + '" oninput="updateBillItem(' + i + ', \'qty\', this.value)" style="width:74px; padding:7px 8px; border-radius:8px; border:1px solid rgba(245,215,116,0.28); background:#03110b; color:#f8f5ee;" /></td>' +
-          '<td><input type="number" min="0" value="' + it.rate + '" oninput="updateBillItem(' + i + ', \'rate\', this.value)" style="width:98px; padding:7px 8px; border-radius:8px; border:1px solid rgba(245,215,116,0.28); background:#03110b; color:#f8f5ee;" /></td>' +
+          '<td><input type="number" min="1" value="' + it.qty + '" oninput="updateBillItem(' + i + ', \'qty\', this.value)" style="width:78px; padding:7px 8px; border-radius:8px; border:1px solid rgba(245,215,116,0.28); background:#03110b; color:#f8f5ee;" /></td>' +
+          '<td><input type="number" min="0" value="' + it.rate + '" oninput="updateBillItem(' + i + ', \'rate\', this.value)" style="width:110px; padding:7px 8px; border-radius:8px; border:1px solid rgba(245,215,116,0.28); background:#03110b; color:#f5d774; font-weight:700;" /></td>' +
           '<td><strong>' + formatINR(amt) + '</strong></td>' +
           '<td><button type="button" class="btn btn-outline btn-sm" onclick="removeBillItem(' + i + ')">×</button></td>' +
         '</tr>';
@@ -1544,20 +1735,48 @@ function doGet(e) {
 
     var t = computeTotals();
     document.getElementById('sum-subtotal').textContent = formatINR(t.subtotal);
-    document.getElementById('sum-discount').textContent = '- ' + formatINR(t.discount);
+
+    var rowOffer = document.getElementById('row-offer-pct');
+    if (rowOffer) {
+      rowOffer.style.display = t.offerPct > 0 ? 'flex' : 'none';
+      document.getElementById('sum-offer-label').textContent = t.offerLabel + ' (' + t.offerPct + '% Off)';
+      document.getElementById('sum-offer-amt').textContent = '- ' + formatINR(t.offerAmt);
+    }
+
+    var rowFlat = document.getElementById('row-flat-disc');
+    if (rowFlat) {
+      rowFlat.style.display = t.flatDiscount > 0 ? 'flex' : 'none';
+      document.getElementById('sum-discount').textContent = '- ' + formatINR(t.flatDiscount);
+    }
+
+    var rowSaved = document.getElementById('row-total-saved');
+    if (rowSaved) {
+      rowSaved.style.display = t.totalSavings > 0 ? 'flex' : 'none';
+      document.getElementById('sum-saved').textContent = formatINR(t.totalSavings) + ' (' + t.effectivePct + '%)';
+    }
+
     document.getElementById('sum-taxable').textContent = formatINR(t.taxable);
-    document.getElementById('sum-cgst').textContent = formatINR(t.cgst);
-    document.getElementById('sum-sgst').textContent = formatINR(t.sgst);
+
+    var rowCgst = document.getElementById('row-cgst');
+    var rowSgst = document.getElementById('row-sgst');
+    if (rowCgst && rowSgst) {
+      rowCgst.style.display = t.ratePct > 0 ? 'flex' : 'none';
+      rowSgst.style.display = t.ratePct > 0 ? 'flex' : 'none';
+      document.getElementById('sum-cgst').textContent = formatINR(t.cgst);
+      document.getElementById('sum-sgst').textContent = formatINR(t.sgst);
+    }
+
     document.getElementById('sum-grand').textContent = formatINR(t.grand);
     document.getElementById('sum-advance').textContent = formatINR(t.advance);
     document.getElementById('sum-balance').textContent = formatINR(t.balance);
 
     var docType = document.getElementById('doc-type').value;
-    var docNo = document.getElementById('doc-number').value || 'SER-001';
+    var docNo = document.getElementById('doc-number').value || 'SER-QT-001';
     var docDate = document.getElementById('doc-date').value || new Date().toISOString().slice(0, 10);
     var custName = document.getElementById('cust-name').value.trim() || 'Valued Guest';
     var custPhone = document.getElementById('cust-phone').value.trim();
     var mode = document.getElementById('doc-mode').value;
+    var slot = document.getElementById('doc-slot').value;
     var notes = document.getElementById('doc-notes').value.trim();
 
     var shell = document.getElementById('doc-preview-shell');
@@ -1574,15 +1793,26 @@ function doGet(e) {
       return '<tr><td>' + escapeHtml(it.name) + '</td><td>' + it.qty + '</td><td>' + formatINR(it.rate) + '</td><td>' + formatINR(amt) + '</td></tr>';
     }).join('');
 
-    var docLabel = docType === 'QUOTATION' ? 'EVENT &amp; PARTY HALL QUOTATION' : 'TAX / DINING INVOICE';
+    var docLabel = docType === 'QUOTATION' ? 'EVENT &amp; VENUE QUOTATION' : 'TAX / DINING INVOICE';
     var footerNote = docType === 'QUOTATION'
-      ? 'This quotation is valid for 7 days from issue date. Booking is confirmed upon advance receipt.'
+      ? 'Quotation valid for 7 days from issue date. Booking confirmed upon advance receipt.'
       : 'Thank you for dining and celebrating with ' + escapeHtml(state.config.bizName) + '.';
+
+    var offerSummaryHtml = '';
+    if (t.totalSavings > 0) {
+      offerSummaryHtml =
+        '<div style="display:flex; justify-content:space-between; padding:3px 0; color:#4a5d54;"><span>Main Price</span><span style="text-decoration:line-through;">' + formatINR(t.subtotal) + '</span></div>' +
+        (t.offerPct > 0 ? '<div style="display:flex; justify-content:space-between; padding:3px 0; color:#164f38; font-weight:600;"><span>' + escapeHtml(t.offerLabel) + ' (' + t.offerPct + '% Off)</span><span>- ' + formatINR(t.offerAmt) + '</span></div>' : '') +
+        (t.flatDiscount > 0 ? '<div style="display:flex; justify-content:space-between; padding:3px 0; color:#164f38; font-weight:600;"><span>Special Discount</span><span>- ' + formatINR(t.flatDiscount) + '</span></div>' : '') +
+        '<div style="display:flex; justify-content:space-between; padding:4px 0; font-weight:700; color:#061e14;"><span>Offer Price (You Save ' + formatINR(t.totalSavings) + ' / ' + t.effectivePct + '%)</span><span>' + formatINR(t.taxable) + '</span></div>';
+    } else {
+      offerSummaryHtml = '<div style="display:flex; justify-content:space-between; padding:3px 0;"><span>Subtotal</span><span>' + formatINR(t.subtotal) + '</span></div>';
+    }
 
     shell.innerHTML =
       '<div class="doc-banner">' +
         '<div class="doc-brand-wrap">' +
-          '<img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Crest" class="doc-crest" onerror="this.style.display=\'none\'" />' +
+          '<div class="doc-crest-box">' + renderCrestHtml('') + '</div>' +
           '<div>' +
             '<div class="doc-brand">' + escapeHtml(state.config.bizName) + '</div>' +
             '<div class="doc-tagline">Family Restaurant • AC Party Hall • Kids Zone</div>' +
@@ -1595,22 +1825,21 @@ function doGet(e) {
           '<div class="doc-type-pill">' + docLabel + '</div>' +
           '<div>Doc No: <strong style="color:#f5d774;">' + escapeHtml(docNo) + '</strong></div>' +
           '<div>Date: <strong>' + escapeHtml(docDate) + '</strong></div>' +
-          '<div>Category: ' + escapeHtml(mode) + '</div>' +
+          '<div>Slot: ' + escapeHtml(slot) + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="doc-body-pad">' +
         '<div class="doc-client-strip">' +
-          '<div><span style="font-size:0.74rem; text-transform:uppercase; letter-spacing:1px; color:#947112; font-weight:700; display:block;">Prepared For</span><strong style="font-size:1.02rem; color:#061e14;">' + escapeHtml(custName) + '</strong>' + (custPhone ? ' <span style="color:#4a5d54;">(' + escapeHtml(custPhone) + ')</span>' : '') + '</div>' +
-          '<div style="text-align:right;"><span style="font-size:0.74rem; text-transform:uppercase; letter-spacing:1px; color:#947112; font-weight:700; display:block;">Venue</span><strong style="color:#061e14;">Burhan Mor, Sasaram</strong></div>' +
+          '<div><span style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; color:#947112; font-weight:700; display:block;">Prepared For</span><strong style="font-size:1.02rem; color:#061e14;">' + escapeHtml(custName) + '</strong>' + (custPhone ? ' <span style="color:#4a5d54;">(' + escapeHtml(custPhone) + ')</span>' : '') + '</div>' +
+          '<div style="text-align:right;"><span style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; color:#947112; font-weight:700; display:block;">Booking Mode</span><strong style="color:#061e14;">' + escapeHtml(mode) + '</strong>' + (t.totalSavings > 0 ? '<div style="margin-top:4px;"><span class="offer-pill-badge">' + t.effectivePct + '% OFF APPLIED</span></div>' : '') + '</div>' +
         '</div>' +
         '<table class="doc-table"><thead><tr><th>Particulars / Package</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div style="max-width:310px; margin-left:auto; font-size:0.88rem; background:rgba(255,255,255,0.72); padding:12px 14px; border-radius:12px; border:1px solid rgba(212,175,55,0.35);">' +
-          '<div style="display:flex; justify-content:space-between; padding:3px 0;"><span>Subtotal</span><span>' + formatINR(t.subtotal) + '</span></div>' +
-          (t.discount > 0 ? '<div style="display:flex; justify-content:space-between; padding:3px 0; color:#164f38;"><span>Special Discount</span><span>-' + formatINR(t.discount) + '</span></div>' : '') +
+        '<div style="max-width:340px; margin-left:auto; font-size:0.88rem; background:rgba(255,255,255,0.82); padding:14px 16px; border-radius:14px; border:1px solid rgba(212,175,55,0.42);">' +
+          offerSummaryHtml +
           (t.ratePct > 0 ?
             '<div style="display:flex; justify-content:space-between; padding:3px 0;"><span>CGST (' + (t.ratePct / 2) + '%)</span><span>' + formatINR(t.cgst) + '</span></div>' +
             '<div style="display:flex; justify-content:space-between; padding:3px 0;"><span>SGST (' + (t.ratePct / 2) + '%)</span><span>' + formatINR(t.sgst) + '</span></div>' : '') +
-          '<div style="display:flex; justify-content:space-between; padding:8px 0 4px; margin-top:6px; border-top:1.5px solid #061e14; font-weight:800; font-size:1.05rem; color:#061e14;"><span>Grand Total</span><span>' + formatINR(t.grand) + '</span></div>' +
+          '<div style="display:flex; justify-content:space-between; padding:8px 0 4px; margin-top:6px; border-top:1.5px solid #061e14; font-weight:800; font-size:1.08rem; color:#061e14;"><span>Final Payable Total</span><span>' + formatINR(t.grand) + '</span></div>' +
           (t.advance > 0 ?
             '<div style="display:flex; justify-content:space-between; padding:3px 0; color:#164f38;"><span>Advance Paid</span><span>' + formatINR(t.advance) + '</span></div>' +
             '<div style="display:flex; justify-content:space-between; padding:4px 0; font-weight:700; color:#947112;"><span>Balance Payable</span><span>' + formatINR(t.balance) + '</span></div>' : '') +
@@ -1634,14 +1863,17 @@ function doGet(e) {
     var rec = {
       id: 'doc_' + Date.now(),
       type: document.getElementById('doc-type').value,
-      number: document.getElementById('doc-number').value.trim() || 'SER-001',
+      number: document.getElementById('doc-number').value.trim() || 'SER-QT-001',
       date: document.getElementById('doc-date').value || new Date().toISOString().slice(0, 10),
       custName: document.getElementById('cust-name').value.trim() || 'Valued Guest',
       custPhone: document.getElementById('cust-phone').value.trim(),
       mode: document.getElementById('doc-mode').value,
+      slot: document.getElementById('doc-slot').value,
       taxMode: document.getElementById('tax-mode').value,
-      discount: Number(document.getElementById('doc-discount').value) || 0,
-      advance: Number(document.getElementById('doc-advance').value) || 0,
+      offerLabel: t.offerLabel,
+      offerPct: t.offerPct,
+      discount: t.flatDiscount,
+      advance: t.advance,
       notes: document.getElementById('doc-notes').value.trim(),
       items: cloneData(state.billItems),
       grand: t.grand
@@ -1658,89 +1890,76 @@ function doGet(e) {
     document.getElementById('doc-number').value = prefix + String(state.records.length + 1).padStart(3, '0');
     document.getElementById('cust-name').value = '';
     document.getElementById('cust-phone').value = '';
+    document.getElementById('offer-pct').value = '0';
     document.getElementById('doc-discount').value = '0';
     document.getElementById('doc-advance').value = '0';
     document.getElementById('doc-notes').value = '';
-    var firstItem = state.menu[0] || { name: 'Special Dish', rate: 250 };
+    var firstItem = state.menu[0] || { name: 'Special Package', rate: 550 };
     state.billItems = [{ name: firstItem.name, qty: 1, rate: firstItem.rate }];
     renderDocPreview();
   };
 
-
-  window.shareDesignedCard = async function() {
-    var shell = document.getElementById('doc-preview-shell');
-    if (!shell) return;
+  // Always export/print as PDF (never HTML file)
+  window.exportAndSharePdf = function() {
     var docType = document.getElementById('doc-type').value || 'QUOTATION';
-    var docNo = (document.getElementById('doc-number').value || 'SER-001').replace(/[^a-zA-Z0-9_-]/g, '_');
+    var docNo = document.getElementById('doc-number').value.trim() || 'SER-QT-001';
     var custName = document.getElementById('cust-name').value.trim() || 'Guest';
-
-    var standaloneHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">' +
-      '<title>' + escapeHtml(state.config.bizName) + ' - ' + escapeHtml(docNo) + '</title>' +
-      '<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">' +
-      '<style>' +
-        'body{margin:0;padding:24px 12px;background:#03110b;font-family:"Plus Jakarta Sans",sans-serif;color:#14221c;}' +
-        '.doc-preview-shell{background:linear-gradient(180deg,#fcfaf4 0%,#f6efe0 100%);border-radius:20px;border:2px solid #d4af37;max-width:820px;margin:0 auto;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45);}' +
-        '.doc-banner{background:radial-gradient(circle at 85% 20%,#144933 0%,#061e14 60%,#03110b 100%);color:#f8f5ee;padding:22px 26px;border-bottom:2.5px solid #d4af37;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}' +
-        '.doc-brand-wrap{display:flex;align-items:center;gap:14px;}' +
-        '.doc-crest{width:56px;height:56px;border-radius:50%;border:2px solid #f5d774;background:#06182c;object-fit:cover;}' +
-        '.doc-brand{font-family:"Cinzel Decorative",Georgia,serif;font-size:1.32rem;color:#f5d774;letter-spacing:1px;}' +
-        '.doc-tagline{font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:#d8e4de;margin-top:2px;}' +
-        '.doc-subinfo{font-size:0.78rem;color:#c3d1ca;margin-top:4px;}' +
-        '.doc-type-pill{display:inline-block;padding:5px 14px;border-radius:999px;background:linear-gradient(135deg,#f5d774,#d4af37);color:#04150e;font-weight:800;font-size:0.78rem;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:6px;}' +
-        '.doc-meta{font-size:0.82rem;color:#e8efe9;text-align:right;}' +
-        '.doc-body-pad{padding:22px 26px 24px;}' +
-        '.doc-client-strip{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:rgba(6,30,20,0.06);border:1px solid rgba(212,175,55,0.42);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:0.88rem;}' +
-        '.doc-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:0.88rem;}' +
-        '.doc-table th{background:#061e14;color:#f5d774;padding:10px 12px;text-align:left;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.6px;}' +
-        '.doc-table td{padding:10px 12px;border-bottom:1px solid #dfd7c6;color:#14221c;}' +
-        '.doc-terms-box{margin-top:14px;padding:11px 14px;border-radius:12px;background:rgba(212,175,55,0.12);border:1px dashed #b58c1f;font-size:0.8rem;color:#2f4038;}' +
-        '@media print{body{background:#fff;padding:0;}.doc-preview-shell{box-shadow:none;border:none;max-width:100%;}}' +
-      '</style></head><body>' +
-      '<div class="doc-preview-shell">' + shell.innerHTML.replace('src="SHAN-E-ROHTAS.PNG"', 'src="https://shan-e-rohtas.com/SHAN-E-ROHTAS.PNG"') + '</div>' +
-      '</body></html>';
-
-    var fileName = 'Shan-E-Rohtas-' + docType + '-' + docNo + '.html';
-    var blob = new Blob([standaloneHtml], { type: 'text/html' });
-
-    try {
-      var file = new File([blob], fileName, { type: 'text/html' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          title: state.config.bizName + ' ' + docType + ' #' + docNo,
-          text: 'Greetings from ' + state.config.bizName + ', Sasaram. Please find your ' + docType.toLowerCase() + ' attached.',
-          files: [file]
-        });
-        showToast('Designed Card Shared');
-        return;
-      }
-    } catch (e) {}
-
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('Designed Card Downloaded - Send on WhatsApp');
+    var prevTitle = document.title;
+    document.title = 'Shan-E-Rohtas-' + docType + '-' + docNo + '-' + custName.replace(/\s+/g, '_');
+    showToast('Choose "Save as PDF" or Share PDF from Print Sheet');
+    setTimeout(function() {
+      window.print();
+      setTimeout(function() { document.title = prevTitle; }, 1000);
+    }, 180);
   };
 
   window.shareDocOnWhatsApp = function() {
     var t = computeTotals();
     var docType = document.getElementById('doc-type').value;
-    var docNo = document.getElementById('doc-number').value.trim() || 'SER-001';
+    var docNo = document.getElementById('doc-number').value.trim() || 'SER-QT-001';
     var custName = document.getElementById('cust-name').value.trim() || 'Guest';
+    var mode = document.getElementById('doc-mode').value;
+    var slot = document.getElementById('doc-slot').value;
     var phoneRaw = document.getElementById('cust-phone').value.replace(/\D/g, '');
     var waPhone = phoneRaw.length === 10 ? ('91' + phoneRaw) : phoneRaw;
 
     var lines = state.billItems.map(function(it) {
-      return '• ' + it.name + ' x' + it.qty + ' = ₹' + ((Number(it.qty) || 0) * (Number(it.rate) || 0));
-    }).join('\n');
+      return '• ' + it.name + ' x' + it.qty + ' = ₹' + ((Number(it.qty) || 0) * (Number(it.rate) || 0)).toLocaleString('en-IN');
+    }).join('
+');
 
-    var text = '*' + state.config.bizName + '* (' + docType + ' #' + docNo + ')\nGuest: ' + custName + '\n\n' + lines + '\n\nGrand Total: *' + formatINR(t.grand) + '*';
-    if (t.advance > 0) {
-      text += '\nAdvance: ' + formatINR(t.advance) + '\nBalance Due: *' + formatINR(t.balance) + '*';
+    var text = '*' + state.config.bizName + '* (' + docType + ' #' + docNo + ')
+' +
+      'Guest: ' + custName + '
+' +
+      'Booking: ' + mode + '
+' +
+      'Slot: ' + slot + '
+
+' +
+      lines + '
+
+';
+
+    if (t.totalSavings > 0) {
+      text += 'Main Price: ' + formatINR(t.subtotal) + '
+' +
+              'Offer Discount: -' + formatINR(t.totalSavings) + ' (' + t.effectivePct + '% OFF)
+' +
+              'Offer Price: *' + formatINR(t.grand) + '*';
+    } else {
+      text += 'Grand Total: *' + formatINR(t.grand) + '*';
     }
-    text += '\n\n' + state.config.bizAddr + '\n' + state.config.bizPhone;
+
+    if (t.advance > 0) {
+      text += '
+Advance Paid: ' + formatINR(t.advance) + '
+Balance Due: *' + formatINR(t.balance) + '*';
+    }
+    text += '
+
+' + state.config.bizAddr + '
+' + state.config.bizPhone;
 
     var url = waPhone
       ? ('https://wa.me/' + waPhone + '?text=' + encodeURIComponent(text))
@@ -1759,8 +1978,11 @@ function doGet(e) {
     document.getElementById('doc-date').value = rec.date;
     document.getElementById('cust-name').value = rec.custName;
     document.getElementById('cust-phone').value = rec.custPhone || '';
-    document.getElementById('doc-mode').value = rec.mode || 'Family Dining';
+    document.getElementById('doc-mode').value = rec.mode || 'AC Party Hall Event';
+    if (rec.slot) document.getElementById('doc-slot').value = rec.slot;
     document.getElementById('tax-mode').value = rec.taxMode || 'NON_GST';
+    document.getElementById('offer-label').value = rec.offerLabel || 'Special Festive Offer';
+    document.getElementById('offer-pct').value = rec.offerPct || 0;
     document.getElementById('doc-discount').value = rec.discount || 0;
     document.getElementById('doc-advance').value = rec.advance || 0;
     document.getElementById('doc-notes').value = rec.notes || '';
@@ -1925,7 +2147,13 @@ function doGet(e) {
     renderDocPreview();
   }
 
-  function initPinForm() {
+  function initUi() {
+    var lockCrest = document.getElementById('lock-crest-box');
+    var topCrest = document.getElementById('topbar-crest-box');
+    if (lockCrest) lockCrest.innerHTML = renderCrestHtml('');
+    if (topCrest) topCrest.innerHTML = renderCrestHtml('');
+    setDefaultDates();
+
     var form = document.getElementById('pin-form');
     if (form && !form._serBound) {
       form._serBound = true;
@@ -1934,9 +2162,9 @@ function doGet(e) {
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initPinForm);
+    document.addEventListener('DOMContentLoaded', initUi);
   } else {
-    initPinForm();
+    initUi();
   }
 })();
 </script>

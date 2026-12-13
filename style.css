@@ -2041,12 +2041,10 @@ body {
 
 /* CULINARY LEADERSHIP SECTION (CHEF DEVASISH PAUL) */
 .chef-leadership-card {
-  display: grid;
-  grid-template-columns: minmax(240px, 340px) 1fr;
-  gap: 32px;
-  align-items: center;
-  padding: 32px;
-  border-radius: 22px;
+  width: 100%;
+  max-width: 100%;
+  padding: 36px 34px;
+  border-radius: 24px;
   background: linear-gradient(155deg, rgba(11, 44, 30, 0.96), rgba(4, 20, 13, 0.99));
   border: 1.5px solid rgba(245, 215, 116, 0.45);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
@@ -2054,54 +2052,6 @@ body {
 }
 
 .chef-leadership-card.no-photo {
-  grid-template-columns: 1fr;
-}
-
-.chef-highlights-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 20px;
-}
-
-.chef-highlight-tile {
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: rgba(6, 30, 20, 0.72);
-  border: 1px solid rgba(245, 215, 116, 0.28);
-}
-
-.chef-highlight-tile strong {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: 1.15rem;
-  color: var(--gold-bright);
-  margin-bottom: 3px;
-}
-
-.chef-highlight-tile span {
-  font-size: 0.8rem;
-  color: var(--text-muted-light);
-}
-
-@media (max-width: 720px) {
-  .chef-highlights-strip {
-    grid-template-columns: 1fr;
-  }
-}
-
-.chef-portrait-wrap {
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1.5px solid var(--gold-primary);
-  background: var(--navy-crest);
-  aspect-ratio: 4 / 5;
-}
-
-.chef-portrait-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   display: block;
 }
 
@@ -2117,24 +2067,58 @@ body {
 
 .chef-name-heading {
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
   color: #ffffff;
   margin-bottom: 6px;
 }
 
 .chef-designation {
   font-family: var(--font-serif);
-  font-size: 1.3rem;
+  font-size: 1.32rem;
   font-weight: 700;
   color: var(--gold-bright);
   margin-bottom: 14px;
 }
 
 .chef-bio-copy {
-  font-size: 0.95rem;
-  line-height: 1.7;
+  font-size: 0.96rem;
+  line-height: 1.72;
   color: var(--text-muted-light);
-  margin-bottom: 16px;
+  max-width: 820px;
+  margin-bottom: 22px;
+}
+
+.chef-highlights-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.chef-highlight-tile {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(6, 30, 20, 0.76);
+  border: 1px solid rgba(245, 215, 116, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chef-highlight-tile strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  line-height: 1.25;
+}
+
+.chef-highlight-tile span {
+  display: block;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-muted-light);
 }
 
 .chef-exp-title {
@@ -2143,17 +2127,17 @@ body {
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--gold-bright);
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 .chef-exp-list {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 18px;
-  font-size: 0.88rem;
+  gap: 10px 24px;
+  font-size: 0.9rem;
   color: var(--text-light);
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .chef-exp-list li::before {
@@ -2164,34 +2148,32 @@ body {
 .chef-skills-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .chef-skill-pill {
-  padding: 6px 12px;
+  padding: 7px 14px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--gold-pale);
-  background: rgba(212, 175, 55, 0.12);
-  border: 1px solid rgba(245, 215, 116, 0.36);
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(245, 215, 116, 0.38);
 }
 
 @media (max-width: 820px) {
   .chef-leadership-card {
-    grid-template-columns: 1fr;
-    padding: 22px 18px;
-    gap: 22px;
+    padding: 24px 18px;
   }
-  .chef-portrait-wrap {
-    max-width: 280px;
-    margin: 0 auto;
-    width: 100%;
+  .chef-highlights-strip {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
   .chef-exp-list {
     grid-template-columns: 1fr;
+    gap: 8px;
   }
 }
-
 
 /* Ensure every gold/yellow filled button, active filter tab, and lightbox control has high-contrast deep emerald ink */
 .filter-btn.active,

@@ -55,7 +55,9 @@ body.no-scroll {
 
 /* Fix iOS Safari Blue Auto-Links & Footer WhatsApp Link Globally */
 a[href^="tel"],
+a[href^="mailto"],
 a[href^="https://wa.me"],
+.contact-pill a,
 .footer-contact-list a,
 .gold-link {
   color: var(--gold-bright) !important;
@@ -66,7 +68,9 @@ a[href^="https://wa.me"],
 }
 
 a[href^="tel"]:hover,
+a[href^="mailto"]:hover,
 a[href^="https://wa.me"]:hover,
+.contact-pill a:hover,
 .footer-contact-list a:hover,
 .gold-link:hover {
   color: var(--gold-pale) !important;
@@ -97,7 +101,8 @@ body {
   min-width: 0;
 }
 
-.tone-light a[href^="tel"], .tone-cream-alt a[href^="tel"] {
+.tone-light a[href^="tel"], .tone-cream-alt a[href^="tel"],
+.tone-light a[href^="mailto"], .tone-cream-alt a[href^="mailto"] {
   color: var(--gold-dark) !important;
 }
 
@@ -2202,4 +2207,17 @@ body {
 }
 .nav-links a.nav-admin-link::after {
   display: none !important;
+}
+
+/* Fix iOS Safari input[type="date"] overflow inside CSS Grid */
+.form-group input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  box-sizing: border-box;
+  color-scheme: dark;
 }

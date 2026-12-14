@@ -183,6 +183,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // 10. WhatsApp Direct Booking Form + GA4 Lead Tracking
   const trackEvent = (eventName, params) => {
     if (typeof gtag === 'function') gtag('event', eventName, params);
+    if (typeof fbq === 'function') {
+      if (eventName === 'generate_lead') {
+        fbq('track', 'Lead', params || {});
+      } else if (eventName === 'whatsapp_click' || eventName === 'phone_call_click') {
+        fbq('track', 'Contact', params || {});
+      } else {
+        fbq('trackCustom', eventName, params || {});
+      }
+    }
   };
 
   // Optional Google Apps Script Web App URL for live CRM / Google Sheet lead sync

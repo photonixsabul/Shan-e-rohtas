@@ -870,7 +870,7 @@
           <div class="brand-mini-crest" id="topbar-crest-box"></div>
           <div>
             <h1>SHAN-E-ROHTAS CRM</h1>
-            <p>Burhan Mor, Sasaram &bull; <a href="tel:+917042566700">+91 7042566700</a> &bull; <a href="mailto:info@shan-e-rohtas.com">info@shan-e-rohtas.com</a></p>
+            <p>Burhan Mor, Sasaram &bull; <a href="tel:+917042566700">+91 7042566700</a> / <a href="tel:+919315119566">+91 9315119566</a> &bull; <a href="mailto:info@shan-e-rohtas.com">info@shan-e-rohtas.com</a></p>
           </div>
         </div>
         <div class="top-actions">
@@ -1237,7 +1237,7 @@
             </div>
             <div class="field">
               <label>Phone / WhatsApp</label>
-              <input type="text" id="cfg-biz-phone" value="+91 7042566700" required />
+              <input type="text" id="cfg-biz-phone" value="+91 7042566700 / +91 9315119566" required />
             </div>
             <div class="field">
               <label>Official Email</label>
@@ -1446,7 +1446,7 @@ function doGet(e) {
 
   var DEFAULT_CONFIG = {
     bizName: 'Shan-E-Rohtas',
-    bizPhone: '+91 7042566700',
+    bizPhone: '+91 7042566700 / +91 9315119566',
     bizEmail: 'info@shan-e-rohtas.com',
     bizAddr: 'Burhan Mor, Near Mahindra Showroom, Sasaram, Rohtas, Bihar 821115',
     fssai: '',
@@ -2123,7 +2123,7 @@ function doGet(e) {
 
   function populateSettingsForm() {
     document.getElementById('cfg-biz-name').value = state.config.bizName || 'Shan-E-Rohtas';
-    document.getElementById('cfg-biz-phone').value = state.config.bizPhone || '+91 7042566700';
+    document.getElementById('cfg-biz-phone').value = state.config.bizPhone || '+91 7042566700 / +91 9315119566';
     if (document.getElementById('cfg-biz-email')) document.getElementById('cfg-biz-email').value = state.config.bizEmail || 'info@shan-e-rohtas.com';
     document.getElementById('cfg-biz-addr').value = state.config.bizAddr || '';
     document.getElementById('cfg-fssai').value = state.config.fssai || '';
@@ -2137,7 +2137,7 @@ function doGet(e) {
     if (e && e.preventDefault) e.preventDefault();
     state.config = {
       bizName: document.getElementById('cfg-biz-name').value.trim() || 'Shan-E-Rohtas',
-      bizPhone: document.getElementById('cfg-biz-phone').value.trim() || '+91 7042566700',
+      bizPhone: document.getElementById('cfg-biz-phone').value.trim() || '+91 7042566700 / +91 9315119566',
       bizEmail: (document.getElementById('cfg-biz-email') ? document.getElementById('cfg-biz-email').value.trim() : '') || 'info@shan-e-rohtas.com',
       bizAddr: document.getElementById('cfg-biz-addr').value.trim(),
       fssai: document.getElementById('cfg-fssai').value.trim(),

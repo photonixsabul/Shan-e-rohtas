@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shan-E-Rohtas CRM | Billing, Quotations, Menu &amp; Bookings</title>
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="format-detection" content="telephone=no" />
   <link rel="icon" type="image/png" href="SHAN-E-ROHTAS.PNG" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -197,6 +198,11 @@
     .brand-mini p {
       font-size: 0.76rem;
       color: var(--text-muted-light);
+    }
+
+    .brand-mini p a {
+      color: var(--gold-bright);
+      text-decoration: none;
     }
 
     .top-actions {
@@ -586,18 +592,20 @@
 
     .doc-brand {
       font-family: var(--font-display);
-      font-size: 1.34rem;
+      font-size: 1.24rem;
       color: var(--gold-bright);
-      letter-spacing: 1px;
-      line-height: 1.18;
+      letter-spacing: 0.8px;
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
     .doc-tagline {
-      font-size: 0.68rem;
-      letter-spacing: 2px;
+      font-size: 0.65rem;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
       color: #d8e4de;
       margin-top: 3px;
+      white-space: nowrap;
     }
 
     .doc-subinfo {
@@ -762,7 +770,7 @@
     @media print {
       @page {
         size: A4 portrait;
-        margin: 10mm;
+        margin: 8mm;
       }
       html, body {
         width: 100% !important;
@@ -824,6 +832,17 @@
       .doc-client-right {
         text-align: right !important;
       }
+      .doc-preview-shell,
+      .doc-banner,
+      .doc-client-strip,
+      .doc-terms-box,
+      .doc-signatory-row {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .doc-body-pad {
+        padding: 16px 20px 18px !important;
+      }
     }
   </style>
 </head>
@@ -851,7 +870,7 @@
           <div class="brand-mini-crest" id="topbar-crest-box"></div>
           <div>
             <h1>SHAN-E-ROHTAS CRM</h1>
-            <p>Burhan Mor, Sasaram • +91 7042566700</p>
+            <p>Burhan Mor, Sasaram &bull; <a href="tel:+917042566700">+91 7042566700</a> &bull; <a href="mailto:info@shan-e-rohtas.com">info@shan-e-rohtas.com</a></p>
           </div>
         </div>
         <div class="top-actions">
@@ -1220,6 +1239,10 @@
               <label>Phone / WhatsApp</label>
               <input type="text" id="cfg-biz-phone" value="+91 7042566700" required />
             </div>
+            <div class="field">
+              <label>Official Email</label>
+              <input type="email" id="cfg-biz-email" value="info@shan-e-rohtas.com" required />
+            </div>
             <div class="field" style="grid-column: 1 / -1;">
               <label>Address</label>
               <input type="text" id="cfg-biz-addr" value="Burhan Mor, Near Mahindra Showroom, Sasaram, Rohtas, Bihar 821115" required />
@@ -1424,6 +1447,7 @@ function doGet(e) {
   var DEFAULT_CONFIG = {
     bizName: 'Shan-E-Rohtas',
     bizPhone: '+91 7042566700',
+    bizEmail: 'info@shan-e-rohtas.com',
     bizAddr: 'Burhan Mor, Near Mahindra Showroom, Sasaram, Rohtas, Bihar 821115',
     fssai: '',
     gstin: '',
@@ -1909,7 +1933,7 @@ function doGet(e) {
             '<div class="doc-brand">' + escapeHtml(state.config.bizName) + '</div>' +
             '<div class="doc-tagline">Family Restaurant • AC Party Hall • Kids Zone</div>' +
             '<div class="doc-subinfo">' + escapeHtml(state.config.bizAddr) + '</div>' +
-            '<div class="doc-subinfo">Call &amp; WhatsApp: ' + escapeHtml(state.config.bizPhone) + ' | shan-e-rohtas.com</div>' +
+            '<div class="doc-subinfo">Call &amp; WhatsApp: ' + escapeHtml(state.config.bizPhone) + ' | ' + escapeHtml(state.config.bizEmail || 'info@shan-e-rohtas.com') + ' | shan-e-rohtas.com</div>' +
             (taxBadges ? '<div style="font-size:0.76rem; color:#f5d774; font-weight:600; margin-top:3px;">' + taxBadges + '</div>' : '') +
           '</div>' +
         '</div>' +
@@ -1937,8 +1961,8 @@ function doGet(e) {
             '<div style="display:flex; justify-content:space-between; padding:4px 0; font-weight:700; color:#947112;"><span>Balance Payable</span><span>' + formatINR(t.balance) + '</span></div>' : '') +
         '</div>' +
         (notes ? '<div class="doc-terms-box"><strong>Event / Menu Notes:</strong> ' + escapeHtml(notes) + '</div>' : '') +
-        '<div style="margin-top:16px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; border-top:1px dashed #c8bfa8; padding-top:12px; font-size:0.78rem; color:#4a5d54;">' +
-          '<div>' + footerNote + '</div>' +
+        '<div class="doc-signatory-row" style="margin-top:14px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; border-top:1px dashed #c8bfa8; padding-top:10px; font-size:0.78rem; color:#4a5d54;">' +
+          '<div>' + footerNote + '<br><span style="color:#061e14; font-weight:600;">Official Email: ' + escapeHtml(state.config.bizEmail || 'info@shan-e-rohtas.com') + '</span></div>' +
           '<div style="text-align:right;"><strong style="color:#061e14;">Authorized Signatory</strong><br>' + escapeHtml(state.config.bizName) + '</div>' +
         '</div>' +
       '</div>';
@@ -2100,6 +2124,7 @@ function doGet(e) {
   function populateSettingsForm() {
     document.getElementById('cfg-biz-name').value = state.config.bizName || 'Shan-E-Rohtas';
     document.getElementById('cfg-biz-phone').value = state.config.bizPhone || '+91 7042566700';
+    if (document.getElementById('cfg-biz-email')) document.getElementById('cfg-biz-email').value = state.config.bizEmail || 'info@shan-e-rohtas.com';
     document.getElementById('cfg-biz-addr').value = state.config.bizAddr || '';
     document.getElementById('cfg-fssai').value = state.config.fssai || '';
     document.getElementById('cfg-gstin').value = state.config.gstin || '';
@@ -2113,6 +2138,7 @@ function doGet(e) {
     state.config = {
       bizName: document.getElementById('cfg-biz-name').value.trim() || 'Shan-E-Rohtas',
       bizPhone: document.getElementById('cfg-biz-phone').value.trim() || '+91 7042566700',
+      bizEmail: (document.getElementById('cfg-biz-email') ? document.getElementById('cfg-biz-email').value.trim() : '') || 'info@shan-e-rohtas.com',
       bizAddr: document.getElementById('cfg-biz-addr').value.trim(),
       fssai: document.getElementById('cfg-fssai').value.trim(),
       gstin: document.getElementById('cfg-gstin').value.trim(),

@@ -26,18 +26,33 @@ main { padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, mi
 .card.new { border-top: 6px solid #ef4444; }
 .card.preparing { border-top: 6px solid #f59e0b; }
 .card.ready { border-top: 6px solid #22c55e; }
+.card.cancelled {
+  border: 2px solid #ef4444; border-top: 8px solid #dc2626;
+  background: #241015; animation: flashCancel 1.4s infinite;
+}
+@keyframes flashCancel {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+  50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+}
 .c-head { padding: 14px 16px; background: #1f232d; display: flex; justify-content: space-between; align-items: center; }
+.card.cancelled .c-head { background: #450a0a; }
 .c-table { font-size: 22px; font-weight: 800; color: #f5d77f; }
 .c-time { font-size: 12px; color: #9ca3af; }
 .c-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 9px; }
 .c-item { font-size: 16px; font-weight: 700; border-bottom: 1px dashed #2c3240; padding-bottom: 7px; }
+.c-item.strike { text-decoration: line-through; opacity: 0.8; color: #fecaca; }
 .c-qty { display: inline-block; background: #6e1628; color: #f5d77f; padding: 2px 8px; border-radius: 6px; margin-right: 8px; font-size: 15px; }
 .c-note { font-size: 13px; color: #fcd34d; margin-top: 4px; font-weight: 600; }
+.cancel-banner {
+  background: #dc2626; color: #fff; padding: 9px 12px; border-radius: 9px;
+  font-size: 14px; font-weight: 800; text-align: center; letter-spacing: 0.4px;
+}
 .c-foot { padding: 12px 16px; border-top: 1px solid #2c3240; display: flex; gap: 10px; }
 .act-btn { flex: 1; padding: 13px; border-radius: 10px; border: none; font-size: 15px; font-weight: 800; cursor: pointer; color: #fff; }
 .act-new { background: #d97706; }
 .act-preparing { background: #16a34a; }
 .act-ready { background: #2563eb; }
+.act-cancelled { background: #dc2626; }
 .empty { grid-column: 1/-1; text-align: center; color: #6b7280; padding: 80px 20px; font-size: 18px; font-weight: 700; }
 </style>
 </head>
@@ -60,7 +75,8 @@ main { padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, mi
 let orders = JSON.parse(localStorage.getItem("ser_pos_kds") || "[]");
 let fbDb = null;
 let sndOn = true;
-let knownIds = new Set(orders.map(o => o.id));
+let knownNewIds = new Set(orders.filter(o => o.status === "new").map(o => o.id));
+let knownCancelIds = new Set(orders.filter(o => o.status === "cancelled").map(o => o.id));
 
 function bell() {
   if (!sndOn) return;
@@ -75,18 +91,58 @@ function bell() {
     });
   } catch (e) {}
 }
+
+function cancelAlarm() {
+  if (!sndOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [440, 330, 440, 330].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.16, ctx.currentTime + i * 0.16);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.14);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.16); o.stop(ctx.currentTime + i * 0.16 + 0.15);
+    });
+  } catch (e) {}
+}
+
 function toggleSnd() { sndOn = !sndOn; document.getElementById("snd-btn").textContent = "Bell: " + (sndOn ? "ON" : "OFF"); if (sndOn) bell(); }
 function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
 function render() {
   const g = document.getElementById("grid");
-  const active = orders.filter(o => o.status !== "served");
+  const active = orders.filter(o => o.status !== "served" && !(o.status === "cancelled" && o.cancelDismissed));
   if (!active.length) { g.innerHTML = `<div class="empty">Kitchen Clear! Waiting for new orders...</div>`; return; }
   const nextMap = { new: "preparing", preparing: "ready", ready: "served" };
   const btnTxt = { new: "Start Cooking", preparing: "Order Ready", ready: "Picked Up / Served" };
+
+  active.sort((a, b) => {
+    if (a.status === "cancelled" && b.status !== "cancelled") return -1;
+    if (b.status === "cancelled" && a.status !== "cancelled") return 1;
+    return (b.time || "").localeCompare(a.time || "");
+  });
+
   g.innerHTML = active.map(o => {
     const mins = Math.max(0, Math.floor((Date.now() - new Date(o.time).getTime()) / 60000));
     const lbl = o.table === "TW" ? "TAKEAWAY" : "TABLE " + o.table;
+    if (o.status === "cancelled") {
+      return `
+        <div class="card cancelled">
+          <div class="c-head">
+            <div><div class="c-table">${esc(lbl)}</div><div class="c-time" style="color:#fecaca;">${esc(o.id)} | CANCELLED</div></div>
+            <div style="font-size:15px;font-weight:800;color:#fca5a5;">STOP</div>
+          </div>
+          <div class="c-body">
+            <div class="cancel-banner">ORDER CANCELLED | STOP COOKING</div>
+            <div class="c-note" style="color:#fecaca;">Reason: ${esc(o.cancelReason || 'Cancelled by Counter')}</div>
+            ${(o.items || []).map(it => `<div class="c-item strike"><span class="c-qty">${it.qty}x</span>${esc(it.name)} <span style="font-size:13px;">(${esc(it.variant)})</span></div>`).join("")}
+          </div>
+          <div class="c-foot">
+            <button class="act-btn act-cancelled" onclick="dismissCancel('${esc(o.id)}')">Acknowledge & Dismiss</button>
+          </div>
+        </div>`;
+    }
     return `
       <div class="card ${o.status}">
         <div class="c-head">
@@ -116,6 +172,25 @@ function advance(id, st) {
   render();
 }
 
+function dismissCancel(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  o.cancelDismissed = true;
+  localStorage.setItem("ser_pos_kds", JSON.stringify(orders));
+  if (fbDb) fbDb.ref("kds_orders/" + id + "/cancelDismissed").set(true).catch(()=>{});
+  render();
+}
+
+function checkAlerts(list) {
+  let hasNew = false, hasCancel = false;
+  list.forEach(o => {
+    if (o.status === "new" && !knownNewIds.has(o.id)) { knownNewIds.add(o.id); hasNew = true; }
+    if (o.status === "cancelled" && !o.cancelDismissed && !knownCancelIds.has(o.id)) { knownCancelIds.add(o.id); hasCancel = true; }
+  });
+  if (hasCancel) cancelAlarm();
+  else if (hasNew) bell();
+}
+
 function initFB() {
   const cfg = (window.SER_FIREBASE_CONFIG && window.SER_FIREBASE_CONFIG.databaseURL)
     ? window.SER_FIREBASE_CONFIG
@@ -129,9 +204,7 @@ function initFB() {
     fbDb.ref("kds_orders").on("value", snap => {
       const val = snap.val() || {};
       orders = Object.values(val).sort((a,b) => (b.time || "").localeCompare(a.time || ""));
-      let hasNew = false;
-      orders.forEach(o => { if (o.status === "new" && !knownIds.has(o.id)) { knownIds.add(o.id); hasNew = true; } });
-      if (hasNew) bell();
+      checkAlerts(orders);
       render();
     });
   } catch (e) {}
@@ -140,9 +213,7 @@ function initFB() {
 window.addEventListener("storage", e => {
   if (e.key === "ser_pos_kds") {
     orders = JSON.parse(e.newValue || "[]");
-    let hasNew = false;
-    orders.forEach(o => { if (o.status === "new" && !knownIds.has(o.id)) { knownIds.add(o.id); hasNew = true; } });
-    if (hasNew) bell();
+    checkAlerts(orders);
     render();
   }
 });

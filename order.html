@@ -389,12 +389,19 @@ function submitOrder() {
 function trackOrderStatus(orderKey, total) {
   const wrap = document.getElementById("live-status-wrap");
   wrap.style.display = "block";
-  const renderCard = (status) => {
+  const renderCard = (status, reason) => {
+    if (status === "cancelled") {
+      wrap.innerHTML = `<div class="status-card" style="background:#FEF2F2;border-color:#EF4444;"><h4 style="color:#991B1B;">Order Cancelled</h4><div style="font-size:13px;color:#B91C1C;">${escapeHtml(reason || 'Cancelled at Counter')}</div><div class="status-pill" style="background:#DC2626;color:#fff;">CANCELLED</div></div>`;
+      return;
+    }
     const map = { new: "Order Received at Counter", preparing: "Chef is Preparing Your Food", ready: "Order Ready! Serving Shortly", served: "Served! Enjoy Your Meal" };
     wrap.innerHTML = `<div class="status-card"><h4>Order Placed for ${currentTable === 'TW' ? 'Takeaway' : 'Table ' + currentTable}!</h4><div style="font-size:13px;color:#047857;">Order Total: Rs ${total}</div><div class="status-pill">${map[status] || status}</div></div>`;
   };
   renderCard("new");
-  if (fbDb) fbDb.ref("qr_orders/" + orderKey + "/status").on("value", s => { if (s.val()) renderCard(s.val()); });
+  if (fbDb) fbDb.ref("qr_orders/" + orderKey).on("value", s => {
+    const v = s.val();
+    if (v && v.status) renderCard(v.status, v.cancelReason);
+  });
   window.scrollTo({top: 0, behavior: "smooth"});
 }
 

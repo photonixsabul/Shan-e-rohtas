@@ -292,6 +292,42 @@ button, input, select, textarea { font-family: inherit; }
 }
 .field-grp textarea { min-height: 120px; font-family: monospace; font-size: 11.5px; }
 
+
+.kds-card.status-cancelled { border-top: 4px solid #ef4444; background: #221317; border-color: rgba(239,68,68,0.55); }
+.kds-badge.cancelled { background: #dc2626; color: #fff; }
+.kds-cancel-banner {
+  background: rgba(220,38,38,0.22); border: 1px solid rgba(239,68,68,0.5);
+  color: #fecaca; padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-bottom: 6px;
+}
+.kds-item.cancelled-txt { text-decoration: line-through; opacity: 0.78; }
+.btn-cancel-kot {
+  background: rgba(220,38,38,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5);
+  padding: 9px 10px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.btn-cancel-kot:hover { background: #dc2626; color: #fff; }
+
+/* CANCEL MODAL */
+#cancel-modal {
+  position: fixed; inset: 0; z-index: 9500;
+  background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; padding: 16px;
+}
+#cancel-modal.open { display: flex; }
+.modal-card {
+  width: 100%; max-width: 440px; background: var(--panel);
+  border: 1px solid rgba(239,68,68,0.5); border-radius: 16px; padding: 20px;
+  display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+}
+.modal-card h3 { color: #fca5a5; font-size: 17px; }
+.reason-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.r-pill {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.r-pill.active { background: #dc2626; border-color: #ef4444; color: #fff; }
+.chk-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); cursor: pointer; }
+.chk-row input { width: 16px; height: 16px; accent-color: var(--gold); }
+.audit-subhead { font-size: 15px; color: #fca5a5; margin: 22px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+
 #toast {
   position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
   background: #111827; color: #fff; border: 1px solid var(--gold);
@@ -326,7 +362,7 @@ button, input, select, textarea { font-family: inherit; }
 <div id="pin-overlay">
   <div class="pin-card">
     <div class="pin-brand">SHAN-E-ROHTAS</div>
-    <div class="pin-sub">POS & Billing System | Enter Staff PIN (Default: 1234)</div>
+    <div class="pin-sub">POS & Billing System | Enter Staff PIN</div>
     <div class="pin-dots" id="pin-dots">
       <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
     </div>
@@ -405,6 +441,7 @@ button, input, select, textarea { font-family: inherit; }
           <div class="bill-sub" id="active-table-sub">Left Wing | Ready for Order</div>
         </div>
         <div style="display:flex;gap:6px;">
+          <button class="icon-btn" id="tbl-kot-btn" style="display:none;border-color:#ef4444;color:#fca5a5;" onclick="openTableActiveKOT()">Cancel KOT</button>
           <button class="icon-btn" onclick="transferTablePrompt()">Shift</button>
           <button class="btn-danger" onclick="clearCurrentTable()">Clear</button>
         </div>
@@ -468,7 +505,7 @@ button, input, select, textarea { font-family: inherit; }
   <div class="kds-wrap">
     <div class="section-head">
       <h2>Live Kitchen Display System (KDS)</h2>
-      <button class="icon-btn" onclick="clearServedKDS()">Clear Served Orders</button>
+      <button class="icon-btn" onclick="clearServedKDS()">Clear Served & Dismissed</button>
     </div>
     <div class="kds-grid" id="kds-grid"></div>
   </div>
@@ -491,10 +528,19 @@ button, input, select, textarea { font-family: inherit; }
       <div class="kpi-card"><div class="kpi-label">Cash Sales</div><div class="kpi-val" id="kpi-cash">Rs 0</div></div>
       <div class="kpi-card"><div class="kpi-label">UPI / Online</div><div class="kpi-val" id="kpi-upi">Rs 0</div></div>
       <div class="kpi-card"><div class="kpi-label">Card Sales</div><div class="kpi-val" id="kpi-card">Rs 0</div></div>
+      <div class="kpi-card" style="border-color:rgba(239,68,68,0.4);"><div class="kpi-label">Cancelled KOTs</div><div class="kpi-val" style="color:#fca5a5;" id="kpi-cancels">0</div></div>
     </div>
     <table class="data-table">
       <thead><tr><th>Bill #</th><th>Date & Time</th><th>Table</th><th>Items</th><th>Payment</th><th>Total</th><th>Action</th></tr></thead>
       <tbody id="sales-tbody"></tbody>
+    </table>
+    <div class="audit-subhead">
+      <span>Cancelled KOT Audit Log</span>
+      <button class="icon-btn" onclick="exportCancelsCSV()">Export Cancel Log CSV</button>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>KOT #</th><th>Cancelled At</th><th>Table</th><th>Items</th><th>Value</th><th>Reason</th><th>Action</th></tr></thead>
+      <tbody id="cancels-tbody"></tbody>
     </table>
   </div>
 </section>
@@ -542,6 +588,35 @@ button, input, select, textarea { font-family: inherit; }
   </div>
 </section>
 
+<div id="cancel-modal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 id="cm-title">Cancel KOT</h3>
+      <button class="icon-btn" onclick="closeCancelModal()">Close</button>
+    </div>
+    <div id="cm-summary" style="font-size:12.5px;color:var(--muted);background:var(--card);padding:9px 11px;border-radius:9px;border:1px solid var(--border);"></div>
+    <div>
+      <div style="font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:6px;">Select Reason</div>
+      <div class="reason-pills" id="cm-reasons">
+        <button type="button" class="r-pill active" onclick="pickCancelReason('Customer Cancelled', this)">Customer Cancelled</button>
+        <button type="button" class="r-pill" onclick="pickCancelReason('Wrong Order / Mistake', this)">Wrong Order / Mistake</button>
+        <button type="button" class="r-pill" onclick="pickCancelReason('Item Out of Stock', this)">Item Out of Stock</button>
+        <button type="button" class="r-pill" onclick="pickCancelReason('Delay / Wait Too Long', this)">Delay / Wait Too Long</button>
+      </div>
+    </div>
+    <div class="field-grp">
+      <label>Custom Reason (Optional)</label>
+      <input type="text" id="cm-custom-reason" placeholder="Type custom note if needed...">
+    </div>
+    <label class="chk-row"><input type="checkbox" id="cm-remove-bill" checked> Remove cancelled items from table bill</label>
+    <label class="chk-row"><input type="checkbox" id="cm-print-slip" checked> Print 80mm CANCELLED KOT slip for kitchen</label>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="btn btn-print" style="flex:1;" onclick="closeCancelModal()">Back</button>
+      <button class="btn" style="flex:1.5;background:#dc2626;color:#fff;" onclick="confirmCancelKOT()">Confirm Cancel KOT</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 <div id="print-area"></div>
 
@@ -563,6 +638,7 @@ let state = {
   tableMeta: JSON.parse(localStorage.getItem("ser_pos_tmeta") || "{}"),
   kdsOrders: JSON.parse(localStorage.getItem("ser_pos_kds") || "[]"),
   sales: JSON.parse(localStorage.getItem("ser_pos_sales") || "[]"),
+  cancelLog: JSON.parse(localStorage.getItem("ser_pos_cancels") || "[]"),
   stockOut: JSON.parse(localStorage.getItem("ser_pos_oos") || "{}"),
   billCounter: parseInt(localStorage.getItem("ser_pos_billno") || "1001", 10),
   settings: Object.assign({
@@ -663,6 +739,7 @@ function persistLocal() {
   localStorage.setItem("ser_pos_tmeta", JSON.stringify(state.tableMeta));
   localStorage.setItem("ser_pos_kds", JSON.stringify(state.kdsOrders));
   localStorage.setItem("ser_pos_sales", JSON.stringify(state.sales));
+  localStorage.setItem("ser_pos_cancels", JSON.stringify(state.cancelLog));
   localStorage.setItem("ser_pos_oos", JSON.stringify(state.stockOut));
   localStorage.setItem("ser_pos_billno", String(state.billCounter));
   localStorage.setItem("ser_pos_settings", JSON.stringify(state.settings));
@@ -862,6 +939,14 @@ function renderBill() {
   const items = state.carts[tid] || [];
   const meta = getTableMeta(tid);
   const container = document.getElementById("bill-items");
+  const activeTableKOTs = state.kdsOrders.filter(o => o.table === tid && o.status !== "served" && o.status !== "cancelled");
+  const tblKotBtn = document.getElementById("tbl-kot-btn");
+  if (activeTableKOTs.length > 0) {
+    tblKotBtn.style.display = "inline-block";
+    tblKotBtn.textContent = activeTableKOTs.length === 1 ? "Cancel KOT" : `Cancel KOT (${activeTableKOTs.length})`;
+  } else {
+    tblKotBtn.style.display = "none";
+  }
 
   const qrList = state.pendingQR[tid] || [];
   const banner = document.getElementById("qr-banner");
@@ -926,20 +1011,162 @@ function sendKOT(shouldPrint) {
   state.kdsOrders.unshift(kot);
   persistLocal(); updateKDSBadge();
   if (fbDb) fbDb.ref("kds_orders/" + kot.id).set(kot).catch(()=>{});
+  renderBill();
   toast(`KOT sent to Kitchen for ${tid}`);
   if (shouldPrint) printKOT(kot);
 }
 
+let cancelTargetId = null;
+let selectedCancelReason = "Customer Cancelled";
+
 function updateKDSBadge() {
-  const activeCount = state.kdsOrders.filter(o => o.status !== "served").length;
+  const activeCount = state.kdsOrders.filter(o => o.status !== "served" && !(o.status === "cancelled" && o.cancelDismissed)).length;
   const badge = document.getElementById("kds-badge");
   badge.textContent = activeCount;
   badge.classList.toggle("show", activeCount > 0);
 }
 
+function openTableActiveKOT() {
+  const tid = state.activeTable;
+  const active = state.kdsOrders.filter(o => o.table === tid && o.status !== "served" && o.status !== "cancelled");
+  if (!active.length) { toast("No active KOT for " + tid); return; }
+  if (active.length === 1) {
+    openCancelModal(active[0].id);
+  } else {
+    const navKds = document.querySelectorAll(".nav-tab")[1];
+    switchView("kds", navKds);
+    toast(`Select which KOT for ${tid} you want to cancel`);
+  }
+}
+
+function openCancelModal(kotId) {
+  const o = state.kdsOrders.find(x => x.id === kotId);
+  if (!o) return;
+  cancelTargetId = kotId;
+  selectedCancelReason = "Customer Cancelled";
+  document.getElementById("cm-title").textContent = `Cancel ${o.id} (${getTableInfo(o.table).label})`;
+  const itemText = (o.items || []).map(it => `${it.qty}x ${it.name} (${it.variant})`).join(", ");
+  document.getElementById("cm-summary").textContent = itemText;
+  document.getElementById("cm-custom-reason").value = "";
+  document.getElementById("cm-remove-bill").checked = true;
+  document.getElementById("cm-print-slip").checked = true;
+  document.querySelectorAll("#cm-reasons .r-pill").forEach((el, idx) => el.classList.toggle("active", idx === 0));
+  document.getElementById("cancel-modal").classList.add("open");
+}
+
+function closeCancelModal() {
+  cancelTargetId = null;
+  document.getElementById("cancel-modal").classList.remove("open");
+}
+
+function pickCancelReason(reason, btn) {
+  selectedCancelReason = reason;
+  document.querySelectorAll("#cm-reasons .r-pill").forEach(el => el.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+
+function confirmCancelKOT() {
+  const o = state.kdsOrders.find(x => x.id === cancelTargetId);
+  if (!o) { closeCancelModal(); return; }
+  const custom = document.getElementById("cm-custom-reason").value.trim();
+  const reason = custom || selectedCancelReason;
+  const removeFromBill = document.getElementById("cm-remove-bill").checked;
+  const shouldPrintSlip = document.getElementById("cm-print-slip").checked;
+
+  o.status = "cancelled";
+  o.cancelReason = reason;
+  o.cancelledAt = new Date().toISOString();
+  o.cancelDismissed = false;
+
+  const val = (o.items || []).reduce((s, it) => s + (it.price * it.qty), 0);
+  state.cancelLog.unshift({
+    id: o.id,
+    table: o.table,
+    time: o.cancelledAt,
+    reason,
+    value: val,
+    items: JSON.parse(JSON.stringify(o.items || []))
+  });
+
+  if (removeFromBill && state.carts[o.table]) {
+    (o.items || []).forEach(cit => {
+      const key = cit.key || `${cit.itemId}_${cit.variant}`;
+      const match = state.carts[o.table].find(c => c.key === key);
+      if (match) {
+        match.qty -= cit.qty;
+      }
+    });
+    state.carts[o.table] = state.carts[o.table].filter(c => c.qty > 0);
+    if (state.carts[o.table].length === 0) delete state.carts[o.table];
+  }
+
+  persistLocal();
+  if (fbDb) {
+    fbDb.ref("kds_orders/" + o.id).update({
+      status: "cancelled",
+      cancelReason: reason,
+      cancelledAt: o.cancelledAt,
+      cancelDismissed: false
+    }).catch(()=>{});
+    if (o.qrKey) {
+      fbDb.ref("qr_orders/" + o.qrKey).update({
+        status: "cancelled",
+        cancelReason: reason
+      }).catch(()=>{});
+    }
+  }
+
+  closeCancelModal();
+  renderTables();
+  renderBill();
+  renderKDS();
+  toast(`${o.id} cancelled (${reason})`);
+  if (shouldPrintSlip) printCancelKOT(o);
+}
+
+function dismissCancelledKOT(id) {
+  const o = state.kdsOrders.find(x => x.id === id);
+  if (!o) return;
+  o.cancelDismissed = true;
+  persistLocal();
+  if (fbDb) {
+    fbDb.ref("kds_orders/" + id + "/cancelDismissed").set(true).catch(()=>{});
+  }
+  renderKDS();
+}
+
+function printCancelKOT(kot) {
+  const area = document.getElementById("print-area");
+  const dt = new Date(kot.cancelledAt || kot.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  area.innerHTML = `
+    <div class="rc-center rc-title">*** CANCELLED KOT ***</div>
+    <div class="rc-center rc-bold">STOP COOKING IMMEDIATELY</div>
+    <div class="rc-center">${escapeHtml(state.settings.name)}</div>
+    <div class="rc-hr"></div>
+    <div class="rc-row rc-bold" style="font-size:14px;"><span>${escapeHtml(getTableInfo(kot.table).label)}</span><span>${dt}</span></div>
+    <div class="rc-row"><span>KOT ID: ${escapeHtml(kot.id)}</span><span>CANCELLED</span></div>
+    <div class="rc-bold" style="margin-top:3px;">Reason: ${escapeHtml(kot.cancelReason || kot.reason || 'Cancelled')}</div>
+    <div class="rc-hr"></div>
+    <table class="rc-table">
+      <thead><tr><th>QTY</th><th>CANCELLED ITEM</th></tr></thead>
+      <tbody>
+        ${(kot.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">-${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(it.name)} (${escapeHtml(it.variant)})</td></tr>`).join("")}
+      </tbody>
+    </table>
+    <div class="rc-hr"></div>
+    <div class="rc-center rc-bold">--- DO NOT PREPARE ---</div>
+  `;
+  triggerThermalPrint();
+}
+
+function printCancelById(id) {
+  const o = state.kdsOrders.find(x => x.id === id) || state.cancelLog.find(x => x.id === id);
+  if (o) printCancelKOT(o);
+}
+
 function renderKDS() {
   const grid = document.getElementById("kds-grid");
-  const list = state.kdsOrders.filter(o => o.status !== "served");
+  const list = state.kdsOrders.filter(o => o.status !== "served" && !(o.status === "cancelled" && o.cancelDismissed));
   updateKDSBadge();
   if (!list.length) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;">No active kitchen orders right now.</div>`;
@@ -947,6 +1174,26 @@ function renderKDS() {
   }
   grid.innerHTML = list.map(o => {
     const mins = Math.max(0, Math.floor((Date.now() - new Date(o.time).getTime()) / 60000));
+    if (o.status === "cancelled") {
+      return `
+        <div class="kds-card status-cancelled">
+          <div class="kds-head">
+            <div>
+              <div class="kds-table">${escapeHtml(getTableInfo(o.table).label)}</div>
+              <div style="font-size:11px;color:#fca5a5;">${escapeHtml(o.id)} | CANCELLED</div>
+            </div>
+            <span class="kds-badge cancelled">CANCELLED</span>
+          </div>
+          <div class="kds-body">
+            <div class="kds-cancel-banner">STOP COOKING | Reason: ${escapeHtml(o.cancelReason || 'Cancelled')}</div>
+            ${(o.items || []).map(it => `<div class="kds-item cancelled-txt"><div><strong>${it.qty}x ${escapeHtml(it.name)}</strong> (${escapeHtml(it.variant)})</div></div>`).join("")}
+          </div>
+          <div class="kds-foot">
+            <button class="btn btn-print" style="flex:1;" onclick="printCancelById('${escapeHtml(o.id)}')">Print Cancel Slip</button>
+            <button class="btn" style="flex:1.2;background:#dc2626;color:#fff;" onclick="dismissCancelledKOT('${escapeHtml(o.id)}')">Dismiss</button>
+          </div>
+        </div>`;
+    }
     const nextMap = { new: "preparing", preparing: "ready", ready: "served" };
     const nextLbl = { new: "Start Preparing", preparing: "Mark Ready", ready: "Mark Served" };
     return `
@@ -954,7 +1201,7 @@ function renderKDS() {
         <div class="kds-head">
           <div>
             <div class="kds-table">${escapeHtml(getTableInfo(o.table).label)}</div>
-            <div style="font-size:11px;color:var(--muted);">${o.id} | ${o.source} | ${mins}m ago${o.customer ? ' | ' + escapeHtml(o.customer) : ''}</div>
+            <div style="font-size:11px;color:var(--muted);">${escapeHtml(o.id)} | ${escapeHtml(o.source || 'POS')} | ${mins}m ago${o.customer ? ' | ' + escapeHtml(o.customer) : ''}</div>
           </div>
           <span class="kds-badge ${o.status}">${o.status}</span>
         </div>
@@ -963,8 +1210,9 @@ function renderKDS() {
           ${o.orderNote ? `<div class="kds-note">Kitchen Note: ${escapeHtml(o.orderNote)}</div>` : ''}
         </div>
         <div class="kds-foot">
-          <button class="btn btn-print" style="flex:1;" onclick="printKOTById('${o.id}')">Print KOT</button>
-          <button class="btn btn-settle" style="flex:1.4;grid-column:auto;padding:9px;" onclick="advanceKDS('${o.id}', '${nextMap[o.status]}')">${nextLbl[o.status]}</button>
+          <button class="btn-cancel-kot" onclick="openCancelModal('${escapeHtml(o.id)}')">Cancel</button>
+          <button class="btn btn-print" style="flex:0.9;" onclick="printKOTById('${escapeHtml(o.id)}')">Print KOT</button>
+          <button class="btn btn-settle" style="flex:1.3;grid-column:auto;padding:9px;" onclick="advanceKDS('${escapeHtml(o.id)}', '${nextMap[o.status]}')">${nextLbl[o.status]}</button>
         </div>
       </div>`;
   }).join("");
@@ -979,16 +1227,17 @@ function advanceKDS(id, nextStatus) {
     fbDb.ref("kds_orders/" + id + "/status").set(nextStatus).catch(()=>{});
     if (o.qrKey) fbDb.ref("qr_orders/" + o.qrKey + "/status").set(nextStatus).catch(()=>{});
   }
+  renderBill();
   renderKDS();
 }
 
 function clearServedKDS() {
-  const served = state.kdsOrders.filter(o => o.status === "served");
+  const toRemove = state.kdsOrders.filter(o => o.status === "served" || (o.status === "cancelled" && o.cancelDismissed));
   if (fbDb) {
-    served.forEach(o => fbDb.ref("kds_orders/" + o.id).remove().catch(()=>{}));
+    toRemove.forEach(o => fbDb.ref("kds_orders/" + o.id).remove().catch(()=>{}));
   }
-  state.kdsOrders = state.kdsOrders.filter(o => o.status !== "served");
-  persistLocal(); renderKDS(); toast("Cleared served orders");
+  state.kdsOrders = state.kdsOrders.filter(o => !(o.status === "served" || (o.status === "cancelled" && o.cancelDismissed)));
+  persistLocal(); renderKDS(); toast("Cleared served & dismissed orders");
 }
 
 function printKOTById(id) {
@@ -1138,6 +1387,7 @@ function renderSales() {
   const tbody = document.getElementById("sales-tbody");
   if (!list.length) {
     tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No settled bills in this range.</td></tr>`;
+    renderCancelAudit();
     return;
   }
   tbody.innerHTML = list.map(b => {
@@ -1154,6 +1404,51 @@ function renderSales() {
         <td><button class="icon-btn" onclick="reprintByBillNo('${escapeHtml(b.billNo)}')">Reprint</button></td>
       </tr>`;
   }).join("");
+  renderCancelAudit();
+}
+
+function getVisibleCancels() {
+  return state.salesRange === "today" ? state.cancelLog.filter(c => isSameLocalDay(c.time)) : state.cancelLog;
+}
+
+function renderCancelAudit() {
+  const list = getVisibleCancels();
+  document.getElementById("kpi-cancels").textContent = list.length;
+  const tbody = document.getElementById("cancels-tbody");
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">No cancelled KOTs in this range.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(c => {
+    const dt = new Date(c.time);
+    const dtStr = dt.toLocaleDateString('en-IN') + " " + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const itemsStr = (c.items || []).map(i => `${i.qty}x ${i.name}`).join(", ");
+    return `
+      <tr>
+        <td><b>${escapeHtml(c.id)}</b></td>
+        <td>${dtStr}</td>
+        <td>${escapeHtml(getTableInfo(c.table).label)}</td>
+        <td>${escapeHtml(itemsStr)}</td>
+        <td style="color:#fca5a5;font-weight:700;">Rs ${c.value || 0}</td>
+        <td>${escapeHtml(c.reason || '')}</td>
+        <td><button class="icon-btn" onclick="printCancelById('${escapeHtml(c.id)}')">Reprint Slip</button></td>
+      </tr>`;
+  }).join("");
+}
+
+function exportCancelsCSV() {
+  const list = getVisibleCancels();
+  if (!list.length) { toast("No cancelled KOTs to export"); return; }
+  const rows = [["KOT_ID","CancelledAt","Table","Reason","Value","Items"]];
+  list.forEach(c => {
+    const itemsStr = (c.items || []).map(i => `${i.qty}x ${i.name} (${i.variant})`).join("; ");
+    rows.push([c.id, c.time, c.table, c.reason || "", c.value || 0, itemsStr]);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
+  a.download = `Shan-E-Rohtas-Cancelled-KOTs-${state.salesRange}-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
 }
 
 function reprintByBillNo(billNo) {
@@ -1273,6 +1568,7 @@ function initFirebase() {
       state.kdsOrders = Object.values(val).sort((a,b) => (b.time || "").localeCompare(a.time || ""));
       persistLocal();
       updateKDSBadge();
+      renderBill();
       if (document.getElementById("view-kds").classList.contains("active")) renderKDS();
     });
 

@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shan-E-Rohtas | Counter POS & Billing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="menu-data.js"></script>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --card: #1f232d;
+  --card-hover: #272c38;
+  --border: #2c3240;
+  --maroon: #6e1628;
+  --maroon-light: #8f1d35;
+  --gold: #d4af37;
+  --gold-soft: rgba(212, 175, 55, 0.14);
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --green: #16a34a;
+  --red: #dc2626;
+  --amber: #d97706;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+button, input, select, textarea { font-family: inherit; }
+
+#pin-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: radial-gradient(circle at top, #2a0c14 0%, #0d0f13 70%);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.pin-card {
+  width: 100%; max-width: 360px; background: var(--panel);
+  border: 1px solid rgba(212,175,55,0.35); border-radius: 18px;
+  padding: 28px 24px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+}
+.pin-brand { font-family: 'Cinzel Decorative', Georgia, serif; color: var(--gold); font-size: 22px; margin-bottom: 4px; }
+.pin-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+.pin-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; }
+.pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gold); }
+.pin-dot.filled { background: var(--gold); }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pin-btn {
+  padding: 14px; font-size: 18px; font-weight: 700; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
+}
+.pin-btn:hover { background: var(--card-hover); border-color: var(--gold); }
+.pin-btn.accent { background: var(--maroon); border-color: var(--maroon-light); }
+.pin-err { color: #f87171; font-size: 12px; min-height: 18px; margin-bottom: 8px; }
+
+.topbar {
+  height: 58px;
+  background: linear-gradient(90deg, #2d0911 0%, #171a21 55%, #171a21 100%);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; flex-shrink: 0; gap: 10px;
+}
+.brand-box { display: flex; align-items: center; gap: 10px; }
+.brand-title { font-family: 'Cinzel Decorative', Georgia, serif; color: var(--gold); font-size: 16.5px; white-space: nowrap; }
+.sync-pill {
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  background: rgba(217,119,6,0.18); color: #fbbf24; border: 1px solid rgba(251,191,36,0.35); white-space: nowrap;
+}
+.sync-pill.live { background: rgba(22,163,74,0.18); color: #4ade80; border-color: rgba(74,222,128,0.35); }
+.nav-tabs { display: flex; gap: 5px; overflow-x: auto; }
+.nav-tab {
+  padding: 8px 13px; border-radius: 10px; border: 1px solid transparent;
+  background: transparent; color: var(--muted); font-weight: 600; font-size: 12.5px;
+  cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.nav-tab.active { background: var(--gold-soft); color: var(--gold); border-color: rgba(212,175,55,0.4); }
+.nav-tab:hover:not(.active) { background: var(--card); color: var(--text); }
+.badge-count {
+  background: var(--red); color: #fff; font-size: 11px; font-weight: 800;
+  padding: 1px 6px; border-radius: 999px; display: none;
+}
+.badge-count.show { display: inline-block; }
+.top-actions { display: flex; align-items: center; gap: 7px; }
+.icon-btn {
+  padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.icon-btn:hover { border-color: var(--gold); }
+.icon-btn.active { background: var(--maroon); border-color: var(--gold); color: #fff; }
+
+#service-bar {
+  display: none; background: #7c2d12; border-bottom: 1px solid #f59e0b;
+  padding: 7px 14px; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+#service-bar.show { display: flex; }
+.call-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,0,0,0.35); border: 1px solid #fbbf24; border-radius: 999px;
+  padding: 4px 10px; font-size: 12px; font-weight: 700; color: #fef3c7;
+}
+.call-chip button {
+  background: #f59e0b; color: #111; border: none; border-radius: 999px;
+  padding: 2px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+}
+
+.view { display: none; flex: 1; overflow: hidden; }
+.view.active { display: flex; }
+
+.pos-layout { width: 100%; display: grid; grid-template-columns: 230px 1fr 370px; height: 100%; overflow: hidden; }
+@media (max-width: 1120px) { .pos-layout { grid-template-columns: 195px 1fr 330px; } }
+@media (max-width: 880px) {
+  body { overflow: auto; height: auto; }
+  .view.active { display: block; overflow: visible; }
+  .pos-layout { grid-template-columns: 1fr; height: auto; overflow: visible; }
+}
+
+.tables-pane {
+  background: var(--panel); border-right: 1px solid var(--border);
+  padding: 11px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
+}
+.wing-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gold); margin-bottom: 5px; }
+.table-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.t-btn {
+  padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); cursor: pointer; text-align: center; transition: 0.15s;
+}
+.t-btn:hover { border-color: var(--gold); }
+.t-btn.selected { border: 2px solid var(--gold); background: rgba(212,175,55,0.16); }
+.t-btn.occupied { border-color: var(--amber); background: rgba(217,119,6,0.14); }
+.t-btn.has-qr { border-color: var(--red); background: rgba(220,38,38,0.2); animation: pulseRed 1.5s infinite; }
+@keyframes pulseRed {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(220,38,38,0); }
+}
+.t-name { font-size: 13px; font-weight: 800; }
+.t-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.t-btn.occupied .t-meta { color: #fbbf24; font-weight: 700; }
+.t-btn.has-qr .t-meta { color: #fca5a5; font-weight: 800; }
+.takeaway-btn { width: 100%; }
+
+.menu-pane { display: flex; flex-direction: column; overflow: hidden; padding: 12px 14px; background: var(--bg); }
+.menu-toolbar { display: flex; gap: 8px; margin-bottom: 9px; flex-wrap: wrap; }
+.search-input {
+  flex: 1; min-width: 180px; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 13px;
+}
+.search-input:focus { outline: none; border-color: var(--gold); }
+.filter-btn {
+  padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.filter-btn.active { background: var(--maroon); color: #fff; border-color: var(--gold); }
+.cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; flex-shrink: 0; }
+.cat-bar::-webkit-scrollbar { height: 5px; }
+.cat-bar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.cat-pill {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.cat-pill.active { background: var(--gold); color: #111; border-color: var(--gold); font-weight: 800; }
+.menu-grid {
+  flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 10px; align-content: start; padding-right: 4px;
+}
+.dish-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 11px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.dish-card.oos { opacity: 0.45; }
+.dish-card:hover { border-color: rgba(212,175,55,0.45); }
+.dish-top { display: flex; align-items: flex-start; gap: 7px; }
+.veg-dot {
+  width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; margin-top: 3px;
+  display: flex; align-items: center; justify-content: center; border: 1.5px solid #22c55e;
+}
+.veg-dot::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+.veg-dot.nonveg { border-color: #ef4444; }
+.veg-dot.nonveg::after { background: #ef4444; }
+.dish-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
+.dish-cat { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.variant-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.v-add-btn {
+  flex: 1; min-width: 72px; padding: 7px 8px; border-radius: 8px;
+  border: 1px solid rgba(212,175,55,0.3); background: var(--card); color: var(--text);
+  font-size: 12px; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 4px;
+}
+.v-add-btn:hover { background: var(--maroon); border-color: var(--gold); }
+.v-price { color: var(--gold); }
+
+.bill-pane { background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+.bill-header {
+  padding: 11px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; background: rgba(110,22,40,0.22);
+}
+.bill-table-title { font-size: 16px; font-weight: 800; color: var(--gold); }
+.bill-sub { font-size: 11px; color: var(--muted); }
+.qr-alert-banner {
+  background: rgba(220,38,38,0.16); border-bottom: 1px solid rgba(220,38,38,0.4);
+  padding: 8px 14px; display: none; align-items: center; justify-content: space-between; gap: 8px;
+}
+.qr-alert-banner.show { display: flex; }
+.table-note-bar {
+  display: none; background: rgba(217,119,6,0.15); border-bottom: 1px solid rgba(217,119,6,0.35);
+  padding: 6px 14px; font-size: 11.5px; color: #fde68a;
+}
+.table-note-bar.show { display: block; }
+.bill-items { flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.empty-cart { text-align: center; color: var(--muted); margin-top: 40px; font-size: 13px; }
+.cart-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
+.cart-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.cart-item-name { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+.cart-item-var { font-size: 11px; color: var(--gold); }
+.cart-item-amt { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.cart-row-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.qty-box { display: flex; align-items: center; gap: 6px; }
+.qty-btn { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 800; cursor: pointer; }
+.qty-val { font-size: 13px; font-weight: 800; min-width: 18px; text-align: center; }
+.note-input { flex: 1; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 11px; }
+
+.bill-footer { border-top: 1px solid var(--border); padding: 10px 14px; background: #13161c; display: flex; flex-direction: column; gap: 8px; }
+.bill-controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mini-field label { display: block; font-size: 10px; color: var(--muted); margin-bottom: 2px; font-weight: 600; }
+.mini-field input, .mini-field select { width: 100%; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; }
+.totals-box { font-size: 12px; display: flex; flex-direction: column; gap: 3px; padding: 6px 0; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); }
+.tot-line { display: flex; justify-content: space-between; color: var(--muted); }
+.tot-line.grand { font-size: 16px; font-weight: 800; color: var(--gold); margin-top: 2px; }
+.action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.btn { padding: 10px; border-radius: 9px; border: none; font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: center; }
+.btn-kot { background: #b45309; color: #fff; }
+.btn-kot:hover { background: #d97706; }
+.btn-print { background: var(--card); color: var(--text); border: 1px solid var(--gold); }
+.btn-print:hover { background: var(--gold-soft); }
+.btn-settle { grid-column: span 2; background: var(--green); color: #fff; font-size: 13.5px; padding: 11px; }
+.btn-settle:hover { background: #15803d; }
+.btn-danger { background: rgba(220,38,38,0.2); color: #fca5a5; border: 1px solid rgba(220,38,38,0.4); padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+.kds-wrap, .sales-wrap, .stock-wrap, .settings-wrap { width: 100%; padding: 16px; overflow-y: auto; }
+.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+.section-head h2 { font-size: 18px; color: var(--gold); }
+.kds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.kds-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.kds-card.status-new { border-top: 4px solid var(--red); }
+.kds-card.status-preparing { border-top: 4px solid var(--amber); }
+.kds-card.status-ready { border-top: 4px solid var(--green); }
+.kds-head { padding: 12px 14px; background: var(--card); display: flex; justify-content: space-between; align-items: center; }
+.kds-table { font-size: 17px; font-weight: 800; color: var(--gold); }
+.kds-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; }
+.kds-badge.new { background: rgba(220,38,38,0.2); color: #fca5a5; }
+.kds-badge.preparing { background: rgba(217,119,6,0.2); color: #fcd34d; }
+.kds-badge.ready { background: rgba(22,163,74,0.2); color: #86efac; }
+.kds-body { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.kds-item { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px dashed var(--border); padding-bottom: 5px; }
+.kds-note { font-size: 11px; color: #fcd34d; margin-top: 2px; }
+.kds-foot { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.kpi-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.kpi-val { font-size: 22px; font-weight: 800; color: var(--gold); margin-top: 4px; }
+.data-table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; }
+.data-table th, .data-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.data-table th { background: var(--card); color: var(--gold); font-weight: 700; }
+
+.stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.stock-item {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.stock-toggle { padding: 6px 11px; border-radius: 8px; border: none; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+.stock-toggle.in { background: rgba(22,163,74,0.2); color: #86efac; }
+.stock-toggle.out { background: rgba(220,38,38,0.25); color: #fca5a5; }
+
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; max-width: 1100px; }
+.set-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 11px; }
+.set-card h3 { color: var(--gold); font-size: 15px; }
+.field-grp label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+.field-grp input, .field-grp textarea {
+  width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 12.5px;
+}
+.field-grp textarea { min-height: 120px; font-family: monospace; font-size: 11.5px; }
+
+#toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: #111827; color: #fff; border: 1px solid var(--gold);
+  padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  z-index: 99999; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+#print-area { display: none; }
+@media print {
+  @page { size: 80mm auto; margin: 0; }
+  body * { visibility: hidden !important; }
+  #print-area, #print-area * { visibility: visible !important; }
+  #print-area {
+    display: block !important; position: absolute; left: 0; top: 0;
+    width: 72mm; padding: 3mm 2mm; background: #fff; color: #000;
+    font-family: 'Courier New', Courier, monospace; font-size: 11.5px; line-height: 1.3;
+  }
+  .rc-center { text-align: center; }
+  .rc-bold { font-weight: 700; }
+  .rc-title { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
+  .rc-hr { border-top: 1px dashed #000; margin: 5px 0; }
+  .rc-row { display: flex; justify-content: space-between; gap: 4px; }
+  .rc-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+  .rc-table th, .rc-table td { font-size: 11px; padding: 2px 0; text-align: left; vertical-align: top; }
+  .rc-table th.num, .rc-table td.num { text-align: right; }
+  .rc-grand { font-size: 14px; font-weight: 800; }
+}
+</style>
+</head>
+<body>
+
+<div id="pin-overlay">
+  <div class="pin-card">
+    <div class="pin-brand">SHAN-E-ROHTAS</div>
+    <div class="pin-sub">POS & Billing System | Enter Staff PIN (Default: 1234)</div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-err" id="pin-err"></div>
+    <div class="pin-pad">
+      <button class="pin-btn" onclick="pinKey('1')">1</button>
+      <button class="pin-btn" onclick="pinKey('2')">2</button>
+      <button class="pin-btn" onclick="pinKey('3')">3</button>
+      <button class="pin-btn" onclick="pinKey('4')">4</button>
+      <button class="pin-btn" onclick="pinKey('5')">5</button>
+      <button class="pin-btn" onclick="pinKey('6')">6</button>
+      <button class="pin-btn" onclick="pinKey('7')">7</button>
+      <button class="pin-btn" onclick="pinKey('8')">8</button>
+      <button class="pin-btn" onclick="pinKey('9')">9</button>
+      <button class="pin-btn" onclick="pinClear()">C</button>
+      <button class="pin-btn" onclick="pinKey('0')">0</button>
+      <button class="pin-btn accent" onclick="pinSubmit()">OK</button>
+    </div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand-box">
+    <div class="brand-title">SHAN-E-ROHTAS</div>
+    <span class="sync-pill" id="sync-pill">Local Mode</span>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('pos', this)">POS & Tables</button>
+    <button class="nav-tab" onclick="switchView('kds', this)">Kitchen (KDS) <span class="badge-count" id="kds-badge">0</span></button>
+    <button class="nav-tab" onclick="switchView('sales', this)">Sales</button>
+    <button class="nav-tab" onclick="switchView('stock', this)">Menu Stock</button>
+    <button class="nav-tab" onclick="switchView('settings', this)">Settings</button>
+  </nav>
+  <div class="top-actions">
+    <a class="icon-btn" href="kds.html" target="_blank">Open KDS Screen</a>
+    <button class="icon-btn" id="sound-btn" onclick="toggleSound()">Sound: ON</button>
+    <button class="icon-btn" onclick="lockPOS()">Lock</button>
+  </div>
+</header>
+
+<div id="service-bar">
+  <div style="font-size:12px;font-weight:800;color:#fde68a;">TABLE REQUESTS:</div>
+  <div id="service-chips" style="display:flex;gap:8px;flex-wrap:wrap;flex:1;"></div>
+</div>
+
+<section class="view active" id="view-pos">
+  <div class="pos-layout">
+    <aside class="tables-pane">
+      <div>
+        <div class="wing-label">Counter / Parcel</div>
+        <button class="t-btn takeaway-btn" id="tbtn-TW" onclick="selectTable('TW')">
+          <div class="t-name">Takeaway / Counter</div>
+          <div class="t-meta" id="tmeta-TW">Available</div>
+        </button>
+      </div>
+      <div><div class="wing-label">Left Wing (L1 - L8)</div><div class="table-grid" id="grid-L"></div></div>
+      <div><div class="wing-label">Center Hall (C1 - C8)</div><div class="table-grid" id="grid-C"></div></div>
+      <div><div class="wing-label">Right Wing (R1 - R6)</div><div class="table-grid" id="grid-R"></div></div>
+    </aside>
+
+    <main class="menu-pane">
+      <div class="menu-toolbar">
+        <input type="text" class="search-input" id="menu-search" placeholder="Search 114 dishes (e.g. Butter Chicken, Roti, Chicken 65)..." oninput="renderMenu()">
+        <button class="filter-btn active" id="f-all" onclick="setDietFilter('all')">All (114)</button>
+        <button class="filter-btn" id="f-veg" onclick="setDietFilter('veg')">Veg</button>
+        <button class="filter-btn" id="f-nonveg" onclick="setDietFilter('nonveg')">Non-Veg</button>
+      </div>
+      <div class="cat-bar" id="cat-bar"></div>
+      <div class="menu-grid" id="menu-grid"></div>
+    </main>
+
+    <aside class="bill-pane">
+      <div class="bill-header">
+        <div>
+          <div class="bill-table-title" id="active-table-label">Table L1</div>
+          <div class="bill-sub" id="active-table-sub">Left Wing | Ready for Order</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn" onclick="transferTablePrompt()">Shift</button>
+          <button class="btn-danger" onclick="clearCurrentTable()">Clear</button>
+        </div>
+      </div>
+
+      <div class="qr-alert-banner" id="qr-banner">
+        <span style="font-size:12px;font-weight:700;color:#fecaca;" id="qr-banner-txt">New QR Order arrived!</span>
+        <button class="btn btn-kot" style="padding:5px 10px;font-size:11px;" onclick="acceptTableQROrders()">Add to Bill</button>
+      </div>
+
+      <div class="table-note-bar" id="table-note-bar"></div>
+
+      <div class="bill-items" id="bill-items"></div>
+
+      <div class="bill-footer">
+        <div class="bill-controls-grid">
+          <div class="mini-field">
+            <label>Discount (Rs)</label>
+            <input type="number" id="bill-discount" min="0" value="0" oninput="onBillMetaChange()">
+          </div>
+          <div class="mini-field">
+            <label>GST (%)</label>
+            <select id="bill-gst" onchange="onBillMetaChange()">
+              <option value="0">No GST (0%)</option>
+              <option value="5">GST 5% (2.5+2.5)</option>
+            </select>
+          </div>
+          <div class="mini-field">
+            <label>Payment Mode</label>
+            <select id="bill-pay" onchange="onBillMetaChange()">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI / QR</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+          <div class="mini-field">
+            <label>Customer Phone</label>
+            <input type="tel" id="bill-phone" placeholder="Optional" oninput="onBillMetaChange()">
+          </div>
+        </div>
+
+        <div class="totals-box">
+          <div class="tot-line"><span>Subtotal</span><span id="tot-sub">Rs 0</span></div>
+          <div class="tot-line" id="row-disc" style="display:none;"><span>Discount</span><span id="tot-disc">- Rs 0</span></div>
+          <div class="tot-line" id="row-gst" style="display:none;"><span>GST</span><span id="tot-gst">Rs 0</span></div>
+          <div class="tot-line grand"><span>Grand Total</span><span id="tot-grand">Rs 0</span></div>
+        </div>
+
+        <div class="action-grid">
+          <button class="btn btn-kot" onclick="sendKOT(false)">Send to KDS</button>
+          <button class="btn btn-print" onclick="sendKOT(true)">Print KOT (80mm)</button>
+          <button class="btn btn-print" style="grid-column:span 2;" onclick="printBill(false)">Print Bill Preview (80mm)</button>
+          <button class="btn btn-settle" onclick="settleBill()">Settle, Print & Clear Table</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="view" id="view-kds">
+  <div class="kds-wrap">
+    <div class="section-head">
+      <h2>Live Kitchen Display System (KDS)</h2>
+      <button class="icon-btn" onclick="clearServedKDS()">Clear Served Orders</button>
+    </div>
+    <div class="kds-grid" id="kds-grid"></div>
+  </div>
+</section>
+
+<section class="view" id="view-sales">
+  <div class="sales-wrap">
+    <div class="section-head">
+      <h2>Sales Summary & Bill History</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="icon-btn active" id="sf-today" onclick="setSalesRange('today')">Today</button>
+        <button class="icon-btn" id="sf-all" onclick="setSalesRange('all')">All Time</button>
+        <button class="icon-btn" onclick="exportSalesCSV()">Export CSV</button>
+        <button class="btn-danger" onclick="clearSalesHistory()">Reset Visible</button>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-val" id="kpi-rev">Rs 0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Bills</div><div class="kpi-val" id="kpi-cnt">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Cash Sales</div><div class="kpi-val" id="kpi-cash">Rs 0</div></div>
+      <div class="kpi-card"><div class="kpi-label">UPI / Online</div><div class="kpi-val" id="kpi-upi">Rs 0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Card Sales</div><div class="kpi-val" id="kpi-card">Rs 0</div></div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Bill #</th><th>Date & Time</th><th>Table</th><th>Items</th><th>Payment</th><th>Total</th><th>Action</th></tr></thead>
+      <tbody id="sales-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="view" id="view-stock">
+  <div class="stock-wrap">
+    <div class="section-head">
+      <h2>Live Dish Availability (Out-of-Stock Toggle)</h2>
+      <input type="text" class="search-input" style="max-width:300px;" id="stock-search" placeholder="Filter dishes..." oninput="renderStock()">
+    </div>
+    <div class="stock-grid" id="stock-grid"></div>
+  </div>
+</section>
+
+<section class="view" id="view-settings">
+  <div class="settings-wrap">
+    <div class="section-head"><h2>Restaurant Settings & Firebase Live Sync</h2></div>
+    <div class="settings-grid">
+      <div class="set-card">
+        <h3>1. Firebase Live Sync</h3>
+        <p style="font-size:12px;color:var(--muted);line-height:1.5;">
+          For automatic sync across all devices, paste your config inside <b>firebase-config.js</b>. You can also test/override it locally below.
+        </p>
+        <div class="field-grp">
+          <label>Firebase Config JSON (must include databaseURL)</label>
+          <textarea id="set-fb-json" placeholder='{"apiKey":"...","databaseURL":"https://...firebaseio.com",...}'></textarea>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-settle" style="flex:1;" onclick="saveFirebaseConfig()">Save & Connect</button>
+          <button class="btn-danger" onclick="disconnectFirebase()">Clear Local</button>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <h3>2. 80mm Receipt, UPI QR & PIN</h3>
+        <div class="field-grp"><label>Restaurant Name</label><input type="text" id="set-name"></div>
+        <div class="field-grp"><label>Address</label><input type="text" id="set-addr"></div>
+        <div class="field-grp"><label>Phone Number</label><input type="text" id="set-phone"></div>
+        <div class="field-grp"><label>UPI ID (Optional: prints scannable Pay QR on 80mm bill)</label><input type="text" id="set-upi" placeholder="e.g. shanerohtas@okicici"></div>
+        <div class="field-grp"><label>GSTIN / FSSAI (Optional)</label><input type="text" id="set-gstin" placeholder="Optional"></div>
+        <div class="field-grp"><label>Staff Login PIN (4 Digits)</label><input type="text" id="set-pin" maxlength="4"></div>
+        <button class="btn btn-kot" onclick="saveShopSettings()">Save Receipt Settings</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="toast"></div>
+<div id="print-area"></div>
+
+<script>
+const MENU = window.SER_MENU || [];
+const TABLE_LIST = window.SER_TABLES || [];
+const SHOP_DEF = window.SER_SHOP || {
+  name: "SHAN-E-ROHTAS", address: "Budhan Mor, Sasaram, Bihar",
+  phone: "9315119566", gstin: "", upiId: "", upiName: "Shan-E-Rohtas", defaultPin: "1234"
+};
+
+let state = {
+  activeTable: "L1",
+  activeCat: "All",
+  dietFilter: "all",
+  salesRange: "today",
+  soundOn: true,
+  carts: JSON.parse(localStorage.getItem("ser_pos_carts") || "{}"),
+  tableMeta: JSON.parse(localStorage.getItem("ser_pos_tmeta") || "{}"),
+  kdsOrders: JSON.parse(localStorage.getItem("ser_pos_kds") || "[]"),
+  sales: JSON.parse(localStorage.getItem("ser_pos_sales") || "[]"),
+  stockOut: JSON.parse(localStorage.getItem("ser_pos_oos") || "{}"),
+  billCounter: parseInt(localStorage.getItem("ser_pos_billno") || "1001", 10),
+  settings: Object.assign({
+    name: SHOP_DEF.name, addr: SHOP_DEF.address, phone: SHOP_DEF.phone,
+    gstin: SHOP_DEF.gstin, upiId: SHOP_DEF.upiId, pin: SHOP_DEF.defaultPin
+  }, JSON.parse(localStorage.getItem("ser_pos_settings") || "{}")),
+  pendingQR: {},
+  serviceCalls: {}
+};
+
+let fbDb = null;
+let enteredPin = "";
+
+function playChime() {
+  if (!state.soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [660, 880].forEach((freq, idx) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.25);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.14); osc.stop(ctx.currentTime + idx * 0.14 + 0.26);
+    });
+  } catch (e) {}
+}
+
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  document.getElementById("sound-btn").textContent = "Sound: " + (state.soundOn ? "ON" : "OFF");
+  if (state.soundOn) playChime();
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function getTableMeta(tid) {
+  if (!state.tableMeta[tid]) {
+    state.tableMeta[tid] = { discount: 0, gst: "0", payment: "Cash", phone: "", note: "" };
+  }
+  return state.tableMeta[tid];
+}
+
+function syncMetaInputsFromTable(tid) {
+  const m = getTableMeta(tid);
+  document.getElementById("bill-discount").value = m.discount || 0;
+  document.getElementById("bill-gst").value = m.gst || "0";
+  document.getElementById("bill-pay").value = m.payment || "Cash";
+  document.getElementById("bill-phone").value = m.phone || "";
+}
+
+function onBillMetaChange() {
+  const m = getTableMeta(state.activeTable);
+  m.discount = Math.max(0, parseFloat(document.getElementById("bill-discount").value) || 0);
+  m.gst = document.getElementById("bill-gst").value;
+  m.payment = document.getElementById("bill-pay").value;
+  m.phone = document.getElementById("bill-phone").value.trim();
+  persistLocal();
+  renderBill();
+}
+
+function updatePinDots() {
+  document.querySelectorAll("#pin-dots .pin-dot").forEach((d, i) => d.classList.toggle("filled", i < enteredPin.length));
+}
+function pinKey(k) {
+  if (enteredPin.length >= 4) return;
+  enteredPin += k; document.getElementById("pin-err").textContent = ""; updatePinDots();
+  if (enteredPin.length === 4) setTimeout(pinSubmit, 120);
+}
+function pinClear() { enteredPin = ""; document.getElementById("pin-err").textContent = ""; updatePinDots(); }
+function pinSubmit() {
+  if (enteredPin === state.settings.pin) {
+    sessionStorage.setItem("ser_pos_unlocked", "1");
+    document.getElementById("pin-overlay").style.display = "none";
+    enteredPin = ""; updatePinDots();
+  } else {
+    document.getElementById("pin-err").textContent = "Incorrect PIN. Try again.";
+    enteredPin = ""; updatePinDots();
+  }
+}
+function lockPOS() {
+  sessionStorage.removeItem("ser_pos_unlocked");
+  enteredPin = ""; updatePinDots();
+  document.getElementById("pin-overlay").style.display = "flex";
+}
+
+function persistLocal() {
+  localStorage.setItem("ser_pos_carts", JSON.stringify(state.carts));
+  localStorage.setItem("ser_pos_tmeta", JSON.stringify(state.tableMeta));
+  localStorage.setItem("ser_pos_kds", JSON.stringify(state.kdsOrders));
+  localStorage.setItem("ser_pos_sales", JSON.stringify(state.sales));
+  localStorage.setItem("ser_pos_oos", JSON.stringify(state.stockOut));
+  localStorage.setItem("ser_pos_billno", String(state.billCounter));
+  localStorage.setItem("ser_pos_settings", JSON.stringify(state.settings));
+}
+
+function switchView(viewId, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("view-" + viewId).classList.add("active");
+  if (btn) btn.classList.add("active");
+  if (viewId === "kds") renderKDS();
+  if (viewId === "sales") renderSales();
+  if (viewId === "stock") renderStock();
+  if (viewId === "settings") loadSettingsForm();
+}
+
+function getTableInfo(id) {
+  return TABLE_LIST.find(t => t.id === id) || {id, wing: "Hall", label: "Table " + id};
+}
+function getCartTotal(tid) {
+  return (state.carts[tid] || []).reduce((s, it) => s + (it.price * it.qty), 0);
+}
+
+function renderTables() {
+  const wings = { L: document.getElementById("grid-L"), C: document.getElementById("grid-C"), R: document.getElementById("grid-R") };
+  Object.values(wings).forEach(el => el.innerHTML = "");
+
+  TABLE_LIST.forEach(t => {
+    const items = state.carts[t.id] || [];
+    const total = getCartTotal(t.id);
+    const qrList = state.pendingQR[t.id] || [];
+    const hasQR = qrList.length > 0;
+    const isSel = state.activeTable === t.id;
+
+    if (t.id === "TW") {
+      const btn = document.getElementById("tbtn-TW");
+      btn.className = "t-btn takeaway-btn" + (isSel ? " selected" : "") + (items.length ? " occupied" : "") + (hasQR ? " has-qr" : "");
+      document.getElementById("tmeta-TW").textContent = hasQR ? `QR ORDER (${qrList.length})` : (items.length ? `Rs ${total} (${items.length})` : "Available");
+      return;
+    }
+
+    const btn = document.createElement("button");
+    btn.className = "t-btn" + (isSel ? " selected" : "") + (items.length ? " occupied" : "") + (hasQR ? " has-qr" : "");
+    btn.onclick = () => selectTable(t.id);
+    btn.innerHTML = `<div class="t-name">${t.id}</div><div class="t-meta">${hasQR ? `NEW QR (${qrList.length})` : (items.length ? `Rs ${total}` : "Free")}</div>`;
+    wings[t.id[0]].appendChild(btn);
+  });
+}
+
+function selectTable(tid) {
+  state.activeTable = tid;
+  const info = getTableInfo(tid);
+  document.getElementById("active-table-label").textContent = info.label;
+  document.getElementById("active-table-sub").textContent = info.wing + " | Active Order";
+  syncMetaInputsFromTable(tid);
+  renderTables();
+  renderBill();
+}
+
+function transferTablePrompt() {
+  const from = state.activeTable;
+  if (!state.carts[from] || !state.carts[from].length) { toast("Current table is empty"); return; }
+  const target = (prompt(`Shift ${from} items to which table? (e.g. L2, C4, R1, TW)`) || "").trim().toUpperCase();
+  if (!target || target === from || !TABLE_LIST.some(t => t.id === target)) {
+    if (target) toast("Invalid table ID");
+    return;
+  }
+  if (!state.carts[target]) state.carts[target] = [];
+  state.carts[from].forEach(it => {
+    const ex = state.carts[target].find(c => c.key === it.key);
+    if (ex) ex.qty += it.qty; else state.carts[target].push(it);
+  });
+  if (state.tableMeta[from]) {
+    state.tableMeta[target] = Object.assign({}, getTableMeta(target), state.tableMeta[from]);
+    delete state.tableMeta[from];
+  }
+  delete state.carts[from];
+  persistLocal();
+  selectTable(target);
+  toast(`Shifted ${from} to ${target}`);
+}
+
+function renderCategories() {
+  const cats = ["All", ...new Set(MENU.map(m => m.cat))];
+  document.getElementById("cat-bar").innerHTML = cats.map(c =>
+    `<button class="cat-pill ${state.activeCat === c ? 'active' : ''}" onclick="setCat('${c.replace(/'/g, "\\'")}')">${c}</button>`
+  ).join("");
+}
+function setCat(c) { state.activeCat = c; renderCategories(); renderMenu(); }
+function setDietFilter(f) {
+  state.dietFilter = f;
+  ["all", "veg", "nonveg"].forEach(k => document.getElementById("f-" + k).classList.toggle("active", k === f));
+  renderMenu();
+}
+
+function isDisplayNonVeg(item, shownVariants) {
+  if (!item.mixed) return !item.veg;
+  return shownVariants.length > 0 && shownVariants.every(v => v.veg === false);
+}
+
+function renderMenu() {
+  const q = (document.getElementById("menu-search").value || "").trim().toLowerCase();
+  const grid = document.getElementById("menu-grid");
+  const filtered = MENU.filter(item => {
+    if (state.activeCat !== "All" && item.cat !== state.activeCat) return false;
+    if (state.dietFilter === "veg" && !item.veg && !item.mixed) return false;
+    if (state.dietFilter === "nonveg" && item.veg && !item.mixed) return false;
+    if (q && !(item.name.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:30px;">No matching dishes found.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(item => {
+    const isOOS = !!state.stockOut[item.id];
+    const vars = item.variants.filter(v => {
+      if (state.dietFilter === "veg" && v.veg === false) return false;
+      if (state.dietFilter === "nonveg" && v.veg === true) return false;
+      return true;
+    });
+    const showNV = isDisplayNonVeg(item, vars);
+    return `
+      <div class="dish-card ${isOOS ? 'oos' : ''}">
+        <div class="dish-top">
+          <div class="veg-dot ${showNV ? 'nonveg' : ''}"></div>
+          <div>
+            <div class="dish-name">${escapeHtml(item.name)}</div>
+            <div class="dish-cat">${escapeHtml(item.cat)}${isOOS ? ' | OUT OF STOCK' : ''}${item.preorder ? ' | 4hr Pre-Order' : ''}</div>
+          </div>
+        </div>
+        <div class="variant-row">
+          ${vars.map(v => {
+            const realIdx = item.variants.indexOf(v);
+            return `<button class="v-add-btn" onclick="addToCart(${item.id}, ${realIdx})"><span>${v.label}</span><span class="v-price">Rs ${v.price}</span></button>`;
+          }).join("")}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function addToCart(itemId, varIdx) {
+  const item = MENU.find(m => m.id === itemId);
+  if (!item) return;
+  if (state.stockOut[itemId]) {
+    if (!confirm(`${item.name} is marked OUT OF STOCK. Add to bill anyway?`)) return;
+  }
+  const v = item.variants[varIdx];
+  const tid = state.activeTable;
+  if (!state.carts[tid]) state.carts[tid] = [];
+  const key = `${itemId}_${v.label}`;
+  const existing = state.carts[tid].find(c => c.key === key);
+  if (existing) existing.qty += 1;
+  else state.carts[tid].push({ key, itemId, name: item.name, variant: v.label, price: v.price, qty: 1, note: "" });
+  persistLocal(); renderTables(); renderBill();
+}
+
+function changeQty(idx, delta) {
+  const tid = state.activeTable;
+  const cart = state.carts[tid] || [];
+  if (!cart[idx]) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  if (cart.length === 0) delete state.carts[tid];
+  persistLocal(); renderTables(); renderBill();
+}
+
+function updateNote(idx, val) {
+  const tid = state.activeTable;
+  if (state.carts[tid] && state.carts[tid][idx]) { state.carts[tid][idx].note = val; persistLocal(); }
+}
+
+function clearCurrentTable() {
+  const tid = state.activeTable;
+  if (!state.carts[tid] || !state.carts[tid].length) return;
+  if (!confirm(`Clear all items for ${getTableInfo(tid).label}?`)) return;
+  delete state.carts[tid];
+  delete state.tableMeta[tid];
+  syncMetaInputsFromTable(tid);
+  persistLocal(); renderTables(); renderBill();
+}
+
+function calculateTotals(items, tid) {
+  const m = getTableMeta(tid || state.activeTable);
+  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const disc = Math.min(subtotal, Math.max(0, parseFloat(m.discount) || 0));
+  const taxable = Math.max(0, subtotal - disc);
+  const gstPct = parseFloat(m.gst) || 0;
+  const gst = Math.round((taxable * gstPct) / 100);
+  return { subtotal, disc, gstPct, gst, grand: Math.round(taxable + gst) };
+}
+
+function renderBill() {
+  const tid = state.activeTable;
+  const items = state.carts[tid] || [];
+  const meta = getTableMeta(tid);
+  const container = document.getElementById("bill-items");
+
+  const qrList = state.pendingQR[tid] || [];
+  const banner = document.getElementById("qr-banner");
+  if (qrList.length > 0) {
+    banner.classList.add("show");
+    document.getElementById("qr-banner-txt").textContent = `${qrList.length} live QR order(s) waiting for ${tid}`;
+  } else {
+    banner.classList.remove("show");
+  }
+
+  const noteBar = document.getElementById("table-note-bar");
+  if (meta.note) {
+    noteBar.classList.add("show");
+    noteBar.textContent = "Guest Note: " + meta.note;
+  } else {
+    noteBar.classList.remove("show");
+  }
+
+  if (!items.length) {
+    container.innerHTML = `<div class="empty-cart">No items added to ${getTableInfo(tid).label}.<br>Tap any dish from the menu to start billing.</div>`;
+  } else {
+    container.innerHTML = items.map((it, idx) => `
+      <div class="cart-row">
+        <div class="cart-row-top">
+          <div>
+            <div class="cart-item-name">${escapeHtml(it.name)}</div>
+            <div class="cart-item-var">${escapeHtml(it.variant)} @ Rs ${it.price}</div>
+          </div>
+          <div class="cart-item-amt">Rs ${it.price * it.qty}</div>
+        </div>
+        <div class="cart-row-ctrl">
+          <div class="qty-box">
+            <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+            <span class="qty-val">${it.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+          </div>
+          <input type="text" class="note-input" placeholder="Note (Boneless / Sizzler / Mild)" value="${escapeHtml(it.note || '')}" oninput="updateNote(${idx}, this.value)">
+        </div>
+      </div>`).join("");
+  }
+
+  const t = calculateTotals(items, tid);
+  document.getElementById("tot-sub").textContent = "Rs " + t.subtotal;
+  document.getElementById("row-disc").style.display = t.disc > 0 ? "flex" : "none";
+  document.getElementById("tot-disc").textContent = "- Rs " + t.disc;
+  document.getElementById("row-gst").style.display = t.gst > 0 ? "flex" : "none";
+  document.getElementById("tot-gst").textContent = "Rs " + t.gst;
+  document.getElementById("tot-grand").textContent = "Rs " + t.grand;
+}
+
+function sendKOT(shouldPrint) {
+  const tid = state.activeTable;
+  const items = state.carts[tid] || [];
+  if (!items.length) { toast("Add items first!"); return; }
+  const meta = getTableMeta(tid);
+  const kot = {
+    id: "KOT-" + Date.now().toString().slice(-5) + "-" + Math.floor(Math.random() * 90 + 10),
+    table: tid, source: "POS", status: "new",
+    orderNote: meta.note || "",
+    time: new Date().toISOString(), items: JSON.parse(JSON.stringify(items))
+  };
+  state.kdsOrders.unshift(kot);
+  persistLocal(); updateKDSBadge();
+  if (fbDb) fbDb.ref("kds_orders/" + kot.id).set(kot).catch(()=>{});
+  toast(`KOT sent to Kitchen for ${tid}`);
+  if (shouldPrint) printKOT(kot);
+}
+
+function updateKDSBadge() {
+  const activeCount = state.kdsOrders.filter(o => o.status !== "served").length;
+  const badge = document.getElementById("kds-badge");
+  badge.textContent = activeCount;
+  badge.classList.toggle("show", activeCount > 0);
+}
+
+function renderKDS() {
+  const grid = document.getElementById("kds-grid");
+  const list = state.kdsOrders.filter(o => o.status !== "served");
+  updateKDSBadge();
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;">No active kitchen orders right now.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(o => {
+    const mins = Math.max(0, Math.floor((Date.now() - new Date(o.time).getTime()) / 60000));
+    const nextMap = { new: "preparing", preparing: "ready", ready: "served" };
+    const nextLbl = { new: "Start Preparing", preparing: "Mark Ready", ready: "Mark Served" };
+    return `
+      <div class="kds-card status-${o.status}">
+        <div class="kds-head">
+          <div>
+            <div class="kds-table">${escapeHtml(getTableInfo(o.table).label)}</div>
+            <div style="font-size:11px;color:var(--muted);">${o.id} | ${o.source} | ${mins}m ago${o.customer ? ' | ' + escapeHtml(o.customer) : ''}</div>
+          </div>
+          <span class="kds-badge ${o.status}">${o.status}</span>
+        </div>
+        <div class="kds-body">
+          ${(o.items || []).map(it => `<div class="kds-item"><div><strong>${it.qty}x ${escapeHtml(it.name)}</strong> (${escapeHtml(it.variant)})${it.note ? `<div class="kds-note">Note: ${escapeHtml(it.note)}</div>` : ''}</div></div>`).join("")}
+          ${o.orderNote ? `<div class="kds-note">Kitchen Note: ${escapeHtml(o.orderNote)}</div>` : ''}
+        </div>
+        <div class="kds-foot">
+          <button class="btn btn-print" style="flex:1;" onclick="printKOTById('${o.id}')">Print KOT</button>
+          <button class="btn btn-settle" style="flex:1.4;grid-column:auto;padding:9px;" onclick="advanceKDS('${o.id}', '${nextMap[o.status]}')">${nextLbl[o.status]}</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function advanceKDS(id, nextStatus) {
+  const o = state.kdsOrders.find(x => x.id === id);
+  if (!o) return;
+  o.status = nextStatus;
+  persistLocal();
+  if (fbDb) {
+    fbDb.ref("kds_orders/" + id + "/status").set(nextStatus).catch(()=>{});
+    if (o.qrKey) fbDb.ref("qr_orders/" + o.qrKey + "/status").set(nextStatus).catch(()=>{});
+  }
+  renderKDS();
+}
+
+function clearServedKDS() {
+  const served = state.kdsOrders.filter(o => o.status === "served");
+  if (fbDb) {
+    served.forEach(o => fbDb.ref("kds_orders/" + o.id).remove().catch(()=>{}));
+  }
+  state.kdsOrders = state.kdsOrders.filter(o => o.status !== "served");
+  persistLocal(); renderKDS(); toast("Cleared served orders");
+}
+
+function printKOTById(id) {
+  const o = state.kdsOrders.find(x => x.id === id);
+  if (o) printKOT(o);
+}
+
+function triggerThermalPrint() {
+  setTimeout(() => window.print(), 150);
+}
+
+function printKOT(kot) {
+  const area = document.getElementById("print-area");
+  const dt = new Date(kot.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  area.innerHTML = `
+    <div class="rc-center rc-title">KITCHEN ORDER (KOT)</div>
+    <div class="rc-center rc-bold">${escapeHtml(state.settings.name)}</div>
+    <div class="rc-hr"></div>
+    <div class="rc-row rc-bold" style="font-size:14px;"><span>${escapeHtml(getTableInfo(kot.table).label)}</span><span>${dt}</span></div>
+    <div class="rc-row"><span>ID: ${kot.id}</span><span>Src: ${kot.source}</span></div>
+    <div class="rc-hr"></div>
+    <table class="rc-table">
+      <thead><tr><th>QTY</th><th>ITEM</th></tr></thead>
+      <tbody>
+        ${(kot.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(it.name)} (${escapeHtml(it.variant)})${it.note ? `<br><span style="font-weight:400;">* ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
+      </tbody>
+    </table>
+    ${kot.orderNote ? `<div class="rc-hr"></div><div class="rc-bold">NOTE: ${escapeHtml(kot.orderNote)}</div>` : ''}
+    <div class="rc-hr"></div>
+    <div class="rc-center">--- END OF KOT ---</div>
+  `;
+  triggerThermalPrint();
+}
+
+function buildUpiQrDataUrl(upiId, amount, billNo) {
+  if (!upiId || typeof QRious === "undefined") return "";
+  try {
+    const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(state.settings.name)}&am=${amount}&cu=INR&tn=${encodeURIComponent("Bill " + billNo)}`;
+    const qr = new QRious({ value: upiUri, size: 135, level: "M" });
+    return qr.toDataURL();
+  } catch (e) { return ""; }
+}
+
+function buildReceiptHtml(bill) {
+  const s = state.settings;
+  const dt = new Date(bill.time);
+  const dateStr = dt.toLocaleDateString('en-IN') + " " + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  const qrDataUrl = buildUpiQrDataUrl(s.upiId, bill.grand, bill.billNo);
+  return `
+    <div class="rc-center rc-title">${escapeHtml(s.name)}</div>
+    <div class="rc-center">Family Restaurant | Cafe</div>
+    <div class="rc-center">${escapeHtml(s.addr)}</div>
+    <div class="rc-center">Ph: ${escapeHtml(s.phone)}</div>
+    ${s.gstin ? `<div class="rc-center">GSTIN/FSSAI: ${escapeHtml(s.gstin)}</div>` : ''}
+    <div class="rc-hr"></div>
+    <div class="rc-row"><span>Bill #: <b>${bill.billNo}</b></span><span>${escapeHtml(getTableInfo(bill.table).label)}</span></div>
+    <div class="rc-row"><span>Date: ${dateStr}</span><span>Pay: ${escapeHtml(bill.payment)}</span></div>
+    ${bill.phone ? `<div>Guest: ${escapeHtml(bill.phone)}</div>` : ''}
+    <div class="rc-hr"></div>
+    <table class="rc-table">
+      <thead><tr><th style="width:48%;">Item</th><th class="num" style="width:14%;">Qty</th><th class="num" style="width:18%;">Rate</th><th class="num" style="width:20%;">Amt</th></tr></thead>
+      <tbody>
+        ${bill.items.map(it => `<tr><td>${escapeHtml(it.name)} (${escapeHtml(it.variant)})</td><td class="num">${it.qty}</td><td class="num">${it.price}</td><td class="num">${it.price * it.qty}</td></tr>`).join("")}
+      </tbody>
+    </table>
+    <div class="rc-hr"></div>
+    <div class="rc-row"><span>Subtotal</span><span>Rs ${bill.subtotal}</span></div>
+    ${bill.disc > 0 ? `<div class="rc-row"><span>Discount</span><span>- Rs ${bill.disc}</span></div>` : ''}
+    ${bill.gst > 0 ? `<div class="rc-row"><span>CGST (${bill.gstPct/2}%)</span><span>Rs ${(bill.gst/2).toFixed(2)}</span></div><div class="rc-row"><span>SGST (${bill.gstPct/2}%)</span><span>Rs ${(bill.gst/2).toFixed(2)}</span></div>` : ''}
+    <div class="rc-hr"></div>
+    <div class="rc-row rc-grand"><span>GRAND TOTAL</span><span>Rs ${bill.grand}</span></div>
+    ${qrDataUrl ? `<div class="rc-hr"></div><div class="rc-center rc-bold">Scan to Pay via UPI (Rs ${bill.grand})</div><div class="rc-center" style="margin:4px 0;"><img src="${qrDataUrl}" width="120" height="120"></div><div class="rc-center" style="font-size:10px;">${escapeHtml(s.upiId)}</div>` : ''}
+    <div class="rc-hr"></div>
+    <div class="rc-center rc-bold">Thank you for dining with us!</div>
+    <div class="rc-center">Visit again | shan-e-rohtas.com</div>
+  `;
+}
+
+function printBill(isSettledObj) {
+  let billObj = isSettledObj;
+  if (!billObj) {
+    const tid = state.activeTable;
+    const items = state.carts[tid] || [];
+    if (!items.length) { toast("No items to print!"); return; }
+    const m = getTableMeta(tid);
+    billObj = {
+      billNo: "PREVIEW", time: new Date().toISOString(), table: tid,
+      payment: m.payment || "Cash", phone: m.phone || "",
+      items: JSON.parse(JSON.stringify(items)), ...calculateTotals(items, tid)
+    };
+  }
+  document.getElementById("print-area").innerHTML = buildReceiptHtml(billObj);
+  triggerThermalPrint();
+}
+
+function settleBill() {
+  const tid = state.activeTable;
+  const items = state.carts[tid] || [];
+  if (!items.length) { toast("Add items before settling!"); return; }
+  const m = getTableMeta(tid);
+  const bill = {
+    billNo: "SER-" + state.billCounter++, time: new Date().toISOString(), table: tid,
+    payment: m.payment || "Cash", phone: m.phone || "",
+    items: JSON.parse(JSON.stringify(items)), ...calculateTotals(items, tid)
+  };
+  state.sales.unshift(bill);
+  delete state.carts[tid];
+  delete state.tableMeta[tid];
+  syncMetaInputsFromTable(tid);
+  persistLocal();
+  if (fbDb) fbDb.ref("sales/" + bill.billNo).set(bill).catch(()=>{});
+  renderTables(); renderBill();
+  toast(`Bill ${bill.billNo} settled (Rs ${bill.grand})`);
+  printBill(bill);
+}
+
+function isSameLocalDay(isoStr) {
+  const d = new Date(isoStr), now = new Date();
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+}
+
+function getVisibleSales() {
+  return state.salesRange === "today" ? state.sales.filter(b => isSameLocalDay(b.time)) : state.sales;
+}
+
+function setSalesRange(r) {
+  state.salesRange = r;
+  document.getElementById("sf-today").classList.toggle("active", r === "today");
+  document.getElementById("sf-all").classList.toggle("active", r === "all");
+  renderSales();
+}
+
+function renderSales() {
+  const list = getVisibleSales();
+  let rev = 0, cash = 0, upi = 0, card = 0;
+  list.forEach(b => {
+    rev += b.grand;
+    if (b.payment === "Cash") cash += b.grand;
+    else if (b.payment === "UPI") upi += b.grand;
+    else card += b.grand;
+  });
+  document.getElementById("kpi-rev").textContent = "Rs " + rev;
+  document.getElementById("kpi-cnt").textContent = list.length;
+  document.getElementById("kpi-cash").textContent = "Rs " + cash;
+  document.getElementById("kpi-upi").textContent = "Rs " + upi;
+  document.getElementById("kpi-card").textContent = "Rs " + card;
+  const tbody = document.getElementById("sales-tbody");
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No settled bills in this range.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(b => {
+    const dt = new Date(b.time);
+    const dtStr = dt.toLocaleDateString('en-IN') + " " + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    return `
+      <tr>
+        <td><b>${b.billNo}</b></td>
+        <td>${dtStr}</td>
+        <td>${escapeHtml(getTableInfo(b.table).label)}</td>
+        <td>${b.items.reduce((s, i) => s + i.qty, 0)} items</td>
+        <td>${escapeHtml(b.payment)}</td>
+        <td style="color:var(--gold);font-weight:800;">Rs ${b.grand}</td>
+        <td><button class="icon-btn" onclick="reprintByBillNo('${escapeHtml(b.billNo)}')">Reprint</button></td>
+      </tr>`;
+  }).join("");
+}
+
+function reprintByBillNo(billNo) {
+  const b = state.sales.find(x => x.billNo === billNo);
+  if (b) printBill(b);
+}
+
+function exportSalesCSV() {
+  const list = getVisibleSales();
+  if (!list.length) { toast("No sales to export"); return; }
+  const rows = [["BillNo","DateTime","Table","Payment","Subtotal","Discount","GST","GrandTotal","Phone"]];
+  list.forEach(b => rows.push([b.billNo, b.time, b.table, b.payment, b.subtotal, b.disc, b.gst, b.grand, b.phone || ""]));
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
+  a.download = `Shan-E-Rohtas-Sales-${state.salesRange}-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+function clearSalesHistory() {
+  const msg = state.salesRange === "today" ? "Clear only today's bills on this device?" : "Clear ALL saved sales history on this device?";
+  if (!confirm(msg)) return;
+  if (state.salesRange === "today") {
+    state.sales = state.sales.filter(b => !isSameLocalDay(b.time));
+  } else {
+    state.sales = [];
+  }
+  persistLocal(); renderSales(); toast("Sales cleared");
+}
+
+function renderStock() {
+  const q = (document.getElementById("stock-search").value || "").trim().toLowerCase();
+  const list = MENU.filter(m => !q || m.name.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q));
+  document.getElementById("stock-grid").innerHTML = list.map(m => {
+    const out = !!state.stockOut[m.id];
+    return `
+      <div class="stock-item">
+        <div>
+          <div style="font-size:13px;font-weight:700;">${escapeHtml(m.name)}</div>
+          <div style="font-size:11px;color:var(--muted);">${escapeHtml(m.cat)}</div>
+        </div>
+        <button class="stock-toggle ${out ? 'out' : 'in'}" onclick="toggleStock(${m.id})">${out ? 'Out of Stock' : 'In Stock'}</button>
+      </div>`;
+  }).join("");
+}
+
+function toggleStock(id) {
+  if (state.stockOut[id]) delete state.stockOut[id];
+  else state.stockOut[id] = true;
+  persistLocal();
+  if (fbDb) fbDb.ref("stock_out").set(state.stockOut).catch(()=>{});
+  renderStock(); renderMenu();
+}
+
+function renderServiceCalls() {
+  const bar = document.getElementById("service-bar");
+  const chips = document.getElementById("service-chips");
+  const entries = Object.entries(state.serviceCalls);
+  if (!entries.length) { bar.classList.remove("show"); return; }
+  bar.classList.add("show");
+  chips.innerHTML = entries.map(([key, c]) =>
+    `<span class="call-chip">${escapeHtml(getTableInfo(c.table).label)}: ${escapeHtml(c.type)} <button onclick="dismissCall('${key}')">Done</button></span>`
+  ).join("");
+}
+
+function dismissCall(key) {
+  delete state.serviceCalls[key];
+  renderServiceCalls();
+  if (fbDb) fbDb.ref("service_calls/" + key).remove().catch(()=>{});
+}
+
+function getFirebaseConfig() {
+  if (window.SER_FIREBASE_CONFIG && window.SER_FIREBASE_CONFIG.databaseURL) return window.SER_FIREBASE_CONFIG;
+  try {
+    const raw = localStorage.getItem("ser_firebase_config");
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && parsed.databaseURL ? parsed : null;
+  } catch (e) { return null; }
+}
+
+function initFirebase() {
+  const cfg = getFirebaseConfig();
+  const pill = document.getElementById("sync-pill");
+  if (!cfg) { pill.textContent = "Local Mode"; pill.classList.remove("live"); return; }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    fbDb = firebase.database();
+    pill.textContent = "Firebase Live Sync"; pill.classList.add("live");
+
+    fbDb.ref("qr_orders").on("value", snap => {
+      const val = snap.val() || {};
+      const nextPending = {};
+      let newAlert = false;
+      Object.entries(val).forEach(([key, ord]) => {
+        if (!ord || ord.accepted) return;
+        const tid = ord.table || "L1";
+        if (!nextPending[tid]) nextPending[tid] = [];
+        nextPending[tid].push({ ...ord, qrKey: key });
+        if (!window._seenQRKeys) window._seenQRKeys = new Set();
+        if (!window._seenQRKeys.has(key)) { window._seenQRKeys.add(key); newAlert = true; }
+      });
+      state.pendingQR = nextPending;
+      renderTables(); renderBill();
+      if (newAlert) { playChime(); toast("New Table QR Order Received!"); }
+    });
+
+    fbDb.ref("service_calls").on("value", snap => {
+      const val = snap.val() || {};
+      const had = Object.keys(state.serviceCalls).length;
+      state.serviceCalls = val;
+      renderServiceCalls();
+      if (Object.keys(val).length > had) { playChime(); toast("Table Call / Bill Request!"); }
+    });
+
+    fbDb.ref("kds_orders").on("value", snap => {
+      const val = snap.val() || {};
+      state.kdsOrders = Object.values(val).sort((a,b) => (b.time || "").localeCompare(a.time || ""));
+      persistLocal();
+      updateKDSBadge();
+      if (document.getElementById("view-kds").classList.contains("active")) renderKDS();
+    });
+
+    fbDb.ref("stock_out").on("value", snap => {
+      state.stockOut = snap.val() || {};
+      persistLocal();
+      renderMenu();
+      if (document.getElementById("view-stock").classList.contains("active")) renderStock();
+    });
+  } catch (e) {
+    pill.textContent = "Config Error"; pill.classList.remove("live");
+    toast("Firebase error: " + e.message);
+  }
+}
+
+function acceptTableQROrders() {
+  const tid = state.activeTable;
+  const list = state.pendingQR[tid] || [];
+  if (!list.length) return;
+  if (!state.carts[tid]) state.carts[tid] = [];
+  const meta = getTableMeta(tid);
+
+  list.forEach((ord, idx) => {
+    (ord.items || []).forEach(it => {
+      const key = `${it.itemId}_${it.variant}`;
+      const existing = state.carts[tid].find(c => c.key === key);
+      if (existing) existing.qty += it.qty;
+      else state.carts[tid].push({ ...it, key, note: it.note || "" });
+    });
+    if (ord.customerPhone && !meta.phone) meta.phone = ord.customerPhone;
+    if (ord.orderNote) meta.note = meta.note ? (meta.note + " | " + ord.orderNote) : ord.orderNote;
+
+    const kot = {
+      id: "QR-" + Date.now().toString().slice(-5) + "-" + idx + "-" + Math.floor(Math.random() * 90 + 10),
+      qrKey: ord.qrKey, table: tid,
+      source: "QR Menu", customer: ord.customerName || "", orderNote: ord.orderNote || "",
+      status: "new", time: ord.time || new Date().toISOString(), items: ord.items || []
+    };
+    state.kdsOrders.unshift(kot);
+    if (fbDb) {
+      fbDb.ref("kds_orders/" + kot.id).set(kot).catch(()=>{});
+      if (ord.qrKey) fbDb.ref("qr_orders/" + ord.qrKey).update({ accepted: true, status: "preparing" }).catch(()=>{});
+    }
+  });
+
+  delete state.pendingQR[tid];
+  syncMetaInputsFromTable(tid);
+  persistLocal(); renderTables(); renderBill(); updateKDSBadge();
+  toast(`QR order added to ${tid} & sent to Kitchen!`);
+}
+
+function loadSettingsForm() {
+  document.getElementById("set-name").value = state.settings.name;
+  document.getElementById("set-addr").value = state.settings.addr;
+  document.getElementById("set-phone").value = state.settings.phone;
+  document.getElementById("set-upi").value = state.settings.upiId || "";
+  document.getElementById("set-gstin").value = state.settings.gstin || "";
+  document.getElementById("set-pin").value = state.settings.pin;
+  const cfg = getFirebaseConfig();
+  document.getElementById("set-fb-json").value = cfg ? JSON.stringify(cfg, null, 2) : "";
+}
+
+function saveShopSettings() {
+  const pin = document.getElementById("set-pin").value.trim();
+  if (!/^\d{4}$/.test(pin)) { toast("PIN must be exactly 4 digits"); return; }
+  state.settings.name = document.getElementById("set-name").value.trim() || "SHAN-E-ROHTAS";
+  state.settings.addr = document.getElementById("set-addr").value.trim() || "Budhan Mor, Sasaram, Bihar";
+  state.settings.phone = document.getElementById("set-phone").value.trim() || "9315119566";
+  state.settings.upiId = document.getElementById("set-upi").value.trim();
+  state.settings.gstin = document.getElementById("set-gstin").value.trim();
+  state.settings.pin = pin;
+  persistLocal(); toast("Receipt & UPI settings saved!");
+}
+
+function saveFirebaseConfig() {
+  try {
+    const parsed = JSON.parse(document.getElementById("set-fb-json").value.trim());
+    if (!parsed.databaseURL) { toast("databaseURL is required"); return; }
+    localStorage.setItem("ser_firebase_config", JSON.stringify(parsed));
+    toast("Saved! Reloading to connect...");
+    setTimeout(() => location.reload(), 800);
+  } catch (e) { toast("Invalid JSON format"); }
+}
+
+function disconnectFirebase() {
+  localStorage.removeItem("ser_firebase_config");
+  toast("Cleared local Firebase config. Reloading...");
+  setTimeout(() => location.reload(), 800);
+}
+
+window.addEventListener("storage", e => {
+  if (e.key === "ser_pos_kds") {
+    state.kdsOrders = JSON.parse(e.newValue || "[]");
+    updateKDSBadge();
+    if (document.getElementById("view-kds").classList.contains("active")) renderKDS();
+  }
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (sessionStorage.getItem("ser_pos_unlocked") === "1") document.getElementById("pin-overlay").style.display = "none";
+  renderTables(); renderCategories(); renderMenu(); selectTable("L1"); updateKDSBadge(); initFirebase();
+});
+</script>
+</body>
+</html>

@@ -1,254 +1,114 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family Dining Menu in Sasaram | Shan-E-Rohtas Budhan Mor</title>
-  <meta name="description" content="Explore lunch and dinner family dining options at Shan-E-Rohtas near Mahindra Showroom, Sasaram 821115. Freshly prepared dishes open daily 11 AM to 11 PM." />
-  <link rel="canonical" href="https://shan-e-rohtas.com/menu.html" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Shan-E-Rohtas" />
-  <meta property="og:title" content="Family Dining Menu in Sasaram | Shan-E-Rohtas Budhan Mor" />
-  <meta property="og:description" content="Explore lunch and dinner family dining options at Shan-E-Rohtas near Mahindra Showroom, Sasaram 821115. Freshly prepared dishes open daily 11 AM to 11 PM." />
-  <meta property="og:url" content="https://shan-e-rohtas.com/menu.html" />
-  <meta property="og:image" content="https://shan-e-rohtas.com/royal-lantern.JPG" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Family Dining Menu in Sasaram | Shan-E-Rohtas Budhan Mor" />
-  <meta name="twitter:description" content="Explore lunch and dinner family dining options at Shan-E-Rohtas near Mahindra Showroom, Sasaram 821115. Freshly prepared dishes open daily 11 AM to 11 PM." />
-  <meta name="twitter:image" content="https://shan-e-rohtas.com/royal-lantern.JPG" />
-  <link rel="icon" type="image/png" href="SHAN-E-ROHTAS.PNG" />
-  <link rel="stylesheet" href="style.css" />
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0T3LFMS7QW"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-0T3LFMS7QW');
-  </script>
-  <!-- Meta Pixel Code -->
-  <script>
-  !function(f,b,e,v,n,t,s)
-  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window, document,'script',
-  'https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '1161933459581389');
-  fbq('track', 'PageView');
-  </script>
-  <noscript><img height="1" width="1" style="display:none"
-  src="https://www.facebook.com/tr?id=1161933459581389&ev=PageView&noscript=1"
-  /></noscript>
-  <!-- End Meta Pixel Code -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shan-E-Rohtas | Official Food Menu (Sasaram)</title>
+<meta name="description" content="Explore the official 114-dish food menu of Shan-E-Rohtas Family Restaurant & Cafe, Budhan Mor, Sasaram, Bihar. Mughlai, Tandoor, Mandi, Biryani & Asian Wok.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="firebase-config.js"></script>
+<script src="menu-data.js"></script>
+<style>
+:root { --maroon: #5B1422; --maroon-dark: #3B0B15; --gold: #C9A227; --gold-light: #F5D77F; --cream: #FBF7F0; --white: #FFF; --text: #1F1F1F; --muted: #5C5C5C; --border: #E8DCC8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--cream); color: var(--text); }
+header {
+  background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+  color: #fff; text-align: center; padding: 26px 16px 22px; border-bottom: 3px solid var(--gold);
+}
+h1 { font-family: 'Cinzel Decorative', Georgia, serif; color: var(--gold-light); font-size: 28px; letter-spacing: 1px; }
+.sub { font-size: 12px; color: rgba(255,255,255,0.88); margin-top: 6px; letter-spacing: 0.6px; }
+.cta-row { display: flex; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.cta-btn {
+  padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800; text-decoration: none;
+  border: 1.5px solid var(--gold);
+}
+.cta-primary { background: var(--gold); color: #1a1204; }
+.cta-outline { background: transparent; color: var(--gold-light); }
+.wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 40px; }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.search { flex: 1; min-width: 220px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; font-size: 14px; }
+.pill { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--muted); font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.pill.active { background: var(--maroon); color: #fff; border-color: var(--maroon); }
+.cats { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 6px; }
+.cat-btn { padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.cat-btn.active { background: var(--gold); color: #1a1204; border-color: var(--gold); font-weight: 800; }
+.sec-title { font-family: 'Cinzel Decorative', Georgia, serif; font-size: 18px; color: var(--maroon); margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--gold); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.title-wrap { display: flex; align-items: flex-start; gap: 8px; }
+.dot { width: 13px; height: 13px; border-radius: 3px; border: 1.5px solid #15803D; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 3px; }
+.dot::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #15803D; }
+.dot.nv { border-color: #DC2626; }
+.dot.nv::after { background: #DC2626; }
+.name { font-size: 14.5px; font-weight: 800; line-height: 1.25; }
+.price { font-size: 13.5px; font-weight: 800; color: var(--maroon); white-space: nowrap; }
+.desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+footer { text-align: center; padding: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+</style>
 </head>
 <body>
-  <div id="scroll-progress" class="scroll-progress"></div>
-
-  <div id="preloader" class="preloader">
-    <div class="preloader-ring">
-      <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Emblem" />
-    </div>
-    <div class="preloader-title">SHAN-E-ROHTAS</div>
-    <div class="preloader-sub">Sasaram | Family Dining &amp; Celebrations</div>
+<header>
+  <h1>SHAN-E-ROHTAS</h1>
+  <div class="sub">FAMILY RESTAURANT | CAFE | AC PARTY HALL | KIDS PLAY ZONE</div>
+  <div class="sub">Budhan Mor, Sasaram, Bihar | Ph: 9315119566</div>
+  <div class="cta-row">
+    <a class="cta-btn cta-primary" href="https://wa.me/919315119566?text=Hello%20Shan-E-Rohtas!%20I%20would%20like%20to%20book%20a%20table%20or%20enquire%20about%20the%20menu." target="_blank">Book Table on WhatsApp</a>
+    <a class="cta-btn cta-outline" href="order.html?table=TW">Order Takeaway</a>
+    <a class="cta-btn cta-outline" href="/">Home</a>
   </div>
-
-  <div class="top-bar">
-    <div class="container top-bar-inner">
-      <span>Budhan Mor, Near Mahindra Showroom, Sasaram, Rohtas 821115</span>
-      <span>Open Daily: 11:00 AM to 11:00 PM | Call &amp; WhatsApp: <a href="tel:+917042566700">7042566700</a> / <a href="tel:+919315119566">9315119566</a></span>
-    </div>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <input class="search" id="q" placeholder="Search 114 dishes..." oninput="render()">
+    <button class="pill active" id="p-all" onclick="setF('all')">All</button>
+    <button class="pill" id="p-veg" onclick="setF('veg')">Pure Veg</button>
+    <button class="pill" id="p-nonveg" onclick="setF('nonveg')">Non-Veg</button>
   </div>
-
-  <nav class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand-logo">
-        <div class="brand-crest">
-          <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Logo" />
-        </div>
-        <div class="brand-text-wrap">
-          <span class="brand-title">SHAN-E-ROHTAS</span>
-          <span class="brand-sub">Restaurant | Party Hall | Kids Zone</span>
-        </div>
-      </a>
-      <button class="menu-toggle" aria-label="Toggle Menu">
-        <span></span><span></span><span></span>
-      </button>
-      <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="menu.html" class="active">Menu</a></li>
-        <li><a href="party-hall.html">Party Hall</a></li>
-        <li><a href="kids-zone.html">Kids Zone</a></li>
-        <li><a href="gallery.html">Gallery</a></li>
-        <li><a href="blog.html">Blog</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a href="crm.html" class="nav-admin-link">Admin</a></li>
-        <li><a href="contact.html#booking" class="btn btn-gold nav-cta">Book Table</a></li>
-      </ul>
-    </div>
-  </nav>  <section class="tone-dark page-hero">
-    <canvas id="gold-particles" class="gold-particles"></canvas>
-    <div class="container">
-      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Menu</span></div>
-      <span class="eyebrow" style="display:block;">Culinary Offerings</span>
-      <h1 class="dual-heading">Multi Cuisine <span>Dining Menu</span></h1>
-      <p class="section-lead" style="margin:0 auto;">Freshly prepared flavors crafted for family lunches, evening snacks, and festive dinners in Sasaram.</p>
-    </div>
-  </section>
-  <section class="tone-light section-pad">
-    <div class="container">
-      <div class="filter-tabs" data-target=".menu-card">
-        <button class="filter-btn active" data-filter="all">All Categories</button>
-        <button class="filter-btn" data-filter="starters">Starters &amp; Tandoor</button>
-        <button class="filter-btn" data-filter="main">Main Course</button>
-        <button class="filter-btn" data-filter="chinese">Chinese &amp; Snacks</button>
-        <button class="filter-btn" data-filter="beverages">Beverages &amp; Desserts</button>
-      </div>
-
-      <div class="menu-grid">
-        <div class="glass-light-card menu-card reveal" data-category="starters">
-          <span class="eyebrow">Tandoor &amp; Grills</span>
-          <h3>Paneer &amp; Veg Platters</h3>
-          <p>Char-grilled Paneer Tikka, Hara Bhara Kabab, Crispy Corn, and assorted vegetarian starters served with mint chutney.</p>
-        </div>
-
-        <div class="glass-light-card menu-card reveal delay-1" data-category="starters">
-          <span class="eyebrow">Signature Kebabs</span>
-          <h3>Non-Veg Tandoori Starters</h3>
-          <p>Juicy Chicken Tikka, Tandoori Chicken, Malai Tikka, and smoky seekh preparations marinated in aromatic spices.</p>
-        </div>
-
-        <div class="glass-light-card menu-card reveal delay-2" data-category="main">
-          <span class="eyebrow">Royal Curries</span>
-          <h3>North Indian Veg Main Course</h3>
-          <p>Paneer Butter Masala, Kadhai Paneer, Dal Makhani, Mix Veg, and seasonal specialties paired with Butter Naan and Jeera Rice.</p>
-        </div>
-
-        <div class="glass-light-card menu-card reveal" data-category="main">
-          <span class="eyebrow">Feast Favorites</span>
-          <h3>Non-Veg Curries &amp; Biryani</h3>
-          <p>Rich Chicken Curry, Butter Chicken, Mutton specialties, and fragrant Dum Biryani cooked for hearty family meals.</p>
-        </div>
-
-        <div class="glass-light-card menu-card reveal delay-1" data-category="chinese">
-          <span class="eyebrow">Indo-Chinese</span>
-          <h3>Noodles, Fried Rice &amp; Chilli</h3>
-          <p>Hakka Noodles, Veg &amp; Chicken Manchurian, Chilli Paneer, Spring Rolls, and sizzling soups loved by kids and teens.</p>
-        </div>
-
-        <div class="glass-light-card menu-card reveal delay-2" data-category="beverages">
-          <span class="eyebrow">Refreshments</span>
-          <h3>Mocktails, Shakes &amp; Sweets</h3>
-          <p>Fresh Lime Soda, Virgin Mojito, Mango &amp; Chocolate Shakes, Gulab Jamun, and ice cream scoops to complete your meal.</p>
-        </div>
-      </div>
-
-      <div class="glass-panel booking-box reveal" style="margin-top:48px; background:var(--emerald-deep); color:var(--text-light); text-align:center;">
-        <span class="eyebrow">Custom Party Catering</span>
-        <h3 class="dual-heading" style="color:var(--text-light);">Planning a Group Lunch or <span>Party Menu?</span></h3>
-        <p style="color:var(--text-muted-light); max-width:620px; margin:0 auto 24px;">We customize veg and non-veg buffet or plated packages for birthdays, anniversaries, and family gatherings in Sasaram.</p>
-        <a href="https://wa.me/917042566700?text=Hello%20Shan-E-Rohtas%2C%20please%20share%20your%20dining%20and%20party%20menu%20details." target="_blank" rel="noopener" class="btn btn-gold">Request Full Menu on WhatsApp</a>
-      </div>
-    </div>
-  </section>
-  <footer class="footer">
-    <div class="container">
-      <div class="glass-panel footer-cta-strip reveal">
-        <div>
-          <h3>Plan Your Family Meal or <span>Celebration</span> in Sasaram</h3>
-          <p>Budhan Mor, Near Mahindra Showroom, Sasaram, Rohtas 821115 | Open Daily 11:00 AM to 11:00 PM</p>
-        </div>
-        <a href="https://wa.me/917042566700?text=Hello%20Shan-E-Rohtas%2C%20I%20would%20like%20to%20inquire%20about%20a%20booking." target="_blank" rel="noopener" class="btn btn-gold">Book on WhatsApp</a>
-      </div>
-
-      <div class="footer-grid">
-        <div>
-          <div class="footer-brand-row">
-            <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Crest" class="footer-logo-img" />
-            <div class="brand-text-wrap">
-              <span class="brand-title">SHAN-E-ROHTAS</span>
-              <span class="brand-sub">Sasaram, Rohtas 821115</span>
-            </div>
-          </div>
-          <p style="font-size:0.9rem; margin-bottom:14px;">A dedicated multi cuisine family restaurant, AC party hall, and outdoor kids play zone created for warm hospitality and memorable gatherings in Sasaram.</p>
-          <div class="social-links-row">
-            <a href="https://www.instagram.com/shanerohtas/" target="_blank" rel="noopener" class="social-icon-btn social-ig" aria-label="Instagram @shanerohtas" title="Instagram @shanerohtas">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-              </svg>
-            </a>
-            <a href="https://www.facebook.com/shanerohtas/" target="_blank" rel="noopener" class="social-icon-btn social-fb" aria-label="Facebook @shanerohtas" title="Facebook @shanerohtas">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"></path>
-              </svg>
-            </a>
-            <a href="https://share.google/vrCcJi3M7wlpUSXqc" target="_blank" rel="noopener" class="social-icon-btn social-gmb" aria-label="Google Business Profile" title="Google Business Profile">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"></path>
-              </svg>
-            </a>
-            <a href="https://www.google.com/maps/place/Shan-E-Rohtas+Family+Restaurant+%26+Party+Hall/@24.9359044,84.019286,19.8z/data=!4m14!1m7!3m6!1s0x398db1a399d71d21:0xe632ad0b7569857d!2sShan-E-Rohtas+Family+Restaurant+%26+Party+Hall!8m2!3d24.9359007!4d84.0195285!16s%2Fg%2F11p3283t97!3m5!1s0x398db1a399d71d21:0xe632ad0b7569857d!8m2!3d24.9359007!4d84.0195285!16s%2Fg%2F11p3283t97?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" class="social-icon-btn social-map" aria-label="Google Maps Location" title="Google Maps Location">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-            </a>
-          </div>
-        </div>
-
-        <div class="footer-links-duo">
-          <div>
-            <h4>Explore</h4>
-            <ul>
-              <li><a href="index.html">Home</a></li>
-              <li><a href="about.html">About Us</a></li>
-              <li><a href="menu.html">Dining Menu</a></li>
-              <li><a href="party-hall.html">AC Party Hall</a></li>
-              <li><a href="kids-zone.html">Kids Play Zone</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4>Guides &amp; Info</h4>
-            <ul>
-              <li><a href="gallery.html">Photo Gallery</a></li>
-              <li><a href="blog.html">Sasaram Guides</a></li>
-              <li><a href="family-dining-kids-sasaram.html">Family Dining Guide</a></li>
-              <li><a href="birthday-party-planning-sasaram.html">Birthday Hall Guide</a></li>
-              <li><a href="contact.html">Contact &amp; Location</a></li>
-              <li><a href="crm.html">Admin (CRM)</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="glass-panel footer-contact-card">
-          <h4>Visit &amp; Contact</h4>
-          <div class="footer-contact-list">
-            <div><span class="label">Address:</span> Budhan Mor, Near Mahindra Showroom, Sasaram, Rohtas 821115</div>
-            <div><span class="label">Hours:</span> Open Daily 11:00 AM to 11:00 PM</div>
-            <div><span class="label">Phone:</span> <a href="tel:+917042566700">+91 7042566700</a> / <a href="tel:+919315119566">+91 9315119566</a></div>
-            <div><span class="label">Email:</span> <a href="mailto:info@shan-e-rohtas.com">info@shan-e-rohtas.com</a></div>
-            <div><span class="label">WhatsApp:</span> <a href="https://wa.me/917042566700" target="_blank" rel="noopener" class="gold-link">Chat Instantly</a></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <span>&copy; 2026 Shan-E-Rohtas. All Rights Reserved.</span>
-        <span>Budhan Mor, Near Mahindra Showroom, Sasaram, Rohtas 821115</span>
-      </div>
-    </div>
-  </footer>
-
-  <div class="floating-bar">
-    <a href="https://wa.me/917042566700?text=Hello%20Shan-E-Rohtas%2C%20I%20want%20to%20book%20a%20table%20or%20party%20hall." target="_blank" rel="noopener" class="float-btn float-wa">WhatsApp Booking</a>
-    <a href="tel:+917042566700" class="float-btn float-call">Call 7042566700</a>
-  </div>
-
-  <script src="script.js"></script>
+  <div class="cats" id="cats"></div>
+  <div id="content"></div>
+</div>
+<footer>SHAN-E-ROHTAS | Budhan Mor, Sasaram, Bihar | info@shan-e-rohtas.com | 9315119566</footer>
+<script>
+const MENU = window.SER_MENU || [];
+let flt = "all", cat = "All";
+function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function setF(f) { flt = f; ["all","veg","nonveg"].forEach(k => document.getElementById("p-"+k).classList.toggle("active", k===f)); render(); }
+function setC(c) { cat = c; renderCats(); render(); }
+function renderCats() {
+  const cs = ["All", ...new Set(MENU.map(m => m.cat))];
+  document.getElementById("cats").innerHTML = cs.map(c => `<button class="cat-btn ${cat===c?'active':''}" onclick="setC('${c.replace(/'/g,"\\'")}')">${c}</button>`).join("");
+}
+function render() {
+  const q = (document.getElementById("q").value || "").trim().toLowerCase();
+  const list = MENU.filter(m => {
+    if (cat !== "All" && m.cat !== cat) return false;
+    if (flt === "veg" && !m.veg && !m.mixed) return false;
+    if (flt === "nonveg" && m.veg && !m.mixed) return false;
+    if (q && !(m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const grouped = {};
+  list.forEach(m => { if (!grouped[m.cat]) grouped[m.cat] = []; grouped[m.cat].push(m); });
+  document.getElementById("content").innerHTML = Object.entries(grouped).map(([c, items]) => `
+    <h2 class="sec-title">${esc(c)}</h2>
+    <div class="grid">
+      ${items.map(m => {
+        const vars = m.variants.filter(v => {
+          if (flt === "veg" && v.veg === false) return false;
+          if (flt === "nonveg" && v.veg === true) return false;
+          return true;
+        });
+        const showNV = m.mixed ? (vars.length > 0 && vars.every(v => v.veg === false)) : !m.veg;
+        const pStr = vars.map(v => (vars.length > 1 || m.mixed) ? `${v.label}: Rs ${v.price}` : `Rs ${v.price}`).join(" / ");
+        return `<div class="card"><div class="top"><div class="title-wrap"><div class="dot ${showNV?'nv':''}"></div><div class="name">${esc(m.name)}</div></div><div class="price">${esc(pStr)}</div></div><div class="desc">${esc(m.desc)}</div></div>`;
+      }).join("")}
+    </div>`).join("") || `<p style="text-align:center;padding:40px;color:#666;">No matching dishes found.</p>`;
+}
+renderCats(); render();
+</script>
 </body>
 </html>

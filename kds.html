@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shan-E-Rohtas | Kitchen Display (KDS)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0d0f13; color: #f3f4f6; min-height: 100vh; }
+header {
+  background: linear-gradient(90deg, #3b0b15, #171a21);
+  border-bottom: 2px solid #d4af37; padding: 14px 20px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+.brand { font-family: 'Cinzel Decorative', Georgia, serif; color: #f5d77f; font-size: 20px; }
+.meta { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+.pill { padding: 5px 12px; border-radius: 999px; background: rgba(217,119,6,0.2); color: #fbbf24; border: 1px solid #fbbf24; }
+.pill.live { background: rgba(22,163,74,0.2); color: #4ade80; border-color: #4ade80; }
+.btn-top { padding: 7px 13px; border-radius: 9px; border: 1px solid #374151; background: #1f232d; color: #fff; font-weight: 700; cursor: pointer; }
+main { padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+.card { background: #171a21; border: 1px solid #2c3240; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.card.new { border-top: 6px solid #ef4444; }
+.card.preparing { border-top: 6px solid #f59e0b; }
+.card.ready { border-top: 6px solid #22c55e; }
+.c-head { padding: 14px 16px; background: #1f232d; display: flex; justify-content: space-between; align-items: center; }
+.c-table { font-size: 22px; font-weight: 800; color: #f5d77f; }
+.c-time { font-size: 12px; color: #9ca3af; }
+.c-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 9px; }
+.c-item { font-size: 16px; font-weight: 700; border-bottom: 1px dashed #2c3240; padding-bottom: 7px; }
+.c-qty { display: inline-block; background: #6e1628; color: #f5d77f; padding: 2px 8px; border-radius: 6px; margin-right: 8px; font-size: 15px; }
+.c-note { font-size: 13px; color: #fcd34d; margin-top: 4px; font-weight: 600; }
+.c-foot { padding: 12px 16px; border-top: 1px solid #2c3240; display: flex; gap: 10px; }
+.act-btn { flex: 1; padding: 13px; border-radius: 10px; border: none; font-size: 15px; font-weight: 800; cursor: pointer; color: #fff; }
+.act-new { background: #d97706; }
+.act-preparing { background: #16a34a; }
+.act-ready { background: #2563eb; }
+.empty { grid-column: 1/-1; text-align: center; color: #6b7280; padding: 80px 20px; font-size: 18px; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand">SHAN-E-ROHTAS KITCHEN</div>
+    <div style="font-size:12px;color:#9ca3af;">Live Kitchen Display System (KDS)</div>
+  </div>
+  <div class="meta">
+    <span class="pill" id="sync-status">Local Sync</span>
+    <span id="clock">--:--</span>
+    <button class="btn-top" id="snd-btn" onclick="toggleSnd()">Bell: ON</button>
+    <button class="btn-top" onclick="document.documentElement.requestFullscreen && document.documentElement.requestFullscreen()">Full Screen</button>
+  </div>
+</header>
+<main id="grid"></main>
+
+<script>
+let orders = JSON.parse(localStorage.getItem("ser_pos_kds") || "[]");
+let fbDb = null;
+let sndOn = true;
+let knownIds = new Set(orders.map(o => o.id));
+
+function bell() {
+  if (!sndOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523, 659, 784].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0.22, ctx.currentTime + i * 0.14);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.3);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.14); o.stop(ctx.currentTime + i * 0.14 + 0.31);
+    });
+  } catch (e) {}
+}
+function toggleSnd() { sndOn = !sndOn; document.getElementById("snd-btn").textContent = "Bell: " + (sndOn ? "ON" : "OFF"); if (sndOn) bell(); }
+function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function render() {
+  const g = document.getElementById("grid");
+  const active = orders.filter(o => o.status !== "served");
+  if (!active.length) { g.innerHTML = `<div class="empty">Kitchen Clear! Waiting for new orders...</div>`; return; }
+  const nextMap = { new: "preparing", preparing: "ready", ready: "served" };
+  const btnTxt = { new: "Start Cooking", preparing: "Order Ready", ready: "Picked Up / Served" };
+  g.innerHTML = active.map(o => {
+    const mins = Math.max(0, Math.floor((Date.now() - new Date(o.time).getTime()) / 60000));
+    const lbl = o.table === "TW" ? "TAKEAWAY" : "TABLE " + o.table;
+    return `
+      <div class="card ${o.status}">
+        <div class="c-head">
+          <div><div class="c-table">${esc(lbl)}</div><div class="c-time">${esc(o.id)} | ${esc(o.source || 'POS')}</div></div>
+          <div style="text-align:right;"><div style="font-size:18px;font-weight:800;color:${mins>=15?'#f87171':'#d4af37'};">${mins} min</div><div style="font-size:11px;text-transform:uppercase;">${o.status}</div></div>
+        </div>
+        <div class="c-body">
+          ${(o.items || []).map(it => `<div class="c-item"><span class="c-qty">${it.qty}x</span>${esc(it.name)} <span style="color:#d4af37;font-size:13px;">(${esc(it.variant)})</span>${it.note ? `<div class="c-note">Note: ${esc(it.note)}</div>` : ''}</div>`).join("")}
+          ${o.orderNote ? `<div class="c-note" style="font-size:14px;">SPECIAL NOTE: ${esc(o.orderNote)}</div>` : ''}
+        </div>
+        <div class="c-foot">
+          <button class="act-btn act-${o.status}" onclick="advance('${esc(o.id)}', '${nextMap[o.status]}')">${btnTxt[o.status]}</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function advance(id, st) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  o.status = st;
+  localStorage.setItem("ser_pos_kds", JSON.stringify(orders));
+  if (fbDb) {
+    fbDb.ref("kds_orders/" + id + "/status").set(st).catch(()=>{});
+    if (o.qrKey) fbDb.ref("qr_orders/" + o.qrKey + "/status").set(st).catch(()=>{});
+  }
+  render();
+}
+
+function initFB() {
+  const cfg = (window.SER_FIREBASE_CONFIG && window.SER_FIREBASE_CONFIG.databaseURL)
+    ? window.SER_FIREBASE_CONFIG
+    : (() => { try { return JSON.parse(localStorage.getItem("ser_firebase_config") || "null"); } catch(e){ return null; } })();
+  if (!cfg || !cfg.databaseURL) return;
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    fbDb = firebase.database();
+    const pill = document.getElementById("sync-status");
+    pill.textContent = "Live Firebase Sync"; pill.classList.add("live");
+    fbDb.ref("kds_orders").on("value", snap => {
+      const val = snap.val() || {};
+      orders = Object.values(val).sort((a,b) => (b.time || "").localeCompare(a.time || ""));
+      let hasNew = false;
+      orders.forEach(o => { if (o.status === "new" && !knownIds.has(o.id)) { knownIds.add(o.id); hasNew = true; } });
+      if (hasNew) bell();
+      render();
+    });
+  } catch (e) {}
+}
+
+window.addEventListener("storage", e => {
+  if (e.key === "ser_pos_kds") {
+    orders = JSON.parse(e.newValue || "[]");
+    let hasNew = false;
+    orders.forEach(o => { if (o.status === "new" && !knownIds.has(o.id)) { knownIds.add(o.id); hasNew = true; } });
+    if (hasNew) bell();
+    render();
+  }
+});
+
+setInterval(() => {
+  document.getElementById("clock").textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  render();
+}, 30000);
+document.getElementById("clock").textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+initFB();
+render();
+</script>
+</body>
+</html>

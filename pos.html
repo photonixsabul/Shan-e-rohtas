@@ -397,6 +397,7 @@ button, input, select, textarea { font-family: inherit; }
     <button class="nav-tab" onclick="switchView('settings', this)">Settings</button>
   </nav>
   <div class="top-actions">
+    <a class="icon-btn" href="admin.html">Admin Hub</a>
     <a class="icon-btn" href="kds.html" target="_blank">Open KDS Screen</a>
     <button class="icon-btn" id="sound-btn" onclick="toggleSound()">Sound: ON</button>
     <button class="icon-btn" onclick="lockPOS()">Lock</button>
@@ -625,7 +626,7 @@ const MENU = window.SER_MENU || [];
 const TABLE_LIST = window.SER_TABLES || [];
 const SHOP_DEF = window.SER_SHOP || {
   name: "SHAN-E-ROHTAS", address: "Budhan Mor, Sasaram, Bihar",
-  phone: "9315119566", gstin: "", upiId: "", upiName: "Shan-E-Rohtas", defaultPin: "1234"
+  phone: "9315119566", gstin: "", upiId: "", upiName: "Shan-E-Rohtas", defaultPin: "2612"
 };
 
 let state = {

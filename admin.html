@@ -1,18 +1,286 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shan-E-Rohtas Admin | Redirecting to CRM</title>
-  <meta name="robots" content="noindex, nofollow" />
-  <meta http-equiv="refresh" content="0; url=crm.html" />
-  <link rel="icon" type="image/png" href="SHAN-E-ROHTAS.PNG" />
-  <script>window.location.replace('crm.html');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SER Admin">
+<title>Shan-E-Rohtas | Admin Operations Hub</title>
+<link rel="icon" type="image/png" href="SHAN-E-ROHTAS.PNG">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="firebase-config.js"></script>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --card: #1f232d;
+  --card-hover: #272c38;
+  --border: #2c3240;
+  --maroon: #6e1628;
+  --maroon-light: #8f1d35;
+  --gold: #d4af37;
+  --gold-soft: rgba(212, 175, 55, 0.14);
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: radial-gradient(circle at top, #280a12 0%, #0f1115 55%);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+button { font-family: inherit; }
+
+#pin-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: radial-gradient(circle at top, #2a0c14 0%, #0d0f13 70%);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.pin-card {
+  width: 100%; max-width: 360px; background: var(--panel);
+  border: 1px solid rgba(212,175,55,0.35); border-radius: 18px;
+  padding: 28px 24px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+}
+.pin-logo { width: 52px; height: 52px; object-fit: contain; margin-bottom: 8px; }
+.pin-brand { font-family: 'Cinzel Decorative', Georgia, serif; color: var(--gold); font-size: 21px; margin-bottom: 4px; }
+.pin-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+.pin-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; }
+.pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gold); transition: 0.15s; }
+.pin-dot.filled { background: var(--gold); }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pin-btn {
+  padding: 15px; font-size: 18px; font-weight: 700; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer;
+}
+.pin-btn:hover { background: var(--card-hover); border-color: var(--gold); }
+.pin-btn.accent { background: var(--maroon); border-color: var(--maroon-light); }
+.pin-err { color: #f87171; font-size: 12px; min-height: 18px; margin-bottom: 8px; }
+.back-home { display: inline-block; margin-top: 16px; font-size: 12px; color: var(--muted); text-decoration: none; }
+.back-home:hover { color: var(--gold); }
+
+header {
+  background: linear-gradient(90deg, #2d0911 0%, #171a21 60%);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.brand-wrap { display: flex; align-items: center; gap: 10px; }
+.brand-wrap img { width: 34px; height: 34px; object-fit: contain; }
+.brand-title { font-family: 'Cinzel Decorative', Georgia, serif; color: var(--gold); font-size: 18px; letter-spacing: 0.6px; }
+.role-pill {
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(212,175,55,0.4);
+}
+.hdr-actions { display: flex; align-items: center; gap: 8px; }
+.btn-sm {
+  padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 12px; font-weight: 700;
+  cursor: pointer; text-decoration: none;
+}
+.btn-sm:hover { border-color: var(--gold); }
+
+main { flex: 1; max-width: 1040px; width: 100%; margin: 0 auto; padding: 26px 18px 40px; }
+.sec-label {
+  font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--gold); margin: 8px 0 14px;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.portal-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px; text-decoration: none; color: var(--text);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+}
+.portal-card:hover { transform: translateY(-2px); border-color: var(--gold); background: var(--card); }
+.portal-card.primary {
+  border-color: rgba(212,175,55,0.45);
+  background: linear-gradient(145deg, rgba(110,22,40,0.35), var(--panel));
+}
+.card-tag {
+  display: inline-block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+  padding: 4px 9px; border-radius: 999px; background: var(--card-hover); color: var(--gold);
+}
+.card-title { font-size: 18px; font-weight: 800; color: var(--text); margin-top: 10px; }
+.card-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-top: 5px; }
+.card-cta {
+  font-size: 12.5px; font-weight: 800; color: var(--gold);
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 10px; border-top: 1px dashed var(--border);
+}
+footer {
+  text-align: center; padding: 16px; border-top: 1px solid var(--border);
+  font-size: 11.5px; color: var(--muted);
+}
+</style>
 </head>
-<body style="background:#03110b; color:#f5d774; font-family:sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center;">
-  <div>
-    <p>Opening Shan-E-Rohtas Admin CRM...</p>
-    <p><a href="crm.html" style="color:#ffefc2;">Click here if not redirected</a></p>
+<body>
+
+<div id="pin-overlay">
+  <div class="pin-card">
+    <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas" class="pin-logo">
+    <div class="pin-brand">SHAN-E-ROHTAS</div>
+    <div class="pin-sub">Admin Operations Hub | Enter Admin PIN</div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-err" id="pin-err"></div>
+    <div class="pin-pad">
+      <button class="pin-btn" onclick="pinKey('1')">1</button>
+      <button class="pin-btn" onclick="pinKey('2')">2</button>
+      <button class="pin-btn" onclick="pinKey('3')">3</button>
+      <button class="pin-btn" onclick="pinKey('4')">4</button>
+      <button class="pin-btn" onclick="pinKey('5')">5</button>
+      <button class="pin-btn" onclick="pinKey('6')">6</button>
+      <button class="pin-btn" onclick="pinKey('7')">7</button>
+      <button class="pin-btn" onclick="pinKey('8')">8</button>
+      <button class="pin-btn" onclick="pinKey('9')">9</button>
+      <button class="pin-btn" onclick="pinClear()">C</button>
+      <button class="pin-btn" onclick="pinKey('0')">0</button>
+      <button class="pin-btn accent" onclick="pinSubmit()">OK</button>
+    </div>
+    <a class="back-home" href="index.html">Back to Main Website</a>
   </div>
+</div>
+
+<header>
+  <div class="brand-wrap">
+    <img src="SHAN-E-ROHTAS.PNG" alt="Logo">
+    <div class="brand-title">SHAN-E-ROHTAS</div>
+    <span class="role-pill">Admin Hub</span>
+  </div>
+  <div class="hdr-actions">
+    <a class="btn-sm" href="index.html">Main Website</a>
+    <button class="btn-sm" onclick="lockAdmin()">Lock Admin</button>
+  </div>
+</header>
+
+<main>
+  <div class="sec-label">Restaurant Operations</div>
+  <div class="grid">
+    <a class="portal-card primary" href="pos.html">
+      <div>
+        <span class="card-tag">Counter Billing</span>
+        <div class="card-title">POS & Table Billing</div>
+        <div class="card-desc">Live table map, 114-dish billing, 80mm thermal KOT & Bill print, Cancel KOT, Stock control, and Daily Sales.</div>
+      </div>
+      <div class="card-cta"><span>Open POS</span><span>&rarr;</span></div>
+    </a>
+
+    <a class="portal-card" href="kds.html">
+      <div>
+        <span class="card-tag">Kitchen Screen</span>
+        <div class="card-title">Kitchen Display (KDS)</div>
+        <div class="card-desc">Full-screen live order queue for chefs with new order bell, prep timer, and instant Cancel KOT stop alerts.</div>
+      </div>
+      <div class="card-cta"><span>Open Kitchen Display</span><span>&rarr;</span></div>
+    </a>
+
+    <a class="portal-card" href="crm.html">
+      <div>
+        <span class="card-tag">Leads & Events</span>
+        <div class="card-title">CRM & Quotations</div>
+        <div class="card-desc">Manage customer inquiries, AC party hall bookings, and generate custom event quotations.</div>
+      </div>
+      <div class="card-cta"><span>Open CRM</span><span>&rarr;</span></div>
+    </a>
+  </div>
+
+  <div class="sec-label">Customer Ordering & Public Pages</div>
+  <div class="grid">
+    <a class="portal-card" href="order.html?table=TW">
+      <div>
+        <span class="card-tag">Counter Parcel</span>
+        <div class="card-title">Takeaway Order Menu</div>
+        <div class="card-desc">Quick mobile ordering screen pre-set for Takeaway / Counter parcel orders.</div>
+      </div>
+      <div class="card-cta"><span>Open Takeaway Menu</span><span>&rarr;</span></div>
+    </a>
+
+    <a class="portal-card" href="menu.html">
+      <div>
+        <span class="card-tag">Public Menu</span>
+        <div class="card-title">Digital Food Menu</div>
+        <div class="card-desc">Full searchable 114-dish menu page for Instagram bio, WhatsApp sharing, and reception QR.</div>
+      </div>
+      <div class="card-cta"><span>View Public Menu</span><span>&rarr;</span></div>
+    </a>
+
+    <a class="portal-card" href="index.html">
+      <div>
+        <span class="card-tag">Homepage</span>
+        <div class="card-title">Shan-E-Rohtas Website</div>
+        <div class="card-desc">Open the main customer-facing restaurant website for Budhan Mor, Sasaram.</div>
+      </div>
+      <div class="card-cta"><span>Visit Website</span><span>&rarr;</span></div>
+    </a>
+  </div>
+</main>
+
+<footer>SHAN-E-ROHTAS Admin Operations Hub | Budhan Mor, Sasaram, Bihar</footer>
+
+<script>
+const SHOP_DEF = window.SER_SHOP || { defaultPin: "2612" };
+let enteredPin = "";
+
+function getActivePin() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("ser_pos_settings") || "{}");
+    if (saved && saved.pin && /^\d{4}$/.test(saved.pin)) return saved.pin;
+  } catch (e) {}
+  return SHOP_DEF.defaultPin || "2612";
+}
+
+function updatePinDots() {
+  document.querySelectorAll("#pin-dots .pin-dot").forEach((d, i) => d.classList.toggle("filled", i < enteredPin.length));
+}
+
+function pinKey(k) {
+  if (enteredPin.length >= 4) return;
+  enteredPin += k;
+  document.getElementById("pin-err").textContent = "";
+  updatePinDots();
+  if (enteredPin.length === 4) setTimeout(pinSubmit, 120);
+}
+
+function pinClear() {
+  enteredPin = "";
+  document.getElementById("pin-err").textContent = "";
+  updatePinDots();
+}
+
+function pinSubmit() {
+  if (enteredPin === getActivePin()) {
+    sessionStorage.setItem("ser_pos_unlocked", "1");
+    sessionStorage.setItem("ser_admin_unlocked", "1");
+    document.getElementById("pin-overlay").style.display = "none";
+    enteredPin = "";
+    updatePinDots();
+  } else {
+    document.getElementById("pin-err").textContent = "Incorrect PIN. Try again.";
+    enteredPin = "";
+    updatePinDots();
+  }
+}
+
+function lockAdmin() {
+  sessionStorage.removeItem("ser_pos_unlocked");
+  sessionStorage.removeItem("ser_admin_unlocked");
+  enteredPin = "";
+  updatePinDots();
+  document.getElementById("pin-overlay").style.display = "flex";
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (sessionStorage.getItem("ser_admin_unlocked") === "1" || sessionStorage.getItem("ser_pos_unlocked") === "1") {
+    document.getElementById("pin-overlay").style.display = "none";
+  }
+});
+</script>
 </body>
 </html>

@@ -15,7 +15,7 @@ window.SER_SHOP = {
   gstin: "",
   upiId: "",
   upiName: "Shan-E-Rohtas",
-  defaultPin: "1234"
+  defaultPin: "2612"
 };
 
 // Live Firebase Realtime Database Config (Shan-E-Rohtas)

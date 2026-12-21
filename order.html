@@ -43,7 +43,7 @@ button, input, select, textarea { font-family: inherit; }
 .controls { padding: 12px 14px 6px; background: var(--cream); max-width: 780px; margin: 0 auto; }
 .search-box { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--white); font-size: 14px; margin-bottom: 10px; }
 .search-box:focus { outline: none; border-color: var(--maroon); }
-.filter-row { display: flex; gap: 7px; margin-bottom: 10px; overflow-x: auto; }
+.filter-row { display: flex; gap: 7px; margin-bottom: 10px; overflow-x: auto; padding-right: 12px; -webkit-overflow-scrolling: touch; }
 .f-pill { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--white); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .f-pill.active { background: var(--maroon); color: #fff; border-color: var(--maroon); }
 .cat-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; }
@@ -227,6 +227,15 @@ input, select, textarea, button {
 <div id="toast"></div>
 
 <script>
+window.addEventListener("error", function(e) {
+  var el = document.getElementById("menu-list");
+  if (el && !el.dataset.rendered) {
+    el.innerHTML = '<div style="background:#fff;border:1px solid #e8dcc8;border-radius:12px;padding:16px;color:#5b1422;font-size:13px;"><b>Menu Load Notice:</b> ' + (e.message || 'Please refresh') + '</div>';
+  }
+});
+</script>
+
+<script>
 const MENU = window.SER_MENU || [];
 const SHOP = window.SER_SHOP || { whatsapp: "919315119566" };
 const ALL_TABLES = (window.SER_TABLES || []).map(t => t.id);
@@ -372,6 +381,7 @@ function renderMenu() {
   const grouped = {};
   list.forEach(item => { if (!grouped[item.cat]) grouped[item.cat] = []; grouped[item.cat].push(item); });
 
+  container.dataset.rendered = "1";
   container.innerHTML = Object.entries(grouped).map(([cat, items]) => {
     const isCollapsed = !!collapsedCats[cat] && !q && activeCat === "All";
     return `
@@ -417,8 +427,10 @@ function renderMenu() {
                 </div>`;
             }).join("")}
           </div>
+        </div>
       </div>
-    </div>`;
+    </div>
+  </div>`;
   }).join("");
 }
 
@@ -524,7 +536,16 @@ function sendWhatsAppOrder() {
   window.open(`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
-window.addEventListener("DOMContentLoaded", () => { initFirebase(); updateTableLabels(); renderCats(); renderMenu(); });
+window.addEventListener("DOMContentLoaded", () => {
+  initFirebase();
+  updateTableLabels();
+  if (!Array.isArray(MENU) || MENU.length === 0) {
+    document.getElementById("menu-list").innerHTML = '<p style="text-align:center;color:var(--muted);padding:36px;">Menu data failed to load. Please refresh or check menu-data.js.</p>';
+    return;
+  }
+  renderCats();
+  renderMenu();
+});
 </script>
 </body>
 </html>

@@ -37,7 +37,7 @@ TABLES.forEach((t, i) => {
   const card = document.createElement("div");
   card.className = "card";
   card.innerHTML = `
-    <div class="wing">${t.wing}</div>
+    <div class="wing">${t.wing}${t.type === "single" ? " (2-Seat)" : ""}</div>
     <div class="tid">${t.id === "TW" ? "TW (Counter)" : t.id}</div>
     <canvas id="qr-${i}" width="150" height="150"></canvas>
     <div class="url">${url}</div>

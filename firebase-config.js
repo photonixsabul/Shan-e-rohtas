@@ -9,6 +9,7 @@ window.SER_SHOP = {
   tagline: "Family Restaurant | Cafe | AC Party Hall | Kids Play Zone",
   address: "Budhan Mor, Sasaram, Bihar",
   phone: "9315119566",
+  phone2: "7042566700",
   whatsapp: "919315119566",
   email: "info@shan-e-rohtas.com",
   website: "shan-e-rohtas.com",

@@ -745,7 +745,8 @@ button, input, select, textarea { font-family: inherit; }
         <h3>2. 80mm Receipt, UPI QR & PIN</h3>
         <div class="field-grp"><label>Restaurant Name</label><input type="text" id="set-name"></div>
         <div class="field-grp"><label>Address</label><input type="text" id="set-addr"></div>
-        <div class="field-grp"><label>Phone Number</label><input type="text" id="set-phone"></div>
+        <div class="field-grp"><label>Phone Number 1</label><input type="text" id="set-phone"></div>
+        <div class="field-grp"><label>Phone Number 2</label><input type="text" id="set-phone2" placeholder="e.g. 7042566700"></div>
         <div class="field-grp"><label>UPI ID (Optional: prints scannable Pay QR on 80mm bill)</label><input type="text" id="set-upi" placeholder="e.g. shanerohtas@okicici"></div>
         <div class="field-grp"><label>GSTIN / FSSAI (Optional)</label><input type="text" id="set-gstin" placeholder="Optional"></div>
         <div class="field-grp"><label>Staff Login PIN (4 Digits)</label><input type="text" id="set-pin" maxlength="4"></div>
@@ -800,7 +801,7 @@ const MENU = window.SER_MENU || [];
 const TABLE_LIST = window.SER_TABLES || [];
 const SHOP_DEF = window.SER_SHOP || {
   name: "SHAN-E-ROHTAS", address: "Budhan Mor, Sasaram, Bihar",
-  phone: "9315119566", gstin: "", upiId: "", upiName: "Shan-E-Rohtas", defaultPin: "2612"
+  phone: "9315119566", phone2: "7042566700", gstin: "", upiId: "", upiName: "Shan-E-Rohtas", defaultPin: "2612"
 };
 
 let state = {
@@ -818,7 +819,7 @@ let state = {
   billCounter: parseInt(localStorage.getItem("ser_pos_billno") || "1001", 10),
   settings: Object.assign({
     name: SHOP_DEF.name, addr: SHOP_DEF.address, phone: SHOP_DEF.phone,
-    gstin: SHOP_DEF.gstin, upiId: SHOP_DEF.upiId, pin: SHOP_DEF.defaultPin
+    phone2: SHOP_DEF.phone2 || "7042566700", gstin: SHOP_DEF.gstin, upiId: SHOP_DEF.upiId, pin: SHOP_DEF.defaultPin
   }, JSON.parse(localStorage.getItem("ser_pos_settings") || "{}")),
   pendingQR: {},
   serviceCalls: {}
@@ -1487,7 +1488,7 @@ function buildReceiptHtml(bill) {
     <div class="rc-center rc-title">${escapeHtml(s.name)}</div>
     <div class="rc-center">Family Restaurant | Cafe</div>
     <div class="rc-center">${escapeHtml(s.addr)}</div>
-    <div class="rc-center">Ph: ${escapeHtml(s.phone)}</div>
+    <div class="rc-center">Ph: ${escapeHtml(s.phone)}${s.phone2 ? " / " + escapeHtml(s.phone2) : ""}</div>
     ${s.gstin ? `<div class="rc-center">GSTIN/FSSAI: ${escapeHtml(s.gstin)}</div>` : ''}
     <div class="rc-hr"></div>
     <div class="rc-row"><span>Bill #: <b>${bill.billNo}</b></span><span>${escapeHtml(getTableInfo(bill.table).label)}</span></div>
@@ -1997,6 +1998,7 @@ function loadSettingsForm() {
   document.getElementById("set-name").value = state.settings.name;
   document.getElementById("set-addr").value = state.settings.addr;
   document.getElementById("set-phone").value = state.settings.phone;
+  document.getElementById("set-phone2").value = state.settings.phone2 || "";
   document.getElementById("set-upi").value = state.settings.upiId || "";
   document.getElementById("set-gstin").value = state.settings.gstin || "";
   document.getElementById("set-pin").value = state.settings.pin;
@@ -2010,6 +2012,7 @@ function saveShopSettings() {
   state.settings.name = document.getElementById("set-name").value.trim() || "SHAN-E-ROHTAS";
   state.settings.addr = document.getElementById("set-addr").value.trim() || "Budhan Mor, Sasaram, Bihar";
   state.settings.phone = document.getElementById("set-phone").value.trim() || "9315119566";
+  state.settings.phone2 = document.getElementById("set-phone2").value.trim();
   state.settings.upiId = document.getElementById("set-upi").value.trim();
   state.settings.gstin = document.getElementById("set-gstin").value.trim();
   state.settings.pin = pin;

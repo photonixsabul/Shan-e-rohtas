@@ -1185,8 +1185,19 @@ function renderBill() {
 function toggleMobileBill(open) {
   const pane = document.querySelector(".bill-pane");
   if (!pane) return;
-  pane.classList.toggle("mobile-open", !!open);
+  const shouldOpen = !!open;
+  pane.classList.toggle("mobile-open", shouldOpen);
+  if (shouldOpen) {
+    try { history.pushState({ posBillDrawer: true }, ""); } catch (e) {}
+  }
 }
+
+window.addEventListener("popstate", () => {
+  const pane = document.querySelector(".bill-pane");
+  if (pane && pane.classList.contains("mobile-open")) {
+    pane.classList.remove("mobile-open");
+  }
+});
 
 function sendKOT(shouldPrint) {
   const tid = state.activeTable;

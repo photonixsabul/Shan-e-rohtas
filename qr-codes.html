@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shan-E-Rohtas | All Table QR Codes</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f6f2ea; color: #222; padding: 18px; }
+  .top { max-width: 1100px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .top h1 { font-size: 20px; color: #5b1422; }
+  .btn { background: #5b1422; color: #fff; border: 1px solid #c9a227; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1.5px solid #d4af37; border-radius: 12px; padding: 14px; text-align: center; break-inside: avoid; }
+  .wing { font-size: 10px; font-weight: 700; color: #7a5c12; text-transform: uppercase; letter-spacing: 0.5px; }
+  .tid { font-size: 20px; font-weight: 800; color: #5b1422; margin: 2px 0 8px; }
+  .url { font-size: 9.5px; color: #555; word-break: break-all; margin-top: 6px; }
+  @media print { .no-print { display: none; } body { background: #fff; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="top no-print">
+  <div>
+    <h1>SHAN-E-ROHTAS - Table QR Codes (22 Total)</h1>
+    <div style="font-size:12px;color:#555;">Scan karke direct order.html?table=... khulega</div>
+  </div>
+  <button class="btn" onclick="window.print()">Print All QR Sheet</button>
+</div>
+<div class="grid" id="qr-grid"></div>
+<script>
+const TABLES = [{"id": "L1", "wing": "Left Wing", "label": "Table L1", "type": "table"}, {"id": "L2", "wing": "Left Wing", "label": "Table L2", "type": "table"}, {"id": "L3", "wing": "Left Wing", "label": "Table L3", "type": "table"}, {"id": "L4", "wing": "Left Wing", "label": "Table L4", "type": "table"}, {"id": "L5", "wing": "Left Wing", "label": "Table L5", "type": "table"}, {"id": "L6", "wing": "Left Wing", "label": "Single Table L6", "type": "single"}, {"id": "LS1", "wing": "Left Side Row", "label": "Table LS1", "type": "table"}, {"id": "LS2", "wing": "Left Side Row", "label": "Table LS2", "type": "table"}, {"id": "LS3", "wing": "Left Side Row", "label": "Table LS3", "type": "table"}, {"id": "LS4", "wing": "Left Side Row", "label": "Single Table LS4", "type": "single"}, {"id": "C1", "wing": "Center Hall", "label": "Table C1", "type": "table"}, {"id": "C2", "wing": "Center Hall", "label": "Table C2", "type": "table"}, {"id": "C3", "wing": "Center Hall", "label": "Table C3", "type": "table"}, {"id": "C4", "wing": "Center Hall", "label": "Table C4", "type": "table"}, {"id": "CS1", "wing": "Center Side Row", "label": "Table CS1", "type": "table"}, {"id": "CS2", "wing": "Center Side Row", "label": "Table CS2", "type": "table"}, {"id": "CS3", "wing": "Center Side Row", "label": "Table CS3", "type": "table"}, {"id": "CS4", "wing": "Center Side Row", "label": "Single Table CS4", "type": "single"}, {"id": "R1", "wing": "Last Row", "label": "Table R1", "type": "table"}, {"id": "R2", "wing": "Last Row", "label": "Table R2", "type": "table"}, {"id": "R3", "wing": "Last Row", "label": "Table R3", "type": "table"}, {"id": "TW", "wing": "Counter / Parcel", "label": "Takeaway / Counter", "type": "counter"}];
+const BASE = "https://shan-e-rohtas.com/order.html?table=";
+const grid = document.getElementById("qr-grid");
+TABLES.forEach((t, i) => {
+  const url = BASE + encodeURIComponent(t.id);
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="wing">${t.wing}</div>
+    <div class="tid">${t.id === "TW" ? "TW (Counter)" : t.id}</div>
+    <canvas id="qr-${i}" width="150" height="150"></canvas>
+    <div class="url">${url}</div>
+  `;
+  grid.appendChild(card);
+  new QRious({ element: document.getElementById("qr-" + i), value: url, size: 150, level: "M" });
+});
+</script>
+</body>
+</html>

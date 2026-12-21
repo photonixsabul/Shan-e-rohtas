@@ -574,18 +574,7 @@ button, input, select, textarea { font-family: inherit; }
 
 <section class="view active" id="view-pos">
   <div class="pos-layout">
-    <aside class="tables-pane">
-      <div>
-        <div class="wing-label">Counter / Parcel</div>
-        <button class="t-btn takeaway-btn" id="tbtn-TW" onclick="selectTable('TW')">
-          <div class="t-name">Takeaway / Counter</div>
-          <div class="t-meta" id="tmeta-TW">Available</div>
-        </button>
-      </div>
-      <div><div class="wing-label">Left Wing (L1 - L8)</div><div class="table-grid" id="grid-L"></div></div>
-      <div><div class="wing-label">Center Hall (C1 - C8)</div><div class="table-grid" id="grid-C"></div></div>
-      <div><div class="wing-label">Right Wing (R1 - R6)</div><div class="table-grid" id="grid-R"></div></div>
-    </aside>
+    <aside class="tables-pane" id="tables-pane-dynamic"></aside>
 
     <main class="menu-pane">
       <div class="menu-toolbar">
@@ -957,29 +946,36 @@ function getCartTotal(tid) {
 }
 
 function renderTables() {
-  const wings = { L: document.getElementById("grid-L"), C: document.getElementById("grid-C"), R: document.getElementById("grid-R") };
-  Object.values(wings).forEach(el => el.innerHTML = "");
-
+  const pane = document.getElementById("tables-pane-dynamic");
+  if (!pane) return;
+  const orderWings = ["Left Wing", "Left Side Row", "Center Hall", "Center Side Row", "Last Row", "Counter / Parcel"];
+  const grouped = {};
   TABLE_LIST.forEach(t => {
-    const items = state.carts[t.id] || [];
-    const total = getCartTotal(t.id);
-    const qrList = state.pendingQR[t.id] || [];
-    const hasQR = qrList.length > 0;
-    const isSel = state.activeTable === t.id;
-
-    if (t.id === "TW") {
-      const btn = document.getElementById("tbtn-TW");
-      btn.className = "t-btn takeaway-btn" + (isSel ? " selected" : "") + (items.length ? " occupied" : "") + (hasQR ? " has-qr" : "");
-      document.getElementById("tmeta-TW").textContent = hasQR ? `QR ORDER (${qrList.length})` : (items.length ? `Rs ${total} (${items.length})` : "Available");
-      return;
-    }
-
-    const btn = document.createElement("button");
-    btn.className = "t-btn" + (isSel ? " selected" : "") + (items.length ? " occupied" : "") + (hasQR ? " has-qr" : "");
-    btn.onclick = () => selectTable(t.id);
-    btn.innerHTML = `<div class="t-name">${t.id}</div><div class="t-meta">${hasQR ? `NEW QR (${qrList.length})` : (items.length ? `Rs ${total}` : "Free")}</div>`;
-    wings[t.id[0]].appendChild(btn);
+    const w = t.wing || "Hall";
+    if (!grouped[w]) grouped[w] = [];
+    grouped[w].push(t);
   });
+  const keys = [...orderWings.filter(w => grouped[w]), ...Object.keys(grouped).filter(w => !orderWings.includes(w))];
+
+  pane.innerHTML = keys.map(wing => {
+    const arr = grouped[wing] || [];
+    return `
+      <div>
+        <div class="wing-label">${escapeHtml(wing)}</div>
+        <div class="table-grid" style="${wing === 'Counter / Parcel' ? 'grid-template-columns:1fr;' : ''}">
+          ${arr.map(t => {
+            const items = state.carts[t.id] || [];
+            const total = getCartTotal(t.id);
+            const qrList = state.pendingQR[t.id] || [];
+            const hasQR = qrList.length > 0;
+            const isSel = state.activeTable === t.id;
+            const cls = "t-btn" + (t.id === "TW" ? " takeaway-btn" : "") + (isSel ? " selected" : "") + (items.length ? " occupied" : "") + (hasQR ? " has-qr" : "");
+            const meta = hasQR ? `NEW QR (${qrList.length})` : (items.length ? `Rs ${total}` : (t.type === "single" ? "2-Seat" : (t.id === "TW" ? "Available" : "Free")));
+            return `<button class="${cls}" onclick="selectTable('${t.id}')"><div class="t-name">${t.id === "TW" ? "Takeaway / Counter" : t.id}</div><div class="t-meta">${meta}</div></button>`;
+          }).join("")}
+        </div>
+      </div>`;
+  }).join("");
 }
 
 function selectTable(tid) {

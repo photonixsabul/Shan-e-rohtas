@@ -118,8 +118,136 @@ window.SER_MENU = [
 ];
 
 window.SER_TABLES = [
-  {id: "TW", wing: "Counter / Parcel", label: "Takeaway / Counter"},
-  ...Array.from({length: 8}, (_, i) => ({id: `L${i+1}`, wing: "Left Wing", label: `Table L${i+1}`})),
-  ...Array.from({length: 8}, (_, i) => ({id: `C${i+1}`, wing: "Center Hall", label: `Table C${i+1}`})),
-  ...Array.from({length: 6}, (_, i) => ({id: `R${i+1}`, wing: "Right Wing", label: `Table R${i+1}`}))
+  {
+    "id": "L1",
+    "wing": "Left Wing",
+    "label": "Table L1",
+    "type": "table"
+  },
+  {
+    "id": "L2",
+    "wing": "Left Wing",
+    "label": "Table L2",
+    "type": "table"
+  },
+  {
+    "id": "L3",
+    "wing": "Left Wing",
+    "label": "Table L3",
+    "type": "table"
+  },
+  {
+    "id": "L4",
+    "wing": "Left Wing",
+    "label": "Table L4",
+    "type": "table"
+  },
+  {
+    "id": "L5",
+    "wing": "Left Wing",
+    "label": "Table L5",
+    "type": "table"
+  },
+  {
+    "id": "L6",
+    "wing": "Left Wing",
+    "label": "Single Table L6",
+    "type": "single"
+  },
+  {
+    "id": "LS1",
+    "wing": "Left Side Row",
+    "label": "Table LS1",
+    "type": "table"
+  },
+  {
+    "id": "LS2",
+    "wing": "Left Side Row",
+    "label": "Table LS2",
+    "type": "table"
+  },
+  {
+    "id": "LS3",
+    "wing": "Left Side Row",
+    "label": "Table LS3",
+    "type": "table"
+  },
+  {
+    "id": "LS4",
+    "wing": "Left Side Row",
+    "label": "Single Table LS4",
+    "type": "single"
+  },
+  {
+    "id": "C1",
+    "wing": "Center Hall",
+    "label": "Table C1",
+    "type": "table"
+  },
+  {
+    "id": "C2",
+    "wing": "Center Hall",
+    "label": "Table C2",
+    "type": "table"
+  },
+  {
+    "id": "C3",
+    "wing": "Center Hall",
+    "label": "Table C3",
+    "type": "table"
+  },
+  {
+    "id": "C4",
+    "wing": "Center Hall",
+    "label": "Table C4",
+    "type": "table"
+  },
+  {
+    "id": "CS1",
+    "wing": "Center Side Row",
+    "label": "Table CS1",
+    "type": "table"
+  },
+  {
+    "id": "CS2",
+    "wing": "Center Side Row",
+    "label": "Table CS2",
+    "type": "table"
+  },
+  {
+    "id": "CS3",
+    "wing": "Center Side Row",
+    "label": "Table CS3",
+    "type": "table"
+  },
+  {
+    "id": "CS4",
+    "wing": "Center Side Row",
+    "label": "Single Table CS4",
+    "type": "single"
+  },
+  {
+    "id": "R1",
+    "wing": "Last Row",
+    "label": "Table R1",
+    "type": "table"
+  },
+  {
+    "id": "R2",
+    "wing": "Last Row",
+    "label": "Table R2",
+    "type": "table"
+  },
+  {
+    "id": "R3",
+    "wing": "Last Row",
+    "label": "Table R3",
+    "type": "table"
+  },
+  {
+    "id": "TW",
+    "wing": "Counter / Parcel",
+    "label": "Takeaway / Counter",
+    "type": "counter"
+  }
 ];

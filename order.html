@@ -302,10 +302,18 @@ function updateTableLabels() {
 }
 
 function openTablePicker() {
-  document.getElementById("table-picker-grid").innerHTML = ALL_TABLES.map(t => `
-    <button onclick="pickTable('${t}')" style="padding:11px 6px;border-radius:10px;border:1.5px solid ${t===currentTable?'var(--maroon)':'var(--border)'};background:${t===currentTable?'var(--maroon)':'var(--cream)'};color:${t===currentTable?'#fff':'var(--text)'};font-weight:800;cursor:pointer;">
-      ${t === 'TW' ? 'Parcel' : t}
-    </button>`).join("");
+  const list = (window.SER_TABLES || []).filter(t => t.id !== "TW");
+  const groups = {};
+  list.forEach(t => { if (!groups[t.wing]) groups[t.wing] = []; groups[t.wing].push(t); });
+  let html = Object.entries(groups).map(([wing, arr]) => `
+    <div style="grid-column:1/-1;font-size:11px;font-weight:800;color:var(--maroon);margin-top:6px;">${escapeHtml(wing)}</div>
+    ${arr.map(t => `
+      <button onclick="pickTable('${t.id}')" style="padding:10px 6px;border-radius:10px;border:1.5px solid ${t.id===currentTable?'var(--maroon)':'var(--border)'};background:${t.id===currentTable?'var(--maroon)':'var(--cream)'};color:${t.id===currentTable?'#fff':'var(--text)'};font-weight:800;cursor:pointer;font-size:12px;">
+        ${t.type === 'single' ? t.id + ' (2-Seat)' : t.id}
+      </button>`).join("")}
+  `).join("");
+  html += `<button onclick="pickTable('TW')" style="grid-column:1/-1;margin-top:8px;padding:11px;border-radius:10px;border:1.5px solid var(--gold);background:var(--maroon);color:#fff;font-weight:800;cursor:pointer;">Takeaway / Counter</button>`;
+  document.getElementById("table-picker-grid").innerHTML = html;
   document.getElementById("table-modal").classList.add("open");
 }
 

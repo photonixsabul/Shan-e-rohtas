@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Shan-E-Rohtas | Counter POS & Billing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,6 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script src="firebase-config.js"></script>
 <script src="menu-data.js"></script>
 <style>
@@ -328,6 +329,26 @@ button, input, select, textarea { font-family: inherit; }
 .chk-row input { width: 16px; height: 16px; accent-color: var(--gold); }
 .audit-subhead { font-size: 15px; color: #fca5a5; margin: 22px 0 10px; display: flex; justify-content: space-between; align-items: center; }
 
+
+.analytics-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px; margin-bottom: 18px;
+}
+.analytics-top {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+}
+.analytics-title { font-size: 15px; font-weight: 800; color: var(--gold); }
+.analytics-meta { font-size: 12px; color: var(--muted); }
+.chart-box { position: relative; height: 270px; width: 100%; }
+.invoice-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.invoice-bar input[type="month"] {
+  padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 12px; font-weight: 600;
+}
+
 #toast {
   position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
   background: #111827; color: #fff; border: 1px solid var(--gold);
@@ -516,11 +537,30 @@ button, input, select, textarea { font-family: inherit; }
   <div class="sales-wrap">
     <div class="section-head">
       <h2>Sales Summary & Bill History</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="icon-btn active" id="sf-today" onclick="setSalesRange('today')">Today</button>
+      <div class="invoice-bar">
+        <button class="icon-btn active" id="sf-today" onclick="setSalesRange('today')">Day</button>
+        <button class="icon-btn" id="sf-month" onclick="setSalesRange('month')">Month</button>
+        <button class="icon-btn" id="sf-year" onclick="setSalesRange('year')">Year</button>
         <button class="icon-btn" id="sf-all" onclick="setSalesRange('all')">All Time</button>
+        <input type="month" id="inv-month-picker" title="Select month for invoice">
+        <button class="btn btn-kot" style="padding:7px 12px;font-size:12px;" onclick="generateMonthlyInvoice()">Monthly Invoice</button>
         <button class="icon-btn" onclick="exportSalesCSV()">Export CSV</button>
         <button class="btn-danger" onclick="clearSalesHistory()">Reset Visible</button>
+      </div>
+    </div>
+    <div class="analytics-card">
+      <div class="analytics-top">
+        <div>
+          <div class="analytics-title" id="chart-title">Business Performance (Daily)</div>
+          <div class="analytics-meta" id="chart-subtitle">Revenue &amp; Bill Count trend from live sales history</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn active" id="ct-bar" onclick="setChartType('bar')">Bar</button>
+          <button class="icon-btn" id="ct-line" onclick="setChartType('line')">Line</button>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="sales-chart"></canvas>
       </div>
     </div>
     <div class="kpi-grid">
@@ -1250,15 +1290,15 @@ function triggerThermalPrint() {
   setTimeout(() => window.print(), 150);
 }
 
-function printKOT(kot) {
-  const area = document.getElementById("print-area");
+function buildSingleKOTHtml(kot, copyLabel) {
   const dt = new Date(kot.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-  area.innerHTML = `
+  return `
+    <div class="rc-center rc-bold" style="font-size:11px;border:1px solid #000;padding:2px 4px;margin-bottom:3px;">${escapeHtml(copyLabel)}</div>
     <div class="rc-center rc-title">KITCHEN ORDER (KOT)</div>
     <div class="rc-center rc-bold">${escapeHtml(state.settings.name)}</div>
     <div class="rc-hr"></div>
-    <div class="rc-row rc-bold" style="font-size:14px;"><span>${escapeHtml(getTableInfo(kot.table).label)}</span><span>${dt}</span></div>
-    <div class="rc-row"><span>ID: ${kot.id}</span><span>Src: ${kot.source}</span></div>
+    <div class="rc-row rc-bold" style="font-size:16px;"><span>${escapeHtml(getTableInfo(kot.table).label)}</span><span>${dt}</span></div>
+    <div class="rc-row"><span>ID: ${kot.id}</span><span>Src: ${kot.source || 'POS'}</span></div>
     <div class="rc-hr"></div>
     <table class="rc-table">
       <thead><tr><th>QTY</th><th>ITEM</th></tr></thead>
@@ -1268,8 +1308,15 @@ function printKOT(kot) {
     </table>
     ${kot.orderNote ? `<div class="rc-hr"></div><div class="rc-bold">NOTE: ${escapeHtml(kot.orderNote)}</div>` : ''}
     <div class="rc-hr"></div>
-    <div class="rc-center">--- END OF KOT ---</div>
+    <div class="rc-center">--- ${escapeHtml(copyLabel)} ---</div>
   `;
+}
+
+function printKOT(kot) {
+  const area = document.getElementById("print-area");
+  area.innerHTML = buildSingleKOTHtml(kot, "KITCHEN COPY") +
+    '<div style="border-top:2px dotted #000;margin:14px 0;text-align:center;font-size:9px;">--- TEAR HERE ---</div>' +
+    buildSingleKOTHtml(kot, "COUNTER COPY");
   triggerThermalPrint();
 }
 
@@ -1360,15 +1407,190 @@ function isSameLocalDay(isoStr) {
   return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
 }
 
+let salesChartInstance = null;
+let chartMode = "bar";
+
+function getSelectedMonthKey() {
+  const picker = document.getElementById("inv-month-picker");
+  if (picker && picker.value) return picker.value;
+  const now = new Date();
+  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+}
+
 function getVisibleSales() {
-  return state.salesRange === "today" ? state.sales.filter(b => isSameLocalDay(b.time)) : state.sales;
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const selMonth = getSelectedMonthKey();
+  if (state.salesRange === "today") return state.sales.filter(b => isSameLocalDay(b.time));
+  if (state.salesRange === "month") {
+    return state.sales.filter(b => {
+      const d = new Date(b.time);
+      const mk = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      return mk === selMonth;
+    });
+  }
+  if (state.salesRange === "year") {
+    return state.sales.filter(b => new Date(b.time).getFullYear() === curYear);
+  }
+  return state.sales;
 }
 
 function setSalesRange(r) {
   state.salesRange = r;
-  document.getElementById("sf-today").classList.toggle("active", r === "today");
-  document.getElementById("sf-all").classList.toggle("active", r === "all");
+  ["today", "month", "year", "all"].forEach(k => {
+    const el = document.getElementById("sf-" + k);
+    if (el) el.classList.toggle("active", k === r);
+  });
   renderSales();
+}
+
+function setChartType(t) {
+  chartMode = t;
+  document.getElementById("ct-bar").classList.toggle("active", t === "bar");
+  document.getElementById("ct-line").classList.toggle("active", t === "line");
+  renderSalesChart(getVisibleSales());
+}
+
+function buildChartSeries(list) {
+  const buckets = new Map();
+  const mode = state.salesRange;
+  list.forEach(b => {
+    const d = new Date(b.time);
+    let key = "", label = "";
+    if (mode === "today") {
+      const hr = d.getHours();
+      key = String(hr).padStart(2, "0");
+      label = `${String(hr).padStart(2, "0")}:00`;
+    } else if (mode === "month") {
+      const day = d.getDate();
+      key = String(day).padStart(2, "0");
+      label = `${day} ${d.toLocaleString("en-IN", { month: "short" })}`;
+    } else if (mode === "year") {
+      const m = d.getMonth();
+      key = String(m).padStart(2, "0");
+      label = d.toLocaleString("en-IN", { month: "short" });
+    } else {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      key = `${y}-${m}`;
+      label = `${d.toLocaleString("en-IN", { month: "short" })} ${y}`;
+    }
+    const prev = buckets.get(key) || { label, rev: 0, bills: 0 };
+    prev.rev += (b.grand || 0);
+    prev.bills += 1;
+    buckets.set(key, prev);
+  });
+  const sorted = Array.from(buckets.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  return {
+    labels: sorted.map(x => x[1].label),
+    revs: sorted.map(x => x[1].rev),
+    bills: sorted.map(x => x[1].bills)
+  };
+}
+
+function renderSalesChart(list) {
+  const canvas = document.getElementById("sales-chart");
+  if (!canvas || typeof Chart === "undefined") return;
+  const titleMap = {
+    today: "Business Performance (Hourly - Today)",
+    month: "Business Performance (Daily - " + getSelectedMonthKey() + ")",
+    year: "Business Performance (Monthly - " + new Date().getFullYear() + ")",
+    all: "Business Performance (All Time Monthly)"
+  };
+  document.getElementById("chart-title").textContent = titleMap[state.salesRange] || "Business Performance";
+  const series = buildChartSeries(list);
+  const totalRev = series.revs.reduce((a, b) => a + b, 0);
+  document.getElementById("chart-subtitle").textContent =
+    `${list.length} settled bills | Total Rs ${totalRev} across ${series.labels.length} period(s)`;
+
+  if (salesChartInstance) {
+    salesChartInstance.destroy();
+    salesChartInstance = null;
+  }
+  salesChartInstance = new Chart(canvas.getContext("2d"), {
+    type: chartMode,
+    data: {
+      labels: series.labels.length ? series.labels : ["No Data"],
+      datasets: [{
+        label: "Revenue (Rs)",
+        data: series.revs.length ? series.revs : [0],
+        backgroundColor: "rgba(212, 175, 55, 0.45)",
+        borderColor: "#d4af37",
+        borderWidth: 2,
+        borderRadius: 6,
+        tension: 0.3,
+        fill: chartMode === "line"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: "#f3f4f6" } } },
+      scales: {
+        x: { ticks: { color: "#9ca3af" }, grid: { color: "rgba(255,255,255,0.06)" } },
+        y: { ticks: { color: "#9ca3af" }, grid: { color: "rgba(255,255,255,0.08)" } }
+      }
+    }
+  });
+}
+
+function generateMonthlyInvoice() {
+  const mk = getSelectedMonthKey();
+  const list = state.sales.filter(b => {
+    const d = new Date(b.time);
+    return (d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")) === mk;
+  });
+  if (!list.length) {
+    toast("No settled bills found for " + mk);
+    return;
+  }
+  let sub = 0, disc = 0, gst = 0, grand = 0, cash = 0, upi = 0, card = 0;
+  list.forEach(b => {
+    sub += (b.subtotal || 0);
+    disc += (b.disc || 0);
+    gst += (b.gst || 0);
+    grand += (b.grand || 0);
+    if (b.payment === "Cash") cash += b.grand;
+    else if (b.payment === "UPI") upi += b.grand;
+    else card += b.grand;
+  });
+  const cancels = state.cancelLog.filter(c => {
+    const d = new Date(c.time);
+    return (d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")) === mk;
+  });
+  const s = state.settings;
+  const invNo = "INV-" + mk.replace("-", "");
+  const area = document.getElementById("print-area");
+  area.innerHTML = `
+    <div class="rc-center rc-title">${escapeHtml(s.name)}</div>
+    <div class="rc-center rc-bold">MONTHLY SALES INVOICE</div>
+    <div class="rc-center">${escapeHtml(s.addr)} | Ph: ${escapeHtml(s.phone)}</div>
+    ${s.gstin ? `<div class="rc-center">GSTIN/FSSAI: ${escapeHtml(s.gstin)}</div>` : ''}
+    <div class="rc-hr"></div>
+    <div class="rc-row"><span>Invoice: <b>${invNo}</b></span><span>Period: <b>${mk}</b></span></div>
+    <div class="rc-row"><span>Total Bills: ${list.length}</span><span>Cancelled KOTs: ${cancels.length}</span></div>
+    <div class="rc-hr"></div>
+    <div class="rc-row"><span>Gross Subtotal</span><span>Rs ${sub}</span></div>
+    <div class="rc-row"><span>Discounts</span><span>- Rs ${disc}</span></div>
+    <div class="rc-row"><span>GST Collected</span><span>Rs ${gst}</span></div>
+    <div class="rc-hr"></div>
+    <div class="rc-row"><span>Cash</span><span>Rs ${cash}</span></div>
+    <div class="rc-row"><span>UPI / Online</span><span>Rs ${upi}</span></div>
+    <div class="rc-row"><span>Card</span><span>Rs ${card}</span></div>
+    <div class="rc-hr"></div>
+    <div class="rc-row rc-grand"><span>NET REVENUE</span><span>Rs ${grand}</span></div>
+    <div class="rc-hr"></div>
+    <div class="rc-center">Generated ${new Date().toLocaleDateString("en-IN")}</div>
+  `;
+  // Also download CSV backup for accounting
+  const csvRows = [["InvoiceNo","Month","BillNo","DateTime","Table","Payment","Subtotal","Discount","GST","GrandTotal"]];
+  list.forEach(b => csvRows.push([invNo, mk, b.billNo, b.time, b.table, b.payment, b.subtotal, b.disc, b.gst, b.grand]));
+  const csv = csvRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `Shan-E-Rohtas-Invoice-${mk}.csv`;
+  a.click();
+  triggerThermalPrint();
 }
 
 function renderSales() {
@@ -1386,6 +1608,7 @@ function renderSales() {
   document.getElementById("kpi-upi").textContent = "Rs " + upi;
   document.getElementById("kpi-card").textContent = "Rs " + card;
   const tbody = document.getElementById("sales-tbody");
+  renderSalesChart(list);
   if (!list.length) {
     tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No settled bills in this range.</td></tr>`;
     renderCancelAudit();
@@ -1670,6 +1893,12 @@ window.addEventListener("storage", e => {
 
 window.addEventListener("DOMContentLoaded", () => {
   if (sessionStorage.getItem("ser_pos_unlocked") === "1") document.getElementById("pin-overlay").style.display = "none";
+  const mp = document.getElementById("inv-month-picker");
+  if (mp) {
+    const now = new Date();
+    mp.value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    mp.addEventListener("change", () => { if (state.salesRange === "month") renderSales(); });
+  }
   renderTables(); renderCategories(); renderMenu(); selectTable("L1"); updateKDSBadge(); initFirebase();
 });
 </script>

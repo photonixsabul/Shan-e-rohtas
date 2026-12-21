@@ -43,7 +43,7 @@ button, input, select, textarea { font-family: inherit; }
 .controls { padding: 12px 14px 6px; background: var(--cream); max-width: 780px; margin: 0 auto; }
 .search-box { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--white); font-size: 14px; margin-bottom: 10px; }
 .search-box:focus { outline: none; border-color: var(--maroon); }
-.filter-row { display: flex; gap: 7px; margin-bottom: 10px; overflow-x: auto; padding-right: 12px; -webkit-overflow-scrolling: touch; }
+.filter-row { display: flex; gap: 7px; margin-bottom: 10px; overflow-x: auto; padding-right: 18px; -webkit-overflow-scrolling: touch; }
 .f-pill { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--white); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .f-pill.active { background: var(--maroon); color: #fff; border-color: var(--maroon); }
 .cat-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; }
@@ -376,25 +376,24 @@ function renderMenu() {
   });
 
   const container = document.getElementById("menu-list");
-  if (!list.length) { container.innerHTML = `<p style="text-align:center;color:var(--muted);padding:36px;">No matching dishes found.</p>`; return; }
+  if (!list.length) {
+    container.dataset.rendered = "1";
+    container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:36px;">No matching dishes found.</p>';
+    return;
+  }
 
   const grouped = {};
-  list.forEach(item => { if (!grouped[item.cat]) grouped[item.cat] = []; grouped[item.cat].push(item); });
+  list.forEach(item => {
+    if (!grouped[item.cat]) grouped[item.cat] = [];
+    grouped[item.cat].push(item);
+  });
 
   container.dataset.rendered = "1";
   container.innerHTML = Object.entries(grouped).map(([cat, items]) => {
     const isCollapsed = !!collapsedCats[cat] && !q && activeCat === "All";
-    return `
-    <div class="cat-section ${isCollapsed ? 'collapsed' : ''}" data-cat-sec="${escapeHtml(cat)}">
-      <div class="cat-heading" onclick="toggleCatSection('${cat.replace(/'/g, "\\'")}')">
-        <div class="cat-head-left">
-          <span>${escapeHtml(cat)}</span>
-          <span class="cat-count">${items.length}</span>
-        </div>
-        <span class="cat-arrow">&#9660;</span>
-      </div>
-      <div class="cat-items">
-    ${items.map(item => {
+    const safeCatAttr = escapeHtml(cat);
+    const safeCatJs = String(cat).split('\\').join('\\\\').split("'").join("\\'");
+    const cardsHtml = items.map(item => {
       const oos = !!stockOut[item.id];
       const vars = item.variants.filter(v => {
         if (activeFilter === "veg" && v.veg === false) return false;
@@ -402,35 +401,50 @@ function renderMenu() {
         return true;
       });
       const showNV = item.mixed ? (vars.length > 0 && vars.every(v => v.veg === false)) : !item.veg;
-      return `
-        <div class="item-card ${oos ? 'oos' : ''}">
-          <div class="item-head">
-            <div class="veg-mark ${showNV ? 'nv' : ''}"></div>
-            <div>
-              <div class="item-title">${escapeHtml(item.name)}${item.special ? '<span class="special-tag">Special</span>' : ''}</div>
-              ${item.preorder ? '<div class="preorder-tag">4 Hours Advance Pre-Order</div>' : ''}
-              ${oos ? '<div class="preorder-tag">Currently Unavailable</div>' : ''}
-            </div>
-          </div>
-          <div class="item-desc">${escapeHtml(item.desc)}</div>
-          <div class="var-list">
-            ${vars.map(v => {
-              const vIdx = item.variants.indexOf(v);
-              const key = `${item.id}_${v.label}`;
-              const qty = cart[key] ? cart[key].qty : 0;
-              return `
-                <div class="var-chip">
-                  <div class="var-info">${escapeHtml(v.label)}<span class="var-price">Rs ${v.price}</span></div>
-                  ${oos ? `<span style="font-size:11px;font-weight:700;color:#991B1B;">Sold Out</span>` : (qty === 0
-                    ? `<button class="add-btn" onclick="addItem(${item.id}, ${vIdx})">ADD +</button>`
-                    : `<div class="qty-ctrl"><button onclick="incItem('${key}', -1)">-</button><span>${qty}</span><button onclick="incItem('${key}', 1)">+</button></div>`)}
-                </div>`;
-            }).join("")}
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>`;
+      const varsHtml = vars.map(v => {
+        const vIdx = item.variants.indexOf(v);
+        const key = item.id + "_" + v.label;
+        const qty = cart[key] ? cart[key].qty : 0;
+        const ctrlHtml = oos
+          ? '<span style="font-size:11px;font-weight:700;color:#991B1B;">Sold Out</span>'
+          : (qty === 0
+              ? '<button class="add-btn" onclick="addItem(' + item.id + ', ' + vIdx + ')">ADD +</button>'
+              : '<div class="qty-ctrl"><button onclick="incItem(\'' + escapeHtml(key) + '\', -1)">-</button><span>' + qty + '</span><button onclick="incItem(\'' + escapeHtml(key) + '\', 1)">+</button></div>');
+        return (
+          '<div class="var-chip">' +
+            '<div class="var-info">' + escapeHtml(v.label) + '<span class="var-price">Rs ' + v.price + '</span></div>' +
+            ctrlHtml +
+          '</div>'
+        );
+      }).join("");
+      return (
+        '<div class="item-card ' + (oos ? 'oos' : '') + '">' +
+          '<div class="item-head">' +
+            '<div class="veg-mark ' + (showNV ? 'nv' : '') + '"></div>' +
+            '<div>' +
+              '<div class="item-title">' + escapeHtml(item.name) + (item.special ? '<span class="special-tag">Special</span>' : '') + '</div>' +
+              (item.preorder ? '<div class="preorder-tag">4 Hours Advance Pre-Order</div>' : '') +
+              (oos ? '<div class="preorder-tag">Currently Unavailable</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="item-desc">' + escapeHtml(item.desc) + '</div>' +
+          '<div class="var-list">' + varsHtml + '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    return (
+      '<div class="cat-section ' + (isCollapsed ? 'collapsed' : '') + '" data-cat-sec="' + safeCatAttr + '">' +
+        '<div class="cat-heading" onclick="toggleCatSection(\'' + safeCatJs + '\')">' +
+          '<div class="cat-head-left">' +
+            '<span>' + safeCatAttr + '</span>' +
+            '<span class="cat-count">' + items.length + '</span>' +
+          '</div>' +
+          '<span class="cat-arrow">&#9660;</span>' +
+        '</div>' +
+        '<div class="cat-items">' + cardsHtml + '</div>' +
+      '</div>'
+    );
   }).join("");
 }
 

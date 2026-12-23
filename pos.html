@@ -753,7 +753,25 @@ button, input, select, textarea { font-family: inherit; }
         <div class="field-grp"><label>Address</label><input type="text" id="set-addr"></div>
         <div class="field-grp"><label>Phone Number 1</label><input type="text" id="set-phone"></div>
         <div class="field-grp"><label>Phone Number 2</label><input type="text" id="set-phone2" placeholder="e.g. 7042566700"></div>
-        <div class="field-grp"><label>UPI ID (Optional: prints scannable Pay QR on 80mm bill)</label><input type="text" id="set-upi" placeholder="e.g. shanerohtas@okicici"></div>
+        </div>
+        <div class="panel-card" id="owner-pay-card" style="margin-top:14px;border:1px solid var(--gold);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h3 style="margin:0;">Owner Payment &amp; UPI Lock</h3>
+            <span id="owner-lock-badge" style="background:rgba(201,162,39,0.18);color:var(--gold);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;">Locked</span>
+          </div>
+          <div class="field-grp"><label>UPI ID (Prints scannable Pay QR on 80mm bill)</label><input type="text" id="set-upi" placeholder="e.g. shanerohtas@okicici" disabled></div>
+          <div class="field-grp"><label>UPI Payee Name</label><input type="text" id="set-upi-name" placeholder="Shan-E-Rohtas" disabled></div>
+          <div id="owner-unlock-box" style="background:rgba(255,255,255,0.03);border:1px dashed var(--border);border-radius:10px;padding:10px;margin-bottom:10px;">
+            <div class="field-grp" style="margin-bottom:8px;"><label>Enter Owner PIN to Unlock UPI / QR</label><input type="password" id="owner-pin-input" maxlength="4" placeholder="4-digit Owner PIN"></div>
+            <button class="btn btn-gold" onclick="unlockOwnerPayment()">Unlock Payment Section</button>
+          </div>
+          <div id="owner-edit-box" style="display:none;">
+            <div class="field-grp"><label>New Owner PIN (4 Digits)</label><input type="password" id="set-owner-pin" maxlength="4" placeholder="4-digit Owner PIN"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-kot" onclick="saveOwnerPaymentSettings()">Save Locked UPI &amp; Owner PIN</button>
+              <button class="btn" onclick="lockOwnerPaymentSection()">Lock Now</button>
+            </div>
+          </div>
         <div class="field-grp"><label>GSTIN / FSSAI (Optional)</label><input type="text" id="set-gstin" placeholder="Optional"></div>
         <div class="field-grp"><label>Staff Login PIN (4 Digits)</label><input type="text" id="set-pin" maxlength="4"></div>
         <button class="btn btn-kot" onclick="saveShopSettings()">Save Receipt Settings</button>
@@ -807,7 +825,7 @@ const MENU = window.SER_MENU || [];
 const TABLE_LIST = window.SER_TABLES || [];
 const SHOP_DEF = window.SER_SHOP || {
   name: "SHAN-E-ROHTAS", address: "Budhan Mor, Sasaram, Bihar",
-  phone: "9315119566", phone2: "7042566700", gstin: "", upiId: "", upiName: "Shan-E-Rohtas", defaultPin: "2612"
+  phone: "9315119566", phone2: "7042566700", gstin: "", upiId: "", upiName: "Shan-E-Rohtas", defaultPin: "2612", defaultOwnerPin: "9090"
 };
 
 let state = {
@@ -825,7 +843,7 @@ let state = {
   billCounter: parseInt(localStorage.getItem("ser_pos_billno") || "1001", 10),
   settings: Object.assign({
     name: SHOP_DEF.name, addr: SHOP_DEF.address, phone: SHOP_DEF.phone,
-    phone2: SHOP_DEF.phone2 || "7042566700", gstin: SHOP_DEF.gstin, upiId: SHOP_DEF.upiId, pin: SHOP_DEF.defaultPin
+    phone2: SHOP_DEF.phone2 || "7042566700", gstin: SHOP_DEF.gstin, upiId: SHOP_DEF.upiId, upiName: SHOP_DEF.upiName || "Shan-E-Rohtas", pin: SHOP_DEF.defaultPin, ownerPin: SHOP_DEF.defaultOwnerPin || "9090"
   }, JSON.parse(localStorage.getItem("ser_pos_settings") || "{}")),
   pendingQR: {},
   serviceCalls: {}
@@ -1962,7 +1980,17 @@ function initFirebase() {
     });
 
     fbDb.ref("kds_orders").on("value", snap => {
-      const val = snap.val() || {};
+      const rawVal = snap.val() || {};
+      const seenQrKeys = new Set();
+      const val = {};
+      Object.entries(rawVal).forEach(([k, v]) => {
+        if (!v) return;
+        if (v.qrKey) {
+          if (seenQrKeys.has(v.qrKey)) return;
+          seenQrKeys.add(v.qrKey);
+        }
+        val[k] = v;
+      });
       state.kdsOrders = Object.values(val).sort((a,b) => (b.time || "").localeCompare(a.time || ""));
       persistLocal();
       updateKDSBadge();
@@ -2018,16 +2046,65 @@ function acceptTableQROrders() {
   toast(`QR order added to ${tid} & sent to Kitchen!`);
 }
 
+let ownerPaymentUnlocked = false;
+function syncOwnerLockUI() {
+  const badge = document.getElementById("owner-lock-badge");
+  const upiInp = document.getElementById("set-upi");
+  const upiNameInp = document.getElementById("set-upi-name");
+  const unlockBox = document.getElementById("owner-unlock-box");
+  const editBox = document.getElementById("owner-edit-box");
+  if (!badge || !upiInp || !unlockBox || !editBox) return;
+  upiInp.disabled = !ownerPaymentUnlocked;
+  if (upiNameInp) upiNameInp.disabled = !ownerPaymentUnlocked;
+  unlockBox.style.display = ownerPaymentUnlocked ? "none" : "block";
+  editBox.style.display = ownerPaymentUnlocked ? "block" : "none";
+  badge.textContent = ownerPaymentUnlocked ? "Unlocked" : "Locked";
+}
+function unlockOwnerPayment() {
+  const entered = (document.getElementById("owner-pin-input").value || "").trim();
+  const expected = state.settings.ownerPin || SHOP_DEF.defaultOwnerPin || "9090";
+  if (entered !== expected) { toast("Incorrect Owner PIN"); return; }
+  ownerPaymentUnlocked = true;
+  document.getElementById("owner-pin-input").value = "";
+  syncOwnerLockUI();
+  toast("Payment & UPI section unlocked");
+}
+function lockOwnerPaymentSection() {
+  ownerPaymentUnlocked = false;
+  syncOwnerLockUI();
+  toast("Payment & UPI section locked");
+}
+function saveOwnerPaymentSettings() {
+  if (!ownerPaymentUnlocked) { toast("Unlock with Owner PIN first"); return; }
+  const newOwnerPin = (document.getElementById("set-owner-pin").value || "").trim();
+  if (!/^\d{4}$/.test(newOwnerPin)) { toast("Owner PIN must be 4 digits"); return; }
+  state.settings.upiId = (document.getElementById("set-upi").value || "").trim();
+  if (document.getElementById("set-upi-name")) {
+    state.settings.upiName = (document.getElementById("set-upi-name").value || "").trim() || "Shan-E-Rohtas";
+  }
+  state.settings.ownerPin = newOwnerPin;
+  persistLocal();
+  ownerPaymentUnlocked = false;
+  syncOwnerLockUI();
+  toast("UPI & Owner PIN saved and locked");
+}
 function loadSettingsForm() {
   document.getElementById("set-name").value = state.settings.name;
   document.getElementById("set-addr").value = state.settings.addr;
   document.getElementById("set-phone").value = state.settings.phone;
   document.getElementById("set-phone2").value = state.settings.phone2 || "";
   document.getElementById("set-upi").value = state.settings.upiId || "";
+  if (document.getElementById("set-upi-name")) {
+    document.getElementById("set-upi-name").value = state.settings.upiName || SHOP_DEF.upiName || "Shan-E-Rohtas";
+  }
   document.getElementById("set-gstin").value = state.settings.gstin || "";
   document.getElementById("set-pin").value = state.settings.pin;
+  if (document.getElementById("set-owner-pin")) {
+    document.getElementById("set-owner-pin").value = state.settings.ownerPin || SHOP_DEF.defaultOwnerPin || "9090";
+  }
   const cfg = getFirebaseConfig();
   document.getElementById("set-fb-json").value = cfg ? JSON.stringify(cfg, null, 2) : "";
+  syncOwnerLockUI();
 }
 
 function saveShopSettings() {
@@ -2037,10 +2114,12 @@ function saveShopSettings() {
   state.settings.addr = document.getElementById("set-addr").value.trim() || "Budhan Mor, Sasaram, Bihar";
   state.settings.phone = document.getElementById("set-phone").value.trim() || "9315119566";
   state.settings.phone2 = document.getElementById("set-phone2").value.trim();
-  state.settings.upiId = document.getElementById("set-upi").value.trim();
+  if (ownerPaymentUnlocked) {
+    state.settings.upiId = document.getElementById("set-upi").value.trim();
+  }
   state.settings.gstin = document.getElementById("set-gstin").value.trim();
   state.settings.pin = pin;
-  persistLocal(); toast("Receipt & UPI settings saved!");
+  persistLocal(); toast("Receipt settings saved!");
 }
 
 function saveFirebaseConfig() {

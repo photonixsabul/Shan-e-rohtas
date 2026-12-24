@@ -578,8 +578,8 @@ button, input, select, textarea { font-family: inherit; }
 
     <main class="menu-pane">
       <div class="menu-toolbar">
-        <input type="text" class="search-input" id="menu-search" placeholder="Search 134 dishes (e.g. Butter Chicken, Roti, Chicken 65)..." oninput="renderMenu()">
-        <button class="filter-btn active" id="f-all" onclick="setDietFilter('all')">All (134)</button>
+        <input type="text" class="search-input" id="menu-search" placeholder="Search 137 dishes (e.g. Butter Chicken, Roti, Chicken 65)..." oninput="renderMenu()">
+        <button class="filter-btn active" id="f-all" onclick="setDietFilter('all')">All (137)</button>
         <button class="filter-btn" id="f-veg" onclick="setDietFilter('veg')">Veg</button>
         <button class="filter-btn" id="f-nonveg" onclick="setDietFilter('nonveg')">Non-Veg</button>
       </div>
@@ -613,14 +613,14 @@ button, input, select, textarea { font-family: inherit; }
       <div class="bill-footer">
         <div class="bill-controls-grid">
           <div class="mini-field">
-            <label>Discount (Rs)</label>
-            <input type="number" id="bill-discount" min="0" value="0" oninput="onBillMetaChange()">
+            <label>Discount (%)</label>
+            <input type="number" id="bill-discount" min="0" max="100" step="1" value="0" placeholder="0%" oninput="onBillMetaChange()">
           </div>
           <div class="mini-field">
             <label>GST (%)</label>
             <select id="bill-gst" onchange="onBillMetaChange()">
-              <option value="0">No GST (0%)</option>
-              <option value="5">GST 5% (2.5+2.5)</option>
+              <option value="5" selected>GST 5% (2.5+2.5)</option>
+              <option value="0">No GST (0%) - Off</option>
             </select>
           </div>
           <div class="mini-field">
@@ -639,7 +639,7 @@ button, input, select, textarea { font-family: inherit; }
 
         <div class="totals-box">
           <div class="tot-line"><span>Subtotal</span><span id="tot-sub">Rs 0</span></div>
-          <div class="tot-line" id="row-disc" style="display:none;"><span>Discount</span><span id="tot-disc">- Rs 0</span></div>
+          <div class="tot-line" id="row-disc" style="display:none;"><span id="lbl-disc">Discount</span><span id="tot-disc">- Rs 0</span></div>
           <div class="tot-line" id="row-gst" style="display:none;"><span>GST</span><span id="tot-gst">Rs 0</span></div>
           <div class="tot-line grand"><span>Grand Total</span><span id="tot-grand">Rs 0</span></div>
         </div>
@@ -647,7 +647,7 @@ button, input, select, textarea { font-family: inherit; }
         <div class="action-grid">
           <button class="btn btn-kot" onclick="sendKOT(false)">Send to KDS</button>
           <button class="btn btn-print" onclick="sendKOT(true)">Print KOT (80mm)</button>
-          <button class="btn btn-print" style="grid-column:span 2;" onclick="printBill(false)">Print Bill Preview (80mm)</button>
+          <button class="btn btn-print" style="grid-column:span 2;" onclick="printBill(false)">Print Check / Bill (Without Clearing)</button>
           <button class="btn btn-settle" onclick="settleBill()">Settle, Print & Clear Table</button>
         </div>
       </div>
@@ -748,33 +748,41 @@ button, input, select, textarea { font-family: inherit; }
       </div>
 
       <div class="set-card">
-        <h3>2. 80mm Receipt, UPI QR & PIN</h3>
+        <h3>2. 80mm Receipt &amp; Staff PIN</h3>
         <div class="field-grp"><label>Restaurant Name</label><input type="text" id="set-name"></div>
         <div class="field-grp"><label>Address</label><input type="text" id="set-addr"></div>
         <div class="field-grp"><label>Phone Number 1</label><input type="text" id="set-phone"></div>
         <div class="field-grp"><label>Phone Number 2</label><input type="text" id="set-phone2" placeholder="e.g. 7042566700"></div>
-        </div>
-        <div class="panel-card" id="owner-pay-card" style="margin-top:14px;border:1px solid var(--gold);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-            <h3 style="margin:0;">Owner Payment &amp; UPI Lock</h3>
-            <span id="owner-lock-badge" style="background:rgba(201,162,39,0.18);color:var(--gold);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;">Locked</span>
-          </div>
-          <div class="field-grp"><label>UPI ID (Prints scannable Pay QR on 80mm bill)</label><input type="text" id="set-upi" placeholder="e.g. shanerohtas@okicici" disabled></div>
-          <div class="field-grp"><label>UPI Payee Name</label><input type="text" id="set-upi-name" placeholder="Shan-E-Rohtas" disabled></div>
-          <div id="owner-unlock-box" style="background:rgba(255,255,255,0.03);border:1px dashed var(--border);border-radius:10px;padding:10px;margin-bottom:10px;">
-            <div class="field-grp" style="margin-bottom:8px;"><label>Enter Owner PIN to Unlock UPI / QR</label><input type="password" id="owner-pin-input" maxlength="4" placeholder="4-digit Owner PIN"></div>
-            <button class="btn btn-gold" onclick="unlockOwnerPayment()">Unlock Payment Section</button>
-          </div>
-          <div id="owner-edit-box" style="display:none;">
-            <div class="field-grp"><label>New Owner PIN (4 Digits)</label><input type="password" id="set-owner-pin" maxlength="4" placeholder="4-digit Owner PIN"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-kot" onclick="saveOwnerPaymentSettings()">Save Locked UPI &amp; Owner PIN</button>
-              <button class="btn" onclick="lockOwnerPaymentSection()">Lock Now</button>
-            </div>
-          </div>
         <div class="field-grp"><label>GSTIN / FSSAI (Optional)</label><input type="text" id="set-gstin" placeholder="Optional"></div>
         <div class="field-grp"><label>Staff Login PIN (4 Digits)</label><input type="text" id="set-pin" maxlength="4"></div>
+        <div class="field-grp" style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+          <input type="checkbox" id="set-dual-kot" style="width:auto;margin:0;">
+          <label for="set-dual-kot" style="margin:0;cursor:pointer;">Print 2 Copies of KOT (Kitchen + Counter)</label>
+        </div>
         <button class="btn btn-kot" onclick="saveShopSettings()">Save Receipt Settings</button>
+      </div>
+
+      <div class="set-card" id="owner-pay-card" style="border:1px solid var(--gold);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h3 style="margin:0;">3. Owner Payment &amp; UPI Lock</h3>
+          <span id="owner-lock-badge" style="background:rgba(212,175,55,0.18);color:var(--gold);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;">Locked</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.45;">
+          Protected by a separate 4-digit Owner PIN (default: <b>9090</b>) so counter staff cannot alter UPI payment details.
+        </p>
+        <div class="field-grp"><label>UPI ID (Prints scannable Pay QR on 80mm bill)</label><input type="text" id="set-upi" placeholder="e.g. shanerohtas@okicici" disabled></div>
+        <div class="field-grp"><label>UPI Payee Name</label><input type="text" id="set-upi-name" placeholder="Shan-E-Rohtas" disabled></div>
+        <div id="owner-unlock-box" style="background:rgba(255,255,255,0.03);border:1px dashed var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+          <div class="field-grp"><label>Enter Owner PIN to Unlock UPI / QR</label><input type="password" id="owner-pin-input" maxlength="4" placeholder="4-digit Owner PIN"></div>
+          <button class="btn" style="background:var(--gold);color:#140f05;" onclick="unlockOwnerPayment()">Unlock Payment Section</button>
+        </div>
+        <div id="owner-edit-box" style="display:none;flex-direction:column;gap:10px;">
+          <div class="field-grp"><label>New Owner PIN (4 Digits)</label><input type="password" id="set-owner-pin" maxlength="4" placeholder="4-digit Owner PIN"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-settle" style="flex:1;grid-column:auto;" onclick="saveOwnerPaymentSettings()">Save Locked UPI &amp; Owner PIN</button>
+            <button class="btn btn-print" onclick="lockOwnerPaymentSection()">Lock Now</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -886,7 +894,7 @@ function escapeHtml(s) {
 
 function getTableMeta(tid) {
   if (!state.tableMeta[tid]) {
-    state.tableMeta[tid] = { discount: 0, gst: "0", payment: "Cash", phone: "", note: "" };
+    state.tableMeta[tid] = { discount: 0, gst: "5", payment: "Cash", phone: "", note: "" };
   }
   return state.tableMeta[tid];
 }
@@ -894,19 +902,58 @@ function getTableMeta(tid) {
 function syncMetaInputsFromTable(tid) {
   const m = getTableMeta(tid);
   document.getElementById("bill-discount").value = m.discount || 0;
-  document.getElementById("bill-gst").value = m.gst || "0";
+  document.getElementById("bill-gst").value = (m.gst !== undefined && m.gst !== "") ? m.gst : "5";
   document.getElementById("bill-pay").value = m.payment || "Cash";
   document.getElementById("bill-phone").value = m.phone || "";
 }
 
 function onBillMetaChange() {
   const m = getTableMeta(state.activeTable);
-  m.discount = Math.max(0, parseFloat(document.getElementById("bill-discount").value) || 0);
+  let dVal = parseFloat(document.getElementById("bill-discount").value) || 0;
+  if (dVal < 0) dVal = 0;
+  if (dVal > 100) { dVal = 100; document.getElementById("bill-discount").value = 100; }
+  m.discount = dVal;
   m.gst = document.getElementById("bill-gst").value;
   m.payment = document.getElementById("bill-pay").value;
   m.phone = document.getElementById("bill-phone").value.trim();
   persistLocal();
   renderBill();
+}
+
+// PIN Tokenization (Salted SHA-256 digest + session token)
+const PIN_SALT = "SER_POS_PIN_V1_2026";
+async function hashPinToken(pin, salt = PIN_SALT) {
+  const raw = `${salt}:${String(pin || "").trim()}`;
+  if (window.crypto && window.crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  // Fallback deterministic hash if SubtleCrypto unavailable
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "fb_" + (h >>> 0).toString(16);
+}
+function createSessionToken() {
+  const rnd = (window.crypto && crypto.getRandomValues)
+    ? Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, "0")).join("")
+    : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+  return "tok_" + rnd + "_" + (Date.now() + 8 * 60 * 60 * 1000);
+}
+function isSessionTokenValid() {
+  const tok = sessionStorage.getItem("ser_pos_token") || "";
+  if (sessionStorage.getItem("ser_pos_unlocked") === "1" && !tok) return true;
+  const parts = tok.split("_");
+  const exp = parseInt(parts[parts.length - 1] || "0", 10);
+  return parts.length >= 3 && Date.now() < exp;
+}
+async function ensurePinTokens() {
+  if (!state.settings.pinToken && state.settings.pin) {
+    state.settings.pinToken = await hashPinToken(state.settings.pin);
+  }
+  if (!state.settings.ownerPinToken && state.settings.ownerPin) {
+    state.settings.ownerPinToken = await hashPinToken(state.settings.ownerPin);
+  }
+  persistLocal();
 }
 
 function updatePinDots() {
@@ -918,9 +965,14 @@ function pinKey(k) {
   if (enteredPin.length === 4) setTimeout(pinSubmit, 120);
 }
 function pinClear() { enteredPin = ""; document.getElementById("pin-err").textContent = ""; updatePinDots(); }
-function pinSubmit() {
-  if (enteredPin === state.settings.pin) {
+async function pinSubmit() {
+  const expectedToken = state.settings.pinToken || await hashPinToken(state.settings.pin || SHOP_DEF.defaultPin);
+  const actualToken = await hashPinToken(enteredPin);
+  if (actualToken === expectedToken || (!state.settings.pinToken && enteredPin === state.settings.pin)) {
+    state.settings.pinToken = expectedToken;
     sessionStorage.setItem("ser_pos_unlocked", "1");
+    sessionStorage.setItem("ser_pos_token", createSessionToken());
+    persistLocal();
     document.getElementById("pin-overlay").style.display = "none";
     enteredPin = ""; updatePinDots();
   } else {
@@ -930,9 +982,43 @@ function pinSubmit() {
 }
 function lockPOS() {
   sessionStorage.removeItem("ser_pos_unlocked");
+  sessionStorage.removeItem("ser_pos_token");
   enteredPin = ""; updatePinDots();
   document.getElementById("pin-overlay").style.display = "flex";
 }
+
+// Physical keyboard & paste support for PIN overlay
+window.addEventListener("keydown", (e) => {
+  const ov = document.getElementById("pin-overlay");
+  if (!ov || ov.style.display === "none") return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[0-9]$/.test(e.key)) {
+    e.preventDefault();
+    pinKey(e.key);
+  } else if (e.key === "Backspace") {
+    e.preventDefault();
+    enteredPin = enteredPin.slice(0, -1);
+    document.getElementById("pin-err").textContent = "";
+    updatePinDots();
+  } else if (e.key === "Escape" || e.key.toLowerCase() === "c") {
+    e.preventDefault();
+    pinClear();
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    pinSubmit();
+  }
+});
+window.addEventListener("paste", (e) => {
+  const ov = document.getElementById("pin-overlay");
+  if (!ov || ov.style.display === "none") return;
+  const digits = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "").slice(0, 4);
+  if (digits) {
+    e.preventDefault();
+    enteredPin = digits;
+    updatePinDots();
+    if (enteredPin.length === 4) setTimeout(pinSubmit, 100);
+  }
+});
 
 function persistLocal() {
   localStorage.setItem("ser_pos_carts", JSON.stringify(state.carts));
@@ -1134,11 +1220,12 @@ function clearCurrentTable() {
 function calculateTotals(items, tid) {
   const m = getTableMeta(tid || state.activeTable);
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
-  const disc = Math.min(subtotal, Math.max(0, parseFloat(m.discount) || 0));
+  const discPct = Math.min(100, Math.max(0, parseFloat(m.discount) || 0));
+  const disc = Math.round((subtotal * discPct) / 100);
   const taxable = Math.max(0, subtotal - disc);
-  const gstPct = parseFloat(m.gst) || 0;
+  const gstPct = parseFloat((m.gst !== undefined && m.gst !== "") ? m.gst : "5") || 0;
   const gst = Math.round((taxable * gstPct) / 100);
-  return { subtotal, disc, gstPct, gst, grand: Math.round(taxable + gst) };
+  return { subtotal, discPct, disc, gstPct, gst, grand: Math.round(taxable + gst) };
 }
 
 function renderBill() {
@@ -1198,6 +1285,8 @@ function renderBill() {
   const t = calculateTotals(items, tid);
   document.getElementById("tot-sub").textContent = "Rs " + t.subtotal;
   document.getElementById("row-disc").style.display = t.disc > 0 ? "flex" : "none";
+  const lblDisc = document.getElementById("lbl-disc");
+  if (lblDisc) lblDisc.textContent = t.discPct > 0 ? `Discount (${t.discPct}%)` : "Discount";
   document.getElementById("tot-disc").textContent = "- Rs " + t.disc;
   document.getElementById("row-gst").style.display = t.gst > 0 ? "flex" : "none";
   document.getElementById("tot-gst").textContent = "Rs " + t.gst;
@@ -1506,16 +1595,20 @@ function buildSingleKOTHtml(kot, copyLabel) {
 
 function printKOT(kot) {
   const area = document.getElementById("print-area");
-  area.innerHTML = buildSingleKOTHtml(kot, "KITCHEN COPY") +
-    '<div style="border-top:2px dotted #000;margin:14px 0;text-align:center;font-size:9px;">--- TEAR HERE ---</div>' +
-    buildSingleKOTHtml(kot, "COUNTER COPY");
+  if (state.settings && state.settings.dualKotCopy) {
+    area.innerHTML = buildSingleKOTHtml(kot, "KITCHEN COPY") +
+      '<div style="border-top:2px dotted #000;margin:14px 0;text-align:center;font-size:9px;">--- TEAR HERE ---</div>' +
+      buildSingleKOTHtml(kot, "COUNTER COPY");
+  } else {
+    area.innerHTML = buildSingleKOTHtml(kot, "KITCHEN COPY");
+  }
   triggerThermalPrint();
 }
 
 function buildUpiQrDataUrl(upiId, amount, billNo) {
   if (!upiId || typeof QRious === "undefined") return "";
   try {
-    const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(state.settings.name)}&am=${amount}&cu=INR&tn=${encodeURIComponent("Bill " + billNo)}`;
+    const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(state.settings.upiName || state.settings.name)}&am=${amount}&cu=INR&tn=${encodeURIComponent("Bill " + billNo)}`;
     const qr = new QRious({ value: upiUri, size: 135, level: "M" });
     return qr.toDataURL();
   } catch (e) { return ""; }
@@ -1545,7 +1638,7 @@ function buildReceiptHtml(bill) {
     </table>
     <div class="rc-hr"></div>
     <div class="rc-row"><span>Subtotal</span><span>Rs ${bill.subtotal}</span></div>
-    ${bill.disc > 0 ? `<div class="rc-row"><span>Discount</span><span>- Rs ${bill.disc}</span></div>` : ''}
+    ${bill.disc > 0 ? `<div class="rc-row"><span>Discount${bill.discPct ? ` (${bill.discPct}%)` : ''}</span><span>- Rs ${bill.disc}</span></div>` : ''}
     ${bill.gst > 0 ? `<div class="rc-row"><span>CGST (${bill.gstPct/2}%)</span><span>Rs ${(bill.gst/2).toFixed(2)}</span></div><div class="rc-row"><span>SGST (${bill.gstPct/2}%)</span><span>Rs ${(bill.gst/2).toFixed(2)}</span></div>` : ''}
     <div class="rc-hr"></div>
     <div class="rc-row rc-grand"><span>GRAND TOTAL</span><span>Rs ${bill.grand}</span></div>
@@ -2056,11 +2149,11 @@ function syncOwnerLockUI() {
   if (!badge || !upiInp || !unlockBox || !editBox) return;
   upiInp.disabled = !ownerPaymentUnlocked;
   if (upiNameInp) upiNameInp.disabled = !ownerPaymentUnlocked;
-  unlockBox.style.display = ownerPaymentUnlocked ? "none" : "block";
-  editBox.style.display = ownerPaymentUnlocked ? "block" : "none";
+  unlockBox.style.display = ownerPaymentUnlocked ? "none" : "flex";
+  editBox.style.display = ownerPaymentUnlocked ? "flex" : "none";
   badge.textContent = ownerPaymentUnlocked ? "Unlocked" : "Locked";
 }
-function unlockOwnerPayment() {
+async function unlockOwnerPayment() {
   const entered = (document.getElementById("owner-pin-input").value || "").trim();
   const expected = state.settings.ownerPin || SHOP_DEF.defaultOwnerPin || "9090";
   if (entered !== expected) { toast("Incorrect Owner PIN"); return; }
@@ -2074,7 +2167,7 @@ function lockOwnerPaymentSection() {
   syncOwnerLockUI();
   toast("Payment & UPI section locked");
 }
-function saveOwnerPaymentSettings() {
+async function saveOwnerPaymentSettings() {
   if (!ownerPaymentUnlocked) { toast("Unlock with Owner PIN first"); return; }
   const newOwnerPin = (document.getElementById("set-owner-pin").value || "").trim();
   if (!/^\d{4}$/.test(newOwnerPin)) { toast("Owner PIN must be 4 digits"); return; }
@@ -2083,10 +2176,11 @@ function saveOwnerPaymentSettings() {
     state.settings.upiName = (document.getElementById("set-upi-name").value || "").trim() || "Shan-E-Rohtas";
   }
   state.settings.ownerPin = newOwnerPin;
+  state.settings.ownerPinToken = await hashPinToken(newOwnerPin);
   persistLocal();
   ownerPaymentUnlocked = false;
   syncOwnerLockUI();
-  toast("UPI & Owner PIN saved and locked");
+  toast("UPI & Owner PIN tokenized, saved & locked");
 }
 function loadSettingsForm() {
   document.getElementById("set-name").value = state.settings.name;
@@ -2099,6 +2193,7 @@ function loadSettingsForm() {
   }
   document.getElementById("set-gstin").value = state.settings.gstin || "";
   document.getElementById("set-pin").value = state.settings.pin;
+  if (document.getElementById("set-dual-kot")) document.getElementById("set-dual-kot").checked = !!state.settings.dualKotCopy;
   if (document.getElementById("set-owner-pin")) {
     document.getElementById("set-owner-pin").value = state.settings.ownerPin || SHOP_DEF.defaultOwnerPin || "9090";
   }
@@ -2107,7 +2202,7 @@ function loadSettingsForm() {
   syncOwnerLockUI();
 }
 
-function saveShopSettings() {
+async function saveShopSettings() {
   const pin = document.getElementById("set-pin").value.trim();
   if (!/^\d{4}$/.test(pin)) { toast("PIN must be exactly 4 digits"); return; }
   state.settings.name = document.getElementById("set-name").value.trim() || "SHAN-E-ROHTAS";
@@ -2119,7 +2214,9 @@ function saveShopSettings() {
   }
   state.settings.gstin = document.getElementById("set-gstin").value.trim();
   state.settings.pin = pin;
-  persistLocal(); toast("Receipt settings saved!");
+  state.settings.pinToken = await hashPinToken(pin);
+  if (document.getElementById("set-dual-kot")) state.settings.dualKotCopy = document.getElementById("set-dual-kot").checked;
+  persistLocal(); toast("Receipt settings & PIN token saved!");
 }
 
 function saveFirebaseConfig() {
@@ -2146,14 +2243,19 @@ window.addEventListener("storage", e => {
   }
 });
 
-window.addEventListener("DOMContentLoaded", () => {
-  if (sessionStorage.getItem("ser_pos_unlocked") === "1") document.getElementById("pin-overlay").style.display = "none";
+window.addEventListener("DOMContentLoaded", async () => {
+  await ensurePinTokens();
+  if (isSessionTokenValid()) document.getElementById("pin-overlay").style.display = "none";
   const mp = document.getElementById("inv-month-picker");
   if (mp) {
     const now = new Date();
     mp.value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
     mp.addEventListener("change", () => { if (state.salesRange === "month") renderSales(); });
   }
+  const ms = document.getElementById("menu-search");
+  if (ms && MENU.length) ms.placeholder = `Search ${MENU.length} dishes (e.g. Butter Chicken, Roti, Chicken 65)...`;
+  const fa = document.getElementById("f-all");
+  if (fa && MENU.length) fa.textContent = `All (${MENU.length})`;
   renderTables(); renderCategories(); renderMenu(); selectTable("L1"); updateKDSBadge(); initFirebase();
 });
 </script>

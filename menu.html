@@ -4,83 +4,397 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shan-E-Rohtas | Official Food Menu (Sasaram)</title>
-<meta name="description" content="Explore the official 134-dish food menu of Shan-E-Rohtas Family Restaurant & Cafe, Budhan Mor, Sasaram, Bihar. Mughlai, Tandoor, Mandi, Biryani & Asian Wok.">
+<meta name="description" content="Explore the official 137-dish food menu of Shan-E-Rohtas Family Restaurant & Cafe, Budhan Mor, Sasaram, Bihar. Mughlai, Tandoor, Mandi, Biryani & Asian Wok.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="firebase-config.js"></script>
 <script src="menu-data.js"></script>
 <style>
-:root { --maroon: #5B1422; --maroon-dark: #3B0B15; --gold: #C9A227; --gold-light: #F5D77F; --cream: #FBF7F0; --white: #FFF; --text: #1F1F1F; --muted: #5C5C5C; --border: #E8DCC8; }
+:root {
+  --maroon: #5B1422;
+  --maroon-dark: #3B0B15;
+  --gold: #C9A227;
+  --gold-light: #F5D77F;
+  --cream: #FBF7F0;
+  --white: #FFF;
+  --text: #1F1F1F;
+  --muted: #5C5C5C;
+  --border: #E8DCC8;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--cream); color: var(--text); }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Shimmering Royal Header */
 header {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
-  color: #fff; text-align: center; padding: 26px 16px 22px; border-bottom: 3px solid var(--gold);
+  color: #fff;
+  text-align: center;
+  padding: 30px 16px 24px;
+  border-bottom: 3px solid var(--gold);
+  animation: fadeDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-h1 { font-family: 'Cinzel Decorative', Georgia, serif; color: var(--gold-light); font-size: 28px; letter-spacing: 1px; }
-.sub { font-size: 12px; color: rgba(255,255,255,0.88); margin-top: 6px; letter-spacing: 0.6px; }
-.cta-row { display: flex; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+header::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at 50% 0%, rgba(245, 215, 127, 0.16), transparent 58%);
+  pointer-events: none;
+  animation: glowPulse 6s ease-in-out infinite alternate;
+}
+h1 {
+  position: relative;
+  font-family: 'Cinzel Decorative', Georgia, serif;
+  font-size: clamp(24px, 5vw, 34px);
+  letter-spacing: 1.2px;
+  background: linear-gradient(90deg, #F5D77F 0%, #FFFFFF 35%, #C9A227 65%, #F5D77F 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShimmer 5s linear infinite;
+}
+.sub {
+  position: relative;
+  font-size: 12px;
+  color: rgba(255,255,255,0.9);
+  margin-top: 6px;
+  letter-spacing: 0.6px;
+}
+.cta-row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
 .cta-btn {
-  padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800; text-decoration: none;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
   border: 1.5px solid var(--gold);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.2s ease;
 }
+.cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.22); }
+.cta-btn:active { transform: scale(0.96); }
 .cta-primary { background: var(--gold); color: #1a1204; }
-.cta-outline { background: transparent; color: var(--gold-light); }
-.wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 40px; }
-.bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.search { flex: 1; min-width: 220px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; font-size: 14px; }
-.pill { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--muted); font-weight: 700; font-size: 12.5px; cursor: pointer; }
-.pill.active { background: var(--maroon); color: #fff; border-color: var(--maroon); }
-.cats { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 6px; }
-.cat-btn { padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.cat-btn.active { background: var(--gold); color: #1a1204; border-color: var(--gold); font-weight: 800; }
-.sec-title { font-family: 'Cinzel Decorative', Georgia, serif; font-size: 18px; color: var(--maroon); margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--gold); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
-.card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.cta-outline { background: rgba(255,255,255,0.06); color: var(--gold-light); }
+
+/* Sticky Filter & Category Bar */
+.sticky-controls {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(251, 247, 240, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(232, 220, 200, 0.8);
+  padding: 12px 14px 8px;
+}
+.controls-inner { max-width: 960px; margin: 0 auto; }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+.search {
+  flex: 1;
+  min-width: 210px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.search:focus {
+  outline: none;
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 3px rgba(91, 20, 34, 0.12);
+}
+.pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.pill:hover { transform: translateY(-1px); border-color: var(--maroon); }
+.pill:active { transform: scale(0.95); }
+.pill.active {
+  background: var(--maroon);
+  color: #fff;
+  border-color: var(--maroon);
+  box-shadow: 0 4px 12px rgba(91, 20, 34, 0.22);
+}
+.cats {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.cats::-webkit-scrollbar { display: none; }
+.cat-btn {
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.cat-btn:hover { transform: translateY(-1px); border-color: var(--gold); }
+.cat-btn:active { transform: scale(0.95); }
+.cat-btn.active {
+  background: var(--gold);
+  color: #1a1204;
+  border-color: var(--gold);
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(201, 162, 39, 0.28);
+}
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 10px 14px 60px; }
+.result-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 6px 0 4px;
+}
+
+.sec-title {
+  font-family: 'Cinzel Decorative', Georgia, serif;
+  font-size: 18px;
+  color: var(--maroon);
+  margin: 24px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--gold);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sec-title.in-view { opacity: 1; transform: translateY(0); }
+.sec-count {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--maroon);
+  background: rgba(201, 162, 39, 0.2);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+.card {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              border-color 0.28s ease;
+  will-change: transform, opacity;
+}
+.card.in-view { opacity: 1; transform: translateY(0) scale(1); }
+.card:hover {
+  transform: translateY(-4px) scale(1.01);
+  border-color: var(--gold);
+  box-shadow: 0 12px 26px rgba(91, 20, 34, 0.11);
+}
+.card.special {
+  border-color: rgba(201, 162, 39, 0.75);
+  background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 100%);
+}
 .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .title-wrap { display: flex; align-items: flex-start; gap: 8px; }
-.dot { width: 13px; height: 13px; border-radius: 3px; border: 1.5px solid #15803D; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 3px; }
+.dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  border: 1.5px solid #15803D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
 .dot::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #15803D; }
 .dot.nv { border-color: #DC2626; }
 .dot.nv::after { background: #DC2626; }
 .name { font-size: 14.5px; font-weight: 800; line-height: 1.25; }
+.badge-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+.tag-special {
+  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  background: #FEF3C7; color: #92400E; border: 1px solid rgba(201,162,39,0.4);
+}
+.tag-pre {
+  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  background: #FEE2E2; color: #991B1B;
+}
 .price { font-size: 13.5px; font-weight: 800; color: var(--maroon); white-space: nowrap; }
 .desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-footer { text-align: center; padding: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+
+#to-top {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  background: var(--maroon);
+  color: var(--gold-light);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(59,11,21,0.35);
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 80;
+}
+#to-top.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+#to-top:hover { transform: translateY(-2px) scale(1.06); }
+
+footer {
+  text-align: center;
+  padding: 24px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+  background: #fff;
+}
+
+@keyframes goldShimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 220% center; }
+}
+@keyframes glowPulse {
+  0% { opacity: 0.65; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .card, .sec-title { opacity: 1 !important; transform: none !important; }
+}
 </style>
 </head>
 <body>
 <header>
   <h1>SHAN-E-ROHTAS</h1>
   <div class="sub">FAMILY RESTAURANT | CAFE | AC PARTY HALL | KIDS PLAY ZONE</div>
-  <div class="sub">Budhan Mor, Sasaram, Bihar | Ph: 9315119566</div>
+  <div class="sub">Budhan Mor, Sasaram, Bihar | Ph: 9315119566 / 7042566700</div>
   <div class="cta-row">
     <a class="cta-btn cta-primary" href="https://wa.me/919315119566?text=Hello%20Shan-E-Rohtas!%20I%20would%20like%20to%20book%20a%20table%20or%20enquire%20about%20the%20menu." target="_blank">Book Table on WhatsApp</a>
     <a class="cta-btn cta-outline" href="order.html?table=TW">Order Takeaway</a>
     <a class="cta-btn cta-outline" href="/">Home</a>
   </div>
 </header>
-<div class="wrap">
-  <div class="bar">
-    <input class="search" id="q" placeholder="Search 134 dishes..." oninput="render()">
-    <button class="pill active" id="p-all" onclick="setF('all')">All</button>
-    <button class="pill" id="p-veg" onclick="setF('veg')">Pure Veg</button>
-    <button class="pill" id="p-nonveg" onclick="setF('nonveg')">Non-Veg</button>
+
+<div class="sticky-controls">
+  <div class="controls-inner">
+    <div class="bar">
+      <input class="search" id="q" placeholder="Search 137 dishes..." oninput="render()">
+      <button class="pill active" id="p-all" onclick="setF('all')">All</button>
+      <button class="pill" id="p-veg" onclick="setF('veg')">Pure Veg</button>
+      <button class="pill" id="p-nonveg" onclick="setF('nonveg')">Non-Veg</button>
+    </div>
+    <div class="cats" id="cats"></div>
   </div>
-  <div class="cats" id="cats"></div>
+</div>
+
+<div class="wrap">
+  <div class="result-meta" id="result-meta"></div>
   <div id="content"></div>
 </div>
+
+<button id="to-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8593;</button>
 <footer>SHAN-E-ROHTAS | Budhan Mor, Sasaram, Bihar | info@shan-e-rohtas.com | 9315119566</footer>
+
 <script>
 const MENU = window.SER_MENU || [];
 let flt = "all", cat = "All";
-function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-function setF(f) { flt = f; ["all","veg","nonveg"].forEach(k => document.getElementById("p-"+k).classList.toggle("active", k===f)); render(); }
-function setC(c) { cat = c; renderCats(); render(); }
+let revealObserver = null;
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function setupObserver() {
+  if (revealObserver) revealObserver.disconnect();
+  const targets = document.querySelectorAll(".sec-title, .card");
+  if (!("IntersectionObserver" in window)) {
+    targets.forEach(el => el.classList.add("in-view"));
+    return;
+  }
+  revealObserver = new IntersectionObserver((entries, obs) => {
+    let idx = 0;
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const delay = Math.min(idx * 35, 210);
+        setTimeout(() => entry.target.classList.add("in-view"), delay);
+        obs.unobserve(entry.target);
+        idx++;
+      }
+    });
+  }, { threshold: 0.06, rootMargin: "0px 0px 40px 0px" });
+  targets.forEach(el => revealObserver.observe(el));
+}
+
+function setF(f) {
+  flt = f;
+  ["all","veg","nonveg"].forEach(k => document.getElementById("p-"+k).classList.toggle("active", k===f));
+  render();
+}
+function setC(c) {
+  cat = c;
+  renderCats();
+  render();
+  window.scrollTo({ top: document.querySelector(".sticky-controls").offsetTop, behavior: "smooth" });
+}
 function renderCats() {
   const cs = ["All", ...new Set(MENU.map(m => m.cat))];
-  document.getElementById("cats").innerHTML = cs.map(c => `<button class="cat-btn ${cat===c?'active':''}" onclick="setC('${c.replace(/'/g,"\\'")}')">${c}</button>`).join("");
+  document.getElementById("cats").innerHTML = cs.map(c =>
+    `<button class="cat-btn ${cat===c?'active':''}" onclick="setC('${c.replace(/'/g,"\'")}')">${esc(c)}</button>`
+  ).join("");
 }
 function render() {
   const q = (document.getElementById("q").value || "").trim().toLowerCase();
@@ -91,10 +405,12 @@ function render() {
     if (q && !(m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q))) return false;
     return true;
   });
+  document.getElementById("result-meta").textContent =
+    `Showing ${list.length} of ${MENU.length} dishes` + (cat !== "All" ? ` in ${cat}` : "");
   const grouped = {};
   list.forEach(m => { if (!grouped[m.cat]) grouped[m.cat] = []; grouped[m.cat].push(m); });
   document.getElementById("content").innerHTML = Object.entries(grouped).map(([c, items]) => `
-    <h2 class="sec-title">${esc(c)}</h2>
+    <h2 class="sec-title"><span>${esc(c)}</span><span class="sec-count">${items.length}</span></h2>
     <div class="grid">
       ${items.map(m => {
         const vars = m.variants.filter(v => {
@@ -103,12 +419,36 @@ function render() {
           return true;
         });
         const showNV = m.mixed ? (vars.length > 0 && vars.every(v => v.veg === false)) : !m.veg;
-        const pStr = vars.map(v => (vars.length > 1 || m.mixed) ? `${v.label}: Rs ${v.price}` : `Rs ${v.price}`).join(" / ");
-        return `<div class="card"><div class="top"><div class="title-wrap"><div class="dot ${showNV?'nv':''}"></div><div class="name">${esc(m.name)}</div></div><div class="price">${esc(pStr)}</div></div><div class="desc">${esc(m.desc)}</div></div>`;
+        const pStr = vars.map(v => (vars.length > 1 || m.mixed) ? `${v.label}: ₹${v.price}` : `₹${v.price}`).join(" / ");
+        const tags = (m.special ? `<span class="tag-special">Signature</span>` : "") +
+                     (m.preorder ? `<span class="tag-pre">4 hr Pre-Order</span>` : "");
+        return `<div class="card ${m.special ? 'special' : ''}">
+          <div class="top">
+            <div class="title-wrap">
+              <div class="dot ${showNV?'nv':''}"></div>
+              <div>
+                <div class="name">${esc(m.name)}</div>
+                ${tags ? `<div class="badge-row">${tags}</div>` : ""}
+              </div>
+            </div>
+            <div class="price">${esc(pStr)}</div>
+          </div>
+          <div class="desc">${esc(m.desc)}</div>
+        </div>`;
       }).join("")}
     </div>`).join("") || `<p style="text-align:center;padding:40px;color:#666;">No matching dishes found.</p>`;
+  setupObserver();
 }
-renderCats(); render();
+
+window.addEventListener("scroll", () => {
+  const btn = document.getElementById("to-top");
+  if (btn) btn.classList.toggle("show", window.scrollY > 360);
+}, { passive: true });
+
+renderCats();
+const qInp = document.getElementById("q");
+if (qInp && MENU.length) qInp.placeholder = `Search ${MENU.length} dishes...`;
+render();
 </script>
 </body>
 </html>

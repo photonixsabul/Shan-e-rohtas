@@ -154,6 +154,54 @@ input, select, textarea, button {
   padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap;
 }
 
+
+/* Enhanced 60fps Customer Menu Animations */
+.brand-name {
+  background: linear-gradient(90deg, #F5D77F 0%, #FFFFFF 35%, #C9A227 65%, #F5D77F 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: serShimmer 5s linear infinite;
+}
+.item-card {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+  animation: serCardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.item-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(201,162,39,0.65);
+  box-shadow: 0 8px 20px rgba(91,20,34,0.09);
+}
+.sheet {
+  animation: serSheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.modal-bg.open {
+  animation: serFadeIn 0.2s ease both;
+}
+.qs-btn, .f-pill, .c-pill, .add-btn, .qty-ctrl {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease;
+}
+.qs-btn:active, .f-pill:active, .c-pill:active { transform: scale(0.95); }
+@keyframes serShimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 220% center; }
+}
+@keyframes serCardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes serSheetUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes serFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-name, .item-card, .sheet, .modal-bg.open { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body>
@@ -175,7 +223,7 @@ input, select, textarea, button {
 
 <section class="controls">
   <div id="live-status-wrap" style="display:none;"></div>
-  <input type="text" class="search-box" id="q-search" placeholder="Search 134 dishes (Butter Chicken, Paneer, Biryani, Roti...)" oninput="renderMenu()">
+  <input type="text" class="search-box" id="q-search" placeholder="Search 137 dishes (Butter Chicken, Paneer, Biryani, Roti...)" oninput="renderMenu()">
   <div class="filter-row">
     <button class="f-pill active" id="flt-all" onclick="setFilter('all')">All Dishes</button>
     <button class="f-pill" id="flt-veg" onclick="setFilter('veg')">Pure Veg</button>

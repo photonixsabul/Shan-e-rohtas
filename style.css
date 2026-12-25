@@ -2181,7 +2181,6 @@ body {
 }
 
 /* Ensure every gold/yellow filled button, active filter tab, and lightbox control has high-contrast deep emerald ink */
-.filter-btn.active,
 .lightbox-close,
 .lightbox-nav {
   color: #04150e !important;
@@ -2220,4 +2219,67 @@ body {
   min-height: 48px;
   box-sizing: border-box;
   color-scheme: dark;
+}
+
+
+/* Gallery & Filter UI Polish (Active Contrast, Balanced Alignment, Consistent 4:3 Aspect Ratio) */
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  max-width: 720px;
+  margin: 0 auto 32px;
+}
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.25;
+  padding: 11px 22px;
+  color: #061e14;
+}
+.filter-btn:hover,
+.filter-btn.active {
+  background: #061e14 !important;
+  color: #f5d77f !important;
+  border-color: #d4af37 !important;
+  font-weight: 700;
+  box-shadow: 0 10px 22px rgba(6, 30, 20, 0.2);
+}
+
+.gallery-item {
+  height: auto !important;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  background: #0a1f16;
+}
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .filter-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 24px;
+  }
+  .filter-btn {
+    width: 100%;
+    padding: 11px 10px;
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+  .gallery-item {
+    aspect-ratio: 4 / 3;
+    height: auto !important;
+  }
 }

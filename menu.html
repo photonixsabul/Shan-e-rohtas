@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no">
 <title>Shan-E-Rohtas | Official Food Menu (Sasaram)</title>
 <meta name="description" content="Explore the official 137-dish food menu of Shan-E-Rohtas Family Restaurant & Cafe, Budhan Mor, Sasaram, Bihar. Mughlai, Tandoor, Mandi, Biryani & Asian Wok.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -152,11 +153,32 @@ h1 {
   border-radius: 10px;
   border: 1px solid var(--border);
   background: #fff;
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+}
+header a, header a[href^="tel"] {
+  color: var(--gold-light) !important;
+  text-decoration: none;
+  font-weight: 700;
+}
+header a[href^="tel"]:hover {
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  .search {
+    flex: 1 1 100%;
+    min-width: 100%;
+  }
+  .pill {
+    flex: 1;
+    text-align: center;
+  }
 }
 .cat-btn:hover { transform: translateY(-1px); border-color: var(--gold); }
 .cat-btn:active { transform: scale(0.95); }
@@ -321,7 +343,7 @@ footer {
 <header>
   <h1>SHAN-E-ROHTAS</h1>
   <div class="sub">FAMILY RESTAURANT | CAFE | AC PARTY HALL | KIDS PLAY ZONE</div>
-  <div class="sub">Budhan Mor, Sasaram, Bihar | Ph: 9315119566 / 7042566700</div>
+  <div class="sub">Budhan Mor, Sasaram, Bihar | Ph: <a href="tel:+919315119566">9315119566</a> / <a href="tel:+917042566700">7042566700</a></div>
   <div class="cta-row">
     <a class="cta-btn cta-primary" href="https://wa.me/919315119566?text=Hello%20Shan-E-Rohtas!%20I%20would%20like%20to%20book%20a%20table%20or%20enquire%20about%20the%20menu." target="_blank">Book Table on WhatsApp</a>
     <a class="cta-btn cta-outline" href="order.html?table=TW">Order Takeaway</a>

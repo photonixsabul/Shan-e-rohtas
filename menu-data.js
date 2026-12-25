@@ -142,129 +142,129 @@ window.SER_MENU = [
 
 window.SER_TABLES = [
   {
-    "id": "L1",
+    "id": "T1",
     "wing": "Left Wing",
-    "label": "Table L1",
+    "label": "Table T1",
     "type": "table"
   },
   {
-    "id": "L2",
+    "id": "T2",
     "wing": "Left Wing",
-    "label": "Table L2",
+    "label": "Table T2",
     "type": "table"
   },
   {
-    "id": "L3",
+    "id": "T3",
     "wing": "Left Wing",
-    "label": "Table L3",
+    "label": "Table T3",
     "type": "table"
   },
   {
-    "id": "L4",
+    "id": "T4",
     "wing": "Left Wing",
-    "label": "Table L4",
+    "label": "Table T4",
     "type": "table"
   },
   {
-    "id": "L5",
+    "id": "T5",
     "wing": "Left Wing",
-    "label": "Table L5",
+    "label": "Table T5",
     "type": "table"
   },
   {
-    "id": "L6",
+    "id": "T6",
     "wing": "Left Wing",
-    "label": "Single Table L6",
+    "label": "Single Table T6",
     "type": "single"
   },
   {
-    "id": "LS1",
+    "id": "T7",
     "wing": "Left Side Row",
-    "label": "Table LS1",
+    "label": "Table T7",
     "type": "table"
   },
   {
-    "id": "LS2",
+    "id": "T8",
     "wing": "Left Side Row",
-    "label": "Table LS2",
+    "label": "Table T8",
     "type": "table"
   },
   {
-    "id": "LS3",
+    "id": "T9",
     "wing": "Left Side Row",
-    "label": "Table LS3",
+    "label": "Table T9",
     "type": "table"
   },
   {
-    "id": "LS4",
+    "id": "T10",
     "wing": "Left Side Row",
-    "label": "Single Table LS4",
+    "label": "Single Table T10",
     "type": "single"
   },
   {
-    "id": "C1",
+    "id": "T11",
     "wing": "Center Hall",
-    "label": "Table C1",
+    "label": "Table T11",
     "type": "table"
   },
   {
-    "id": "C2",
+    "id": "T12",
     "wing": "Center Hall",
-    "label": "Table C2",
+    "label": "Table T12",
     "type": "table"
   },
   {
-    "id": "C3",
+    "id": "T13",
     "wing": "Center Hall",
-    "label": "Table C3",
+    "label": "Table T13",
     "type": "table"
   },
   {
-    "id": "C4",
+    "id": "T14",
     "wing": "Center Hall",
-    "label": "Table C4",
+    "label": "Table T14",
     "type": "table"
   },
   {
-    "id": "CS1",
+    "id": "T15",
     "wing": "Center Side Row",
-    "label": "Table CS1",
+    "label": "Table T15",
     "type": "table"
   },
   {
-    "id": "CS2",
+    "id": "T16",
     "wing": "Center Side Row",
-    "label": "Table CS2",
+    "label": "Table T16",
     "type": "table"
   },
   {
-    "id": "CS3",
+    "id": "T17",
     "wing": "Center Side Row",
-    "label": "Table CS3",
+    "label": "Table T17",
     "type": "table"
   },
   {
-    "id": "CS4",
+    "id": "T18",
     "wing": "Center Side Row",
-    "label": "Single Table CS4",
+    "label": "Single Table T18",
     "type": "single"
   },
   {
-    "id": "R1",
+    "id": "T19",
     "wing": "Last Row",
-    "label": "Table R1",
+    "label": "Table T19",
     "type": "table"
   },
   {
-    "id": "R2",
+    "id": "T20",
     "wing": "Last Row",
-    "label": "Table R2",
+    "label": "Table T20",
     "type": "table"
   },
   {
-    "id": "R3",
+    "id": "T21",
     "wing": "Last Row",
-    "label": "Table R3",
+    "label": "Table T21",
     "type": "table"
   },
   {

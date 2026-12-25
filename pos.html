@@ -590,7 +590,7 @@ button, input, select, textarea { font-family: inherit; }
     <aside class="bill-pane">
       <div class="bill-header">
         <div>
-          <div class="bill-table-title" id="active-table-label">Table L1</div>
+          <div class="bill-table-title" id="active-table-label">Table T1</div>
           <div class="bill-sub" id="active-table-sub">Left Wing | Ready for Order</div>
         </div>
         <div style="display:flex;gap:6px;">
@@ -790,7 +790,7 @@ button, input, select, textarea { font-family: inherit; }
 
 <div id="mobile-bill-bar" onclick="toggleMobileBill(true)">
   <div class="mbb-info">
-    <div class="mbb-title" id="mbb-title">Table L1 &bull; 0 Items</div>
+    <div class="mbb-title" id="mbb-title">Table T1 &bull; 0 Items</div>
     <div class="mbb-sub" id="mbb-sub">Tap to view bill, KOT &amp; settle</div>
   </div>
   <button type="button" class="mbb-cta" onclick="event.stopPropagation();toggleMobileBill(true)">Bill &amp; KOT</button>
@@ -837,7 +837,7 @@ const SHOP_DEF = window.SER_SHOP || {
 };
 
 let state = {
-  activeTable: "L1",
+  activeTable: "T1",
   activeCat: "All",
   dietFilter: "all",
   salesRange: "today",
@@ -1095,7 +1095,7 @@ function selectTable(tid) {
 function transferTablePrompt() {
   const from = state.activeTable;
   if (!state.carts[from] || !state.carts[from].length) { toast("Current table is empty"); return; }
-  const target = (prompt(`Shift ${from} items to which table? (e.g. L2, C4, R1, TW)`) || "").trim().toUpperCase();
+  const target = (prompt(`Shift ${from} items to which table? (e.g. T2, T11, T19, TW)`) || "").trim().toUpperCase();
   if (!target || target === from || !TABLE_LIST.some(t => t.id === target)) {
     if (target) toast("Invalid table ID");
     return;
@@ -2053,7 +2053,7 @@ function initFirebase() {
       let newAlert = false;
       Object.entries(val).forEach(([key, ord]) => {
         if (!ord || ord.accepted) return;
-        const tid = ord.table || "L1";
+        const tid = ord.table || "T1";
         if (!nextPending[tid]) nextPending[tid] = [];
         nextPending[tid].push({ ...ord, qrKey: key });
         if (!window._seenQRKeys) window._seenQRKeys = new Set();
@@ -2243,7 +2243,32 @@ window.addEventListener("storage", e => {
   }
 });
 
+
+  const LEGACY_TABLE_MAP = {"L1": "T1", "L2": "T2", "L3": "T3", "L4": "T4", "L5": "T5", "L6": "T6", "LS1": "T7", "LS2": "T8", "LS3": "T9", "LS4": "T10", "C1": "T11", "C2": "T12", "C3": "T13", "C4": "T14", "CS1": "T15", "CS2": "T16", "CS3": "T17", "CS4": "T18", "R1": "T19", "R2": "T20", "R3": "T21"};
+  function migrateLegacyTableIds() {
+    if (localStorage.getItem("ser_tbl_migrated_v7") === "1") return;
+    const remapObj = (obj) => {
+      if (!obj || typeof obj !== "object") return obj;
+      const out = {};
+      Object.entries(obj).forEach(([k, v]) => {
+        const nk = LEGACY_TABLE_MAP[k] || k;
+        if (out[nk] && Array.isArray(out[nk]) && Array.isArray(v)) out[nk] = out[nk].concat(v);
+        else out[nk] = v;
+      });
+      return out;
+    };
+    state.carts = remapObj(state.carts);
+    state.tableMeta = remapObj(state.tableMeta);
+    state.kdsOrders = (state.kdsOrders || []).map(o => Object.assign({}, o, { table: LEGACY_TABLE_MAP[o.table] || o.table }));
+    state.sales = (state.sales || []).map(b => Object.assign({}, b, { table: LEGACY_TABLE_MAP[b.table] || b.table }));
+    state.cancelLog = (state.cancelLog || []).map(c => Object.assign({}, c, { table: LEGACY_TABLE_MAP[c.table] || c.table }));
+    if (LEGACY_TABLE_MAP[state.activeTable]) state.activeTable = LEGACY_TABLE_MAP[state.activeTable];
+    localStorage.setItem("ser_tbl_migrated_v7", "1");
+    persistLocal();
+  }
+
 window.addEventListener("DOMContentLoaded", async () => {
+  migrateLegacyTableIds();
   await ensurePinTokens();
   if (isSessionTokenValid()) document.getElementById("pin-overlay").style.display = "none";
   const mp = document.getElementById("inv-month-picker");
@@ -2256,7 +2281,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   if (ms && MENU.length) ms.placeholder = `Search ${MENU.length} dishes (e.g. Butter Chicken, Roti, Chicken 65)...`;
   const fa = document.getElementById("f-all");
   if (fa && MENU.length) fa.textContent = `All (${MENU.length})`;
-  renderTables(); renderCategories(); renderMenu(); selectTable("L1"); updateKDSBadge(); initFirebase();
+  renderTables(); renderCategories(); renderMenu(); selectTable("T1"); updateKDSBadge(); initFirebase();
 });
 </script>
 </body>

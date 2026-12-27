@@ -2223,11 +2223,28 @@ function renderStock() {
 }
 
 function toggleStock(id) {
-  if (state.stockOut[id]) delete state.stockOut[id];
-  else state.stockOut[id] = true;
-  persistLocal();
-  if (fbDb) fbDb.ref("stock_out").set(state.stockOut).catch(()=>{});
+  const key = String(id);
+  const willBeOut = !state.stockOut[key];
+  if (willBeOut) state.stockOut[key] = true;
+  else delete state.stockOut[key];
+  persistLocal(true);
   renderStock(); renderMenu();
+  if (fbDb) {
+    const req = willBeOut
+      ? fbDb.ref("stock_out/" + key).set(true)
+      : fbDb.ref("stock_out/" + key).remove();
+    req.then(() => {
+      toast(willBeOut ? "Marked Out of Stock (Synced)" : "Marked In Stock (Synced)");
+    }).catch(err => {
+      if (willBeOut) delete state.stockOut[key];
+      else state.stockOut[key] = true;
+      persistLocal(true);
+      renderStock(); renderMenu();
+      toast("Stock change failed! Pehle Cloud Email Login karein.");
+    });
+  } else {
+    toast(willBeOut ? "Marked Out of Stock (Local)" : "Marked In Stock (Local)");
+  }
 }
 
 function renderServiceCalls() {

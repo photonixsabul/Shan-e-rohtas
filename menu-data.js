@@ -1929,6 +1929,19 @@ window.SER_MENU = [
         "price": 80
       }
     ]
+  },
+  {
+    "id": 139,
+    "cat": "Beverages",
+    "name": "Mineral Water (Paani)",
+    "veg": true,
+    "desc": "Chilled packaged drinking water bottle.",
+    "variants": [
+      {
+        "label": "1 Bottle",
+        "price": 20
+      }
+    ]
   }
 ];
 

@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script src="firebase-config.js"></script>
@@ -66,6 +67,13 @@ button, input, select, textarea { font-family: inherit; }
 .pin-btn:hover { background: var(--card-hover); border-color: var(--gold); }
 .pin-btn.accent { background: var(--maroon); border-color: var(--maroon-light); }
 .pin-err { color: #f87171; font-size: 12px; min-height: 18px; margin-bottom: 8px; }
+.auth-tabs { display: flex; gap: 6px; margin-bottom: 14px; background: var(--card); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+.auth-tab { flex: 1; padding: 7px 8px; border: none; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+.auth-tab.active { background: var(--maroon); color: #fff; }
+.auth-form { display: none; flex-direction: column; gap: 10px; text-align: left; }
+.auth-form.show { display: flex; }
+.auth-form input { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 13px; }
+.auth-form input:focus { outline: none; border-color: var(--gold); }
 
 .topbar {
   position: relative;
@@ -170,11 +178,21 @@ button, input, select, textarea { font-family: inherit; }
 
 .menu-pane { display: flex; flex-direction: column; overflow: hidden; padding: 12px 14px; background: var(--bg); }
 .menu-toolbar { display: flex; gap: 8px; margin-bottom: 9px; flex-wrap: wrap; }
-.search-input {
-  flex: 1; min-width: 180px; padding: 10px 14px; border-radius: 10px;
-  border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 13px;
+.search-wrap {
+  position: relative; flex: 1; min-width: 180px; display: flex; align-items: center;
 }
-.search-input:focus { outline: none; border-color: var(--gold); }
+.search-input {
+  width: 100%; padding: 10px 36px 10px 14px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: var(--panel); color: var(--text); font-size: 13.5px;
+}
+.search-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212,175,55,0.18); }
+.search-clear {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 24px; height: 24px; border-radius: 50%; border: none;
+  background: var(--card-hover); color: var(--gold); font-size: 14px; font-weight: 800;
+  cursor: pointer; display: none; align-items: center; justify-content: center; line-height: 1;
+}
+.search-clear.show { display: flex; }
 .filter-btn {
   padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
   background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
@@ -361,9 +379,11 @@ button, input, select, textarea { font-family: inherit; }
 .invoice-bar {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
 }
-.invoice-bar input[type="month"] {
+.invoice-bar input[type="month"],
+.invoice-bar input[type="date"] {
   padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border);
   background: var(--card); color: var(--text); font-size: 12px; font-weight: 600;
+  color-scheme: dark;
 }
 
 
@@ -533,25 +553,36 @@ button, input, select, textarea { font-family: inherit; }
 <div id="pin-overlay">
   <div class="pin-card">
     <div class="pin-brand">SHAN-E-ROHTAS</div>
-    <div class="pin-sub">POS & Billing System | Enter Staff PIN</div>
-    <div class="pin-dots" id="pin-dots">
-      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    <div class="pin-sub">POS & Billing System | Secure Login</div>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tab-pin-login" onclick="setLoginMode('pin')">Staff PIN</button>
+      <button type="button" class="auth-tab" id="tab-email-login" onclick="setLoginMode('email')">Cloud Email Login</button>
     </div>
     <div class="pin-err" id="pin-err"></div>
-    <div class="pin-pad">
-      <button class="pin-btn" onclick="pinKey('1')">1</button>
-      <button class="pin-btn" onclick="pinKey('2')">2</button>
-      <button class="pin-btn" onclick="pinKey('3')">3</button>
-      <button class="pin-btn" onclick="pinKey('4')">4</button>
-      <button class="pin-btn" onclick="pinKey('5')">5</button>
-      <button class="pin-btn" onclick="pinKey('6')">6</button>
-      <button class="pin-btn" onclick="pinKey('7')">7</button>
-      <button class="pin-btn" onclick="pinKey('8')">8</button>
-      <button class="pin-btn" onclick="pinKey('9')">9</button>
-      <button class="pin-btn" onclick="pinClear()">C</button>
-      <button class="pin-btn" onclick="pinKey('0')">0</button>
-      <button class="pin-btn accent" onclick="pinSubmit()">OK</button>
+    <div id="pin-login-box">
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="pin-pad">
+        <button class="pin-btn" onclick="pinKey('1')">1</button>
+        <button class="pin-btn" onclick="pinKey('2')">2</button>
+        <button class="pin-btn" onclick="pinKey('3')">3</button>
+        <button class="pin-btn" onclick="pinKey('4')">4</button>
+        <button class="pin-btn" onclick="pinKey('5')">5</button>
+        <button class="pin-btn" onclick="pinKey('6')">6</button>
+        <button class="pin-btn" onclick="pinKey('7')">7</button>
+        <button class="pin-btn" onclick="pinKey('8')">8</button>
+        <button class="pin-btn" onclick="pinKey('9')">9</button>
+        <button class="pin-btn" onclick="pinClear()">C</button>
+        <button class="pin-btn" onclick="pinKey('0')">0</button>
+        <button class="pin-btn accent" onclick="pinSubmit()">OK</button>
+      </div>
     </div>
+    <form class="auth-form" id="email-login-box" onsubmit="event.preventDefault();firebaseEmailLogin();">
+      <input type="email" id="auth-email" placeholder="Owner / Staff Email" autocomplete="username" required>
+      <input type="password" id="auth-pass" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-settle" style="grid-column:auto;width:100%;">Sign In with Firebase</button>
+    </form>
   </div>
 </div>
 
@@ -586,7 +617,7 @@ button, input, select, textarea { font-family: inherit; }
 
     <main class="menu-pane">
       <div class="menu-toolbar">
-        <input type="text" class="search-input" id="menu-search" placeholder="Search 137 dishes (e.g. Butter Chicken, Roti, Chicken 65)..." oninput="renderMenu()">
+        <div class="search-wrap"><input type="text" class="search-input" id="menu-search" placeholder="Type dish name (e.g. butter, roti, tikka, dal)..." autocomplete="off" oninput="onMenuSearchInput()"><button type="button" class="search-clear" id="menu-search-clear" title="Clear search (Esc)" onclick="clearMenuSearch()">&times;</button></div>
         <button class="filter-btn active" id="f-all" onclick="setDietFilter('all')">All (137)</button>
         <button class="filter-btn" id="f-veg" onclick="setDietFilter('veg')">Veg</button>
         <button class="filter-btn" id="f-nonveg" onclick="setDietFilter('nonveg')">Non-Veg</button>
@@ -679,12 +710,17 @@ button, input, select, textarea { font-family: inherit; }
       <h2>Sales Summary & Bill History</h2>
       <div class="invoice-bar">
         <button class="icon-btn active" id="sf-today" onclick="setSalesRange('today')">Day</button>
+        <input type="date" id="sales-date-picker" title="Select any date to view sales">
         <button class="icon-btn" id="sf-month" onclick="setSalesRange('month')">Month</button>
         <button class="icon-btn" id="sf-year" onclick="setSalesRange('year')">Year</button>
         <button class="icon-btn" id="sf-all" onclick="setSalesRange('all')">All Time</button>
         <input type="month" id="inv-month-picker" title="Select month for invoice">
         <button class="btn btn-kot" style="padding:7px 12px;font-size:12px;" onclick="generateMonthlyInvoice()">Monthly Invoice</button>
+        <button class="btn btn-settle" style="grid-column:auto;padding:7px 12px;font-size:12px;" onclick="syncLocalSalesToCloud(true)">Sync to Cloud</button>
         <button class="icon-btn" onclick="exportSalesCSV()">Export CSV</button>
+        <button class="icon-btn" onclick="downloadSalesBackup()">Backup JSON</button>
+        <button class="icon-btn" onclick="document.getElementById('restore-json-input').click()">Restore Backup</button>
+        <input type="file" id="restore-json-input" accept=".json,application/json" style="display:none;" onchange="restoreSalesBackup(this)">
         <button class="btn-danger" onclick="clearSalesHistory()">Reset Visible</button>
       </div>
     </div>
@@ -753,6 +789,9 @@ button, input, select, textarea { font-family: inherit; }
           <button class="btn btn-settle" style="flex:1;" onclick="saveFirebaseConfig()">Save & Connect</button>
           <button class="btn-danger" onclick="disconnectFirebase()">Clear Local</button>
         </div>
+        <div id="fb-auth-status" style="font-size:12px;color:var(--muted);padding-top:6px;border-top:1px dashed var(--border);">
+          Cloud Auth: Not signed in (Using PIN mode)
+        </div>
       </div>
 
       <div class="set-card">
@@ -762,7 +801,7 @@ button, input, select, textarea { font-family: inherit; }
         <div class="field-grp"><label>Phone Number 1</label><input type="text" id="set-phone"></div>
         <div class="field-grp"><label>Phone Number 2</label><input type="text" id="set-phone2" placeholder="e.g. 7042566700"></div>
         <div class="field-grp"><label>GSTIN / FSSAI (Optional)</label><input type="text" id="set-gstin" placeholder="Optional"></div>
-        <div class="field-grp"><label>Staff Login PIN (4 Digits)</label><input type="text" id="set-pin" maxlength="4"></div>
+        <div class="field-grp"><label>Change Staff Login PIN (Leave blank to keep current)</label><input type="password" id="set-pin" maxlength="4" placeholder="Enter new 4-digit PIN"></div>
         <div class="field-grp" style="display:flex;align-items:center;gap:8px;margin-top:4px;">
           <input type="checkbox" id="set-dual-kot" style="width:auto;margin:0;">
           <label for="set-dual-kot" style="margin:0;cursor:pointer;">Print 2 Copies of KOT (Kitchen + Counter)</label>
@@ -776,10 +815,14 @@ button, input, select, textarea { font-family: inherit; }
           <span id="owner-lock-badge" style="background:rgba(212,175,55,0.18);color:var(--gold);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;">Locked</span>
         </div>
         <p style="font-size:12px;color:var(--muted);line-height:1.45;">
-          Protected by a separate 4-digit Owner PIN (default: <b>9090</b>) so counter staff cannot alter UPI payment details.
+          Protected by a separate 4-digit Owner PIN so counter staff cannot alter UPI payment details.
         </p>
         <div class="field-grp"><label>UPI ID (Prints scannable Pay QR on 80mm bill)</label><input type="text" id="set-upi" placeholder="e.g. shanerohtas@okicici" disabled></div>
         <div class="field-grp"><label>UPI Payee Name</label><input type="text" id="set-upi-name" placeholder="Shan-E-Rohtas" disabled></div>
+        <div class="field-grp" style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+          <input type="checkbox" id="set-upi-amt" style="width:auto;margin:0;" disabled>
+          <label for="set-upi-amt" style="margin:0;cursor:pointer;">Auto-fill Bill Amount in QR (Uncheck if using Personal UPI ID)</label>
+        </div>
         <div id="owner-unlock-box" style="background:rgba(255,255,255,0.03);border:1px dashed var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;">
           <div class="field-grp"><label>Enter Owner PIN to Unlock UPI / QR</label><input type="password" id="owner-pin-input" maxlength="4" placeholder="4-digit Owner PIN"></div>
           <button class="btn" style="background:var(--gold);color:#140f05;" onclick="unlockOwnerPayment()">Unlock Payment Section</button>
@@ -790,6 +833,10 @@ button, input, select, textarea { font-family: inherit; }
             <button class="btn btn-settle" style="flex:1;grid-column:auto;" onclick="saveOwnerPaymentSettings()">Save Locked UPI &amp; Owner PIN</button>
             <button class="btn btn-print" onclick="lockOwnerPaymentSection()">Lock Now</button>
           </div>
+        </div>
+        <div style="margin-top:6px;padding-top:10px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn btn-print" onclick="showTestUpiQr()">Test Scan UPI QR on Screen (Rs 1)</button>
+          <div id="test-upi-preview" style="display:none;text-align:center;background:#fff;color:#111;padding:12px;border-radius:10px;"></div>
         </div>
       </div>
     </div>
@@ -839,9 +886,12 @@ button, input, select, textarea { font-family: inherit; }
 <script>
 const MENU = window.SER_MENU || [];
 const TABLE_LIST = window.SER_TABLES || [];
+const DEFAULT_STAFF_HASH = "3ee5f75bb5cc7a4e3130bead898933c567daf154a60f32fd29eb83bb59032eec";
+const DEFAULT_OWNER_HASH = "06084d85d1df0629854a57ec45da929c1081a0654e446e03d91e14d5f0aea8cc";
 const SHOP_DEF = window.SER_SHOP || {
   name: "SHAN-E-ROHTAS", address: "Budhan Mor, Sasaram, Bihar",
-  phone: "9315119566", phone2: "7042566700", gstin: "", upiId: "", upiName: "Shan-E-Rohtas", defaultPin: "2612", defaultOwnerPin: "9090"
+  phone: "9315119566", phone2: "7042566700", gstin: "", upiId: "", upiName: "Shan-E-Rohtas",
+  defaultPinHash: DEFAULT_STAFF_HASH, defaultOwnerPinHash: DEFAULT_OWNER_HASH
 };
 
 let state = {
@@ -859,7 +909,10 @@ let state = {
   billCounter: parseInt(localStorage.getItem("ser_pos_billno") || "1001", 10),
   settings: Object.assign({
     name: SHOP_DEF.name, addr: SHOP_DEF.address, phone: SHOP_DEF.phone,
-    phone2: SHOP_DEF.phone2 || "7042566700", gstin: SHOP_DEF.gstin, upiId: SHOP_DEF.upiId, upiName: SHOP_DEF.upiName || "Shan-E-Rohtas", pin: SHOP_DEF.defaultPin, ownerPin: SHOP_DEF.defaultOwnerPin || "9090"
+    phone2: SHOP_DEF.phone2 || "7042566700", gstin: SHOP_DEF.gstin, upiId: SHOP_DEF.upiId,
+    upiName: SHOP_DEF.upiName || "Shan-E-Rohtas",
+    pinToken: SHOP_DEF.defaultPinHash || DEFAULT_STAFF_HASH,
+    ownerPinToken: SHOP_DEF.defaultOwnerPinHash || DEFAULT_OWNER_HASH
   }, JSON.parse(localStorage.getItem("ser_pos_settings") || "{}")),
   pendingQR: {},
   serviceCalls: {}
@@ -954,14 +1007,71 @@ function isSessionTokenValid() {
   const exp = parseInt(parts[parts.length - 1] || "0", 10);
   return parts.length >= 3 && Date.now() < exp;
 }
+let loginMode = "pin";
+function setLoginMode(mode) {
+  loginMode = mode;
+  document.getElementById("pin-err").textContent = "";
+  document.getElementById("tab-pin-login").classList.toggle("active", mode === "pin");
+  document.getElementById("tab-email-login").classList.toggle("active", mode === "email");
+  document.getElementById("pin-login-box").style.display = mode === "pin" ? "block" : "none";
+  document.getElementById("email-login-box").classList.toggle("show", mode === "email");
+  if (mode === "email") {
+    const em = document.getElementById("auth-email");
+    if (em) em.focus();
+  }
+}
+
+async function firebaseEmailLogin() {
+  const email = (document.getElementById("auth-email").value || "").trim();
+  const pass = document.getElementById("auth-pass").value || "";
+  const errEl = document.getElementById("pin-err");
+  if (!email || !pass) { errEl.textContent = "Enter email and password."; return; }
+  if (typeof firebase === "undefined" || !firebase.auth) {
+    errEl.textContent = "Firebase Auth SDK not loaded."; return;
+  }
+  const cfg = getFirebaseConfig();
+  if (!cfg) { errEl.textContent = "Firebase config missing."; return; }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    errEl.textContent = "Signing in...";
+    await firebase.auth().signInWithEmailAndPassword(email, pass);
+    sessionStorage.setItem("ser_pos_unlocked", "1");
+    sessionStorage.setItem("ser_pos_token", createSessionToken());
+    document.getElementById("pin-overlay").style.display = "none";
+    errEl.textContent = "";
+    initFirebase();
+    toast("Signed in securely with Firebase!");
+  } catch (e) {
+    errEl.textContent = e.message || "Invalid email or password.";
+  }
+}
+
+async function firebaseSignOut() {
+  try {
+    if (typeof firebase !== "undefined" && firebase.auth && firebase.apps.length) {
+      await firebase.auth().signOut();
+    }
+  } catch (e) {}
+  lockPOS();
+  toast("Signed out");
+}
+
 async function ensurePinTokens() {
-  if (!state.settings.pinToken && state.settings.pin) {
+  if (state.settings.pin && /^\d{4}$/.test(state.settings.pin)) {
     state.settings.pinToken = await hashPinToken(state.settings.pin);
+    delete state.settings.pin;
   }
-  if (!state.settings.ownerPinToken && state.settings.ownerPin) {
+  if (!state.settings.pinToken) {
+    state.settings.pinToken = SHOP_DEF.defaultPinHash || DEFAULT_STAFF_HASH;
+  }
+  if (state.settings.ownerPin && /^\d{4}$/.test(state.settings.ownerPin)) {
     state.settings.ownerPinToken = await hashPinToken(state.settings.ownerPin);
+    delete state.settings.ownerPin;
   }
-  persistLocal();
+  if (!state.settings.ownerPinToken) {
+    state.settings.ownerPinToken = SHOP_DEF.defaultOwnerPinHash || DEFAULT_OWNER_HASH;
+  }
+  persistLocal(true);
 }
 
 function updatePinDots() {
@@ -974,13 +1084,13 @@ function pinKey(k) {
 }
 function pinClear() { enteredPin = ""; document.getElementById("pin-err").textContent = ""; updatePinDots(); }
 async function pinSubmit() {
-  const expectedToken = state.settings.pinToken || await hashPinToken(state.settings.pin || SHOP_DEF.defaultPin);
+  const expectedToken = state.settings.pinToken || SHOP_DEF.defaultPinHash || DEFAULT_STAFF_HASH;
   const actualToken = await hashPinToken(enteredPin);
-  if (actualToken === expectedToken || (!state.settings.pinToken && enteredPin === state.settings.pin)) {
+  if (actualToken === expectedToken) {
     state.settings.pinToken = expectedToken;
     sessionStorage.setItem("ser_pos_unlocked", "1");
     sessionStorage.setItem("ser_pos_token", createSessionToken());
-    persistLocal();
+    persistLocal(true);
     document.getElementById("pin-overlay").style.display = "none";
     enteredPin = ""; updatePinDots();
   } else {
@@ -998,7 +1108,7 @@ function lockPOS() {
 // Physical keyboard & paste support for PIN overlay
 window.addEventListener("keydown", (e) => {
   const ov = document.getElementById("pin-overlay");
-  if (!ov || ov.style.display === "none") return;
+  if (!ov || ov.style.display === "none" || loginMode !== "pin") return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (/^[0-9]$/.test(e.key)) {
     e.preventDefault();
@@ -1018,7 +1128,7 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("paste", (e) => {
   const ov = document.getElementById("pin-overlay");
-  if (!ov || ov.style.display === "none") return;
+  if (!ov || ov.style.display === "none" || loginMode !== "pin") return;
   const digits = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "").slice(0, 4);
   if (digits) {
     e.preventDefault();
@@ -1028,15 +1138,27 @@ window.addEventListener("paste", (e) => {
   }
 });
 
-function persistLocal() {
-  localStorage.setItem("ser_pos_carts", JSON.stringify(state.carts));
-  localStorage.setItem("ser_pos_tmeta", JSON.stringify(state.tableMeta));
-  localStorage.setItem("ser_pos_kds", JSON.stringify(state.kdsOrders));
-  localStorage.setItem("ser_pos_sales", JSON.stringify(state.sales));
-  localStorage.setItem("ser_pos_cancels", JSON.stringify(state.cancelLog));
-  localStorage.setItem("ser_pos_oos", JSON.stringify(state.stockOut));
-  localStorage.setItem("ser_pos_billno", String(state.billCounter));
-  localStorage.setItem("ser_pos_settings", JSON.stringify(state.settings));
+let _persistTimer = null;
+function persistLocal(immediate) {
+  const writeNow = () => {
+    try {
+      localStorage.setItem("ser_pos_carts", JSON.stringify(state.carts));
+      localStorage.setItem("ser_pos_tmeta", JSON.stringify(state.tableMeta));
+      localStorage.setItem("ser_pos_kds", JSON.stringify(state.kdsOrders));
+      localStorage.setItem("ser_pos_sales", JSON.stringify(state.sales));
+      localStorage.setItem("ser_pos_cancels", JSON.stringify(state.cancelLog));
+      localStorage.setItem("ser_pos_oos", JSON.stringify(state.stockOut));
+      localStorage.setItem("ser_pos_billno", String(state.billCounter));
+      localStorage.setItem("ser_pos_settings", JSON.stringify(state.settings));
+    } catch (e) {}
+  };
+  if (immediate) {
+    clearTimeout(_persistTimer);
+    writeNow();
+    return;
+  }
+  clearTimeout(_persistTimer);
+  _persistTimer = setTimeout(writeNow, 180);
 }
 
 function switchView(viewId, btn) {
@@ -1141,16 +1263,64 @@ function isDisplayNonVeg(item, shownVariants) {
   return shownVariants.length > 0 && shownVariants.every(v => v.veg === false);
 }
 
+let _searchTimer = null;
+function onMenuSearchInput() {
+  const inp = document.getElementById("menu-search");
+  const clr = document.getElementById("menu-search-clear");
+  if (clr) clr.classList.toggle("show", !!(inp && inp.value.trim()));
+  clearTimeout(_searchTimer);
+  _searchTimer = setTimeout(renderMenu, 70);
+}
+function clearMenuSearch() {
+  const inp = document.getElementById("menu-search");
+  const clr = document.getElementById("menu-search-clear");
+  if (inp) { inp.value = ""; inp.focus(); }
+  if (clr) clr.classList.remove("show");
+  renderMenu();
+}
+
+const MENU_INDEX = MENU.map(item => {
+  const nameL = (item.name || "").toLowerCase();
+  const catL = (item.cat || "").toLowerCase();
+  const varL = (item.variants || []).map(v => (v.label || "").toLowerCase()).join(" ");
+  const hay = (nameL + " " + catL + " " + varL).replace(/[^a-z0-9\s]/g, " ");
+  return { item, nameL, catL, hay };
+});
+
 function renderMenu() {
-  const q = (document.getElementById("menu-search").value || "").trim().toLowerCase();
+  const rawQ = (document.getElementById("menu-search").value || "").trim().toLowerCase();
+  const qClean = rawQ.replace(/[^a-z0-9\s]/g, " ").trim();
+  const tokens = qClean ? qClean.split(/\s+/) : [];
   const grid = document.getElementById("menu-grid");
-  const filtered = MENU.filter(item => {
-    if (state.activeCat !== "All" && item.cat !== state.activeCat) return false;
-    if (state.dietFilter === "veg" && !item.veg && !item.mixed) return false;
-    if (state.dietFilter === "nonveg" && item.veg && !item.mixed) return false;
-    if (q && !(item.name.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q))) return false;
-    return true;
-  });
+
+  let matched = [];
+  for (let i = 0; i < MENU_INDEX.length; i++) {
+    const entry = MENU_INDEX[i];
+    const item = entry.item;
+    // When user types a search query, search across ALL categories automatically so they never get stuck in one tab
+    if (!tokens.length && state.activeCat !== "All" && item.cat !== state.activeCat) continue;
+    if (!tokens.length) {
+      if (state.dietFilter === "veg" && !item.veg && !item.mixed) continue;
+      if (state.dietFilter === "nonveg" && item.veg && !item.mixed) continue;
+    }
+    if (tokens.length) {
+      let ok = true;
+      for (let t = 0; t < tokens.length; t++) {
+        if (!entry.hay.includes(tokens[t])) { ok = false; break; }
+      }
+      if (!ok) continue;
+      // Score: startsWith name > includes full query in name > token match
+      let score = 1;
+      if (entry.nameL.startsWith(qClean)) score = 100;
+      else if (entry.nameL.includes(qClean)) score = 50;
+      else if (entry.nameL.includes(tokens[0])) score = 20;
+      matched.push({ item, score });
+    } else {
+      matched.push({ item, score: 0 });
+    }
+  }
+  if (tokens.length) matched.sort((a, b) => b.score - a.score);
+  const filtered = matched.map(x => x.item);
 
   if (!filtered.length) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:30px;">No matching dishes found.</div>`;
@@ -1339,7 +1509,7 @@ function sendKOT(shouldPrint) {
     time: new Date().toISOString(), items: JSON.parse(JSON.stringify(items))
   };
   state.kdsOrders.unshift(kot);
-  persistLocal(); updateKDSBadge();
+  persistLocal(true); updateKDSBadge();
   if (fbDb) fbDb.ref("kds_orders/" + kot.id).set(kot).catch(()=>{});
   renderBill();
   toast(`KOT sent to Kitchen for ${tid}`);
@@ -1430,13 +1600,21 @@ function confirmCancelKOT() {
     if (state.carts[o.table].length === 0) delete state.carts[o.table];
   }
 
-  persistLocal();
+  persistLocal(true);
   if (fbDb) {
     fbDb.ref("kds_orders/" + o.id).update({
       status: "cancelled",
       cancelReason: reason,
       cancelledAt: o.cancelledAt,
       cancelDismissed: false
+    }).catch(()=>{});
+    fbDb.ref("cancel_log/" + o.id).set({
+      id: o.id,
+      table: o.table,
+      time: o.cancelledAt,
+      reason,
+      value: val,
+      items: JSON.parse(JSON.stringify(o.items || []))
     }).catch(()=>{});
     if (o.qrKey) {
       fbDb.ref("qr_orders/" + o.qrKey).update({
@@ -1614,10 +1792,16 @@ function printKOT(kot) {
 }
 
 function buildUpiQrDataUrl(upiId, amount, billNo) {
-  if (!upiId || typeof QRious === "undefined") return "";
+  const cleanPa = String(upiId || "").trim().replace(/\s+/g, "");
+  if (!cleanPa || typeof QRious === "undefined") return "";
   try {
-    const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(state.settings.upiName || state.settings.name)}&am=${amount}&cu=INR&tn=${encodeURIComponent("Bill " + billNo)}`;
-    const qr = new QRious({ value: upiUri, size: 135, level: "M" });
+    const pn = encodeURIComponent((state.settings.upiName || state.settings.name || "Shan-E-Rohtas").trim());
+    const tn = encodeURIComponent("Bill " + billNo);
+    const includeAmt = state.settings.upiIncludeAmt !== false;
+    const amtNum = Number(amount) || 0;
+    const amPart = (includeAmt && amtNum > 0) ? `&am=${amtNum.toFixed(2)}` : "";
+    const upiUri = `upi://pay?pa=${cleanPa}&pn=${pn}${amPart}&cu=INR&tn=${tn}`;
+    const qr = new QRious({ value: upiUri, size: 180, level: "M" });
     return qr.toDataURL();
   } catch (e) { return ""; }
 }
@@ -1650,7 +1834,7 @@ function buildReceiptHtml(bill) {
     ${bill.gst > 0 ? `<div class="rc-row"><span>CGST (${bill.gstPct/2}%)</span><span>Rs ${(bill.gst/2).toFixed(2)}</span></div><div class="rc-row"><span>SGST (${bill.gstPct/2}%)</span><span>Rs ${(bill.gst/2).toFixed(2)}</span></div>` : ''}
     <div class="rc-hr"></div>
     <div class="rc-row rc-grand"><span>GRAND TOTAL</span><span>Rs ${bill.grand}</span></div>
-    ${qrDataUrl ? `<div class="rc-hr"></div><div class="rc-center rc-bold">Scan to Pay via UPI (Rs ${bill.grand})</div><div class="rc-center" style="margin:4px 0;"><img src="${qrDataUrl}" width="120" height="120"></div><div class="rc-center" style="font-size:10px;">${escapeHtml(s.upiId)}</div>` : ''}
+    ${qrDataUrl ? `<div class="rc-hr"></div><div class="rc-center rc-bold">Scan to Pay via UPI (Rs ${bill.grand})</div><div class="rc-center" style="margin:4px 0;"><img src="${qrDataUrl}" width="136" height="136"></div><div class="rc-center" style="font-size:10px;">${escapeHtml(s.upiId)}</div>` : ''}
     <div class="rc-hr"></div>
     <div class="rc-center rc-bold">Thank you for dining with us!</div>
     <div class="rc-center">Visit again | shan-e-rohtas.com</div>
@@ -1688,16 +1872,28 @@ function settleBill() {
   delete state.carts[tid];
   delete state.tableMeta[tid];
   syncMetaInputsFromTable(tid);
-  persistLocal();
+  persistLocal(true);
   if (fbDb) fbDb.ref("sales/" + bill.billNo).set(bill).catch(()=>{});
   renderTables(); renderBill();
   toast(`Bill ${bill.billNo} settled (Rs ${bill.grand})`);
   printBill(bill);
 }
 
-function isSameLocalDay(isoStr) {
-  const d = new Date(isoStr), now = new Date();
-  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+function toLocalDateKey(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function getSelectedDateKey() {
+  const picker = document.getElementById("sales-date-picker");
+  if (picker && picker.value) return picker.value;
+  return toLocalDateKey(new Date());
+}
+
+function isSameLocalDay(isoStr, targetDateKey) {
+  if (!isoStr) return false;
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return false;
+  return toLocalDateKey(d) === (targetDateKey || getSelectedDateKey());
 }
 
 let salesChartInstance = null;
@@ -1713,8 +1909,9 @@ function getSelectedMonthKey() {
 function getVisibleSales() {
   const now = new Date();
   const curYear = now.getFullYear();
+  const selDate = getSelectedDateKey();
   const selMonth = getSelectedMonthKey();
-  if (state.salesRange === "today") return state.sales.filter(b => isSameLocalDay(b.time));
+  if (state.salesRange === "today") return state.sales.filter(b => isSameLocalDay(b.time, selDate));
   if (state.salesRange === "month") {
     return state.sales.filter(b => {
       const d = new Date(b.time);
@@ -1785,7 +1982,7 @@ function renderSalesChart(list) {
   const canvas = document.getElementById("sales-chart");
   if (!canvas || typeof Chart === "undefined") return;
   const titleMap = {
-    today: "Business Performance (Hourly - Today)",
+    today: "Business Performance (Hourly - " + getSelectedDateKey() + ")",
     month: "Business Performance (Daily - " + getSelectedMonthKey() + ")",
     year: "Business Performance (Monthly - " + new Date().getFullYear() + ")",
     all: "Business Performance (All Time Monthly)"
@@ -1925,7 +2122,20 @@ function renderSales() {
 }
 
 function getVisibleCancels() {
-  return state.salesRange === "today" ? state.cancelLog.filter(c => isSameLocalDay(c.time)) : state.cancelLog;
+  const curYear = new Date().getFullYear();
+  const selDate = getSelectedDateKey();
+  const selMonth = getSelectedMonthKey();
+  if (state.salesRange === "today") return state.cancelLog.filter(c => isSameLocalDay(c.time, selDate));
+  if (state.salesRange === "month") {
+    return state.cancelLog.filter(c => {
+      const d = new Date(c.time);
+      return (d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")) === selMonth;
+    });
+  }
+  if (state.salesRange === "year") {
+    return state.cancelLog.filter(c => new Date(c.time).getFullYear() === curYear);
+  }
+  return state.cancelLog;
 }
 
 function renderCancelAudit() {
@@ -2105,6 +2315,71 @@ function initFirebase() {
       renderMenu();
       if (document.getElementById("view-stock").classList.contains("active")) renderStock();
     });
+
+    fbDb.ref("sales").on("value", snap => {
+      const val = snap.val() || {};
+      const remoteKeys = new Set(Object.keys(val));
+      const map = new Map();
+      (state.sales || []).forEach(b => { if (b && b.billNo) map.set(b.billNo, b); });
+      Object.values(val).forEach(b => { if (b && b.billNo) map.set(b.billNo, b); });
+      state.sales = Array.from(map.values()).sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+      let maxNo = state.billCounter;
+      state.sales.forEach(b => {
+        const m = String(b.billNo || "").match(/^SER-(\d+)$/);
+        if (m) maxNo = Math.max(maxNo, parseInt(m[1], 10) + 1);
+      });
+      state.billCounter = maxNo;
+      persistLocal(true);
+      if (document.getElementById("view-sales").classList.contains("active")) renderSales();
+      // Auto-backfill any local-only bills (e.g. opening day sales) up to Firebase without deleting anything
+      if (!window._salesBackfilled) {
+        window._salesBackfilled = true;
+        const missing = (state.sales || []).filter(b => b && b.billNo && !remoteKeys.has(b.billNo));
+        if (missing.length) {
+          const updates = {};
+          missing.forEach(b => { updates["sales/" + b.billNo] = b; });
+          fbDb.ref().update(updates).then(() => {
+            toast(`Synced ${missing.length} local bill(s) to cloud!`);
+          }).catch(() => {});
+        }
+      }
+    }, err => {
+      if (err && err.code === "PERMISSION_DENIED") {
+        toast("Cloud read locked: Sign in with Cloud Email Login");
+      }
+    });
+
+    fbDb.ref("cancel_log").on("value", snap => {
+      const val = snap.val() || {};
+      const remoteKeys = new Set(Object.keys(val));
+      const map = new Map();
+      (state.cancelLog || []).forEach(c => { if (c && c.id) map.set(c.id, c); });
+      Object.values(val).forEach(c => { if (c && c.id) map.set(c.id, c); });
+      state.cancelLog = Array.from(map.values()).sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+      persistLocal(true);
+      if (document.getElementById("view-sales").classList.contains("active")) renderCancelAudit();
+      if (!window._cancelsBackfilled) {
+        window._cancelsBackfilled = true;
+        const missing = (state.cancelLog || []).filter(c => c && c.id && !remoteKeys.has(c.id));
+        if (missing.length) {
+          const updates = {};
+          missing.forEach(c => { updates["cancel_log/" + c.id] = c; });
+          fbDb.ref().update(updates).catch(() => {});
+        }
+      }
+    });
+
+    if (firebase.auth) {
+      firebase.auth().onAuthStateChanged(user => {
+        const el = document.getElementById("fb-auth-status");
+        if (!el) return;
+        if (user) {
+          el.innerHTML = `Cloud Auth: <b style="color:#4ade80;">${escapeHtml(user.email)}</b> <button class="btn-danger" style="margin-left:8px;" onclick="firebaseSignOut()">Sign Out</button>`;
+        } else {
+          el.textContent = "Cloud Auth: Not signed in (Using PIN mode)";
+        }
+      });
+    }
   } catch (e) {
     pill.textContent = "Config Error"; pill.classList.remove("live");
     toast("Firebase error: " + e.message);
@@ -2157,14 +2432,91 @@ function syncOwnerLockUI() {
   if (!badge || !upiInp || !unlockBox || !editBox) return;
   upiInp.disabled = !ownerPaymentUnlocked;
   if (upiNameInp) upiNameInp.disabled = !ownerPaymentUnlocked;
+  const upiAmtChk = document.getElementById("set-upi-amt");
+  if (upiAmtChk) upiAmtChk.disabled = !ownerPaymentUnlocked;
   unlockBox.style.display = ownerPaymentUnlocked ? "none" : "flex";
   editBox.style.display = ownerPaymentUnlocked ? "flex" : "none";
   badge.textContent = ownerPaymentUnlocked ? "Unlocked" : "Locked";
 }
+async function syncLocalSalesToCloud(showAlert) {
+  if (!fbDb) { toast("Firebase is not connected (Local Mode)"); return; }
+  const updates = {};
+  (state.sales || []).forEach(b => { if (b && b.billNo) updates["sales/" + b.billNo] = b; });
+  (state.cancelLog || []).forEach(c => { if (c && c.id) updates["cancel_log/" + c.id] = c; });
+  const total = Object.keys(updates).length;
+  if (!total) { if (showAlert) toast("No local bills to sync"); return; }
+  try {
+    await fbDb.ref().update(updates);
+    if (showAlert) toast(`Synced ${state.sales.length} bill(s) & ${state.cancelLog.length} cancel log(s) to Cloud!`);
+  } catch (e) {
+    toast("Cloud sync failed: " + (e.message || "Permission denied"));
+  }
+}
+
+function downloadSalesBackup() {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    restaurant: state.settings.name,
+    billCounter: state.billCounter,
+    sales: state.sales || [],
+    cancelLog: state.cancelLog || []
+  };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+  a.download = `Shan-E-Rohtas-Sales-Backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast(`Backup downloaded (${payload.sales.length} bills)`);
+}
+
+function restoreSalesBackup(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const mapS = new Map();
+      (state.sales || []).forEach(b => { if (b && b.billNo) mapS.set(b.billNo, b); });
+      (data.sales || []).forEach(b => { if (b && b.billNo) mapS.set(b.billNo, b); });
+      state.sales = Array.from(mapS.values()).sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+
+      const mapC = new Map();
+      (state.cancelLog || []).forEach(c => { if (c && c.id) mapC.set(c.id, c); });
+      (data.cancelLog || []).forEach(c => { if (c && c.id) mapC.set(c.id, c); });
+      state.cancelLog = Array.from(mapC.values()).sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+
+      if (data.billCounter) state.billCounter = Math.max(state.billCounter, parseInt(data.billCounter, 10) || 1001);
+      persistLocal(true);
+      renderSales();
+      toast(`Restored! Total ${state.sales.length} bills loaded.`);
+      if (fbDb) await syncLocalSalesToCloud(false);
+    } catch (e) {
+      toast("Invalid backup file");
+    }
+    input.value = "";
+  };
+  reader.readAsText(file);
+}
+
+function showTestUpiQr() {
+  const box = document.getElementById("test-upi-preview");
+  const upiId = (document.getElementById("set-upi").value || state.settings.upiId || "").trim();
+  if (!upiId) { toast("Enter a UPI ID first"); return; }
+  const prevAmt = state.settings.upiIncludeAmt;
+  const chk = document.getElementById("set-upi-amt");
+  if (chk) state.settings.upiIncludeAmt = chk.checked;
+  const url = buildUpiQrDataUrl(upiId, 1, "TEST");
+  state.settings.upiIncludeAmt = prevAmt;
+  if (!url) { toast("Could not generate QR"); return; }
+  box.style.display = "block";
+  box.innerHTML = `<div style="font-size:12px;font-weight:700;margin-bottom:6px;">Scan with GPay / PhonePe / Paytm</div><img src="${url}" width="170" height="170" style="display:block;margin:0 auto;"><div style="font-size:11px;margin-top:6px;">${escapeHtml(upiId)}</div>`;
+}
+
 async function unlockOwnerPayment() {
   const entered = (document.getElementById("owner-pin-input").value || "").trim();
-  const expected = state.settings.ownerPin || SHOP_DEF.defaultOwnerPin || "9090";
-  if (entered !== expected) { toast("Incorrect Owner PIN"); return; }
+  const expectedHash = state.settings.ownerPinToken || SHOP_DEF.defaultOwnerPinHash || DEFAULT_OWNER_HASH;
+  const actualHash = await hashPinToken(entered);
+  if (actualHash !== expectedHash) { toast("Incorrect Owner PIN"); return; }
   ownerPaymentUnlocked = true;
   document.getElementById("owner-pin-input").value = "";
   syncOwnerLockUI();
@@ -2178,17 +2530,22 @@ function lockOwnerPaymentSection() {
 async function saveOwnerPaymentSettings() {
   if (!ownerPaymentUnlocked) { toast("Unlock with Owner PIN first"); return; }
   const newOwnerPin = (document.getElementById("set-owner-pin").value || "").trim();
-  if (!/^\d{4}$/.test(newOwnerPin)) { toast("Owner PIN must be 4 digits"); return; }
+  if (newOwnerPin && !/^\d{4}$/.test(newOwnerPin)) { toast("Owner PIN must be 4 digits"); return; }
   state.settings.upiId = (document.getElementById("set-upi").value || "").trim();
   if (document.getElementById("set-upi-name")) {
     state.settings.upiName = (document.getElementById("set-upi-name").value || "").trim() || "Shan-E-Rohtas";
   }
-  state.settings.ownerPin = newOwnerPin;
-  state.settings.ownerPinToken = await hashPinToken(newOwnerPin);
-  persistLocal();
+  if (document.getElementById("set-upi-amt")) {
+    state.settings.upiIncludeAmt = document.getElementById("set-upi-amt").checked;
+  }
+  if (newOwnerPin) {
+    state.settings.ownerPinToken = await hashPinToken(newOwnerPin);
+  }
+  delete state.settings.ownerPin;
+  persistLocal(true);
   ownerPaymentUnlocked = false;
   syncOwnerLockUI();
-  toast("UPI & Owner PIN tokenized, saved & locked");
+  toast("UPI & Owner PIN saved & locked");
 }
 function loadSettingsForm() {
   document.getElementById("set-name").value = state.settings.name;
@@ -2199,11 +2556,15 @@ function loadSettingsForm() {
   if (document.getElementById("set-upi-name")) {
     document.getElementById("set-upi-name").value = state.settings.upiName || SHOP_DEF.upiName || "Shan-E-Rohtas";
   }
+  if (document.getElementById("set-upi-amt")) {
+    document.getElementById("set-upi-amt").checked = state.settings.upiIncludeAmt !== false;
+  }
   document.getElementById("set-gstin").value = state.settings.gstin || "";
-  document.getElementById("set-pin").value = state.settings.pin;
+  document.getElementById("set-pin").value = "";
   if (document.getElementById("set-dual-kot")) document.getElementById("set-dual-kot").checked = !!state.settings.dualKotCopy;
   if (document.getElementById("set-owner-pin")) {
-    document.getElementById("set-owner-pin").value = state.settings.ownerPin || SHOP_DEF.defaultOwnerPin || "9090";
+    document.getElementById("set-owner-pin").value = "";
+    document.getElementById("set-owner-pin").placeholder = "Leave blank to keep current PIN";
   }
   const cfg = getFirebaseConfig();
   document.getElementById("set-fb-json").value = cfg ? JSON.stringify(cfg, null, 2) : "";
@@ -2212,7 +2573,7 @@ function loadSettingsForm() {
 
 async function saveShopSettings() {
   const pin = document.getElementById("set-pin").value.trim();
-  if (!/^\d{4}$/.test(pin)) { toast("PIN must be exactly 4 digits"); return; }
+  if (pin && !/^\d{4}$/.test(pin)) { toast("PIN must be exactly 4 digits"); return; }
   state.settings.name = document.getElementById("set-name").value.trim() || "SHAN-E-ROHTAS";
   state.settings.addr = document.getElementById("set-addr").value.trim() || "Budhan Mor, Sasaram, Bihar";
   state.settings.phone = document.getElementById("set-phone").value.trim() || "9315119566";
@@ -2221,10 +2582,12 @@ async function saveShopSettings() {
     state.settings.upiId = document.getElementById("set-upi").value.trim();
   }
   state.settings.gstin = document.getElementById("set-gstin").value.trim();
-  state.settings.pin = pin;
-  state.settings.pinToken = await hashPinToken(pin);
+  if (pin) {
+    state.settings.pinToken = await hashPinToken(pin);
+  }
+  delete state.settings.pin;
   if (document.getElementById("set-dual-kot")) state.settings.dualKotCopy = document.getElementById("set-dual-kot").checked;
-  persistLocal(); toast("Receipt settings & PIN token saved!");
+  persistLocal(true); toast("Receipt settings saved!");
 }
 
 function saveFirebaseConfig() {
@@ -2279,16 +2642,36 @@ window.addEventListener("DOMContentLoaded", async () => {
   migrateLegacyTableIds();
   await ensurePinTokens();
   if (isSessionTokenValid()) document.getElementById("pin-overlay").style.display = "none";
+  const dp = document.getElementById("sales-date-picker");
+  if (dp) {
+    dp.value = toLocalDateKey(new Date());
+    dp.addEventListener("change", () => { setSalesRange("today"); });
+  }
   const mp = document.getElementById("inv-month-picker");
   if (mp) {
     const now = new Date();
     mp.value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
-    mp.addEventListener("change", () => { if (state.salesRange === "month") renderSales(); });
+    mp.addEventListener("change", () => { setSalesRange("month"); });
   }
   const ms = document.getElementById("menu-search");
   if (ms && MENU.length) ms.placeholder = `Search ${MENU.length} dishes (e.g. Butter Chicken, Roti, Chicken 65)...`;
   const fa = document.getElementById("f-all");
   if (fa && MENU.length) fa.textContent = `All (${MENU.length})`;
+  const msEl = document.getElementById("menu-search");
+  if (msEl) {
+    msEl.addEventListener("keydown", e => {
+      if (e.key === "Escape") { clearMenuSearch(); return; }
+      if (e.key === "Enter" && msEl.value.trim()) {
+        e.preventDefault();
+        renderMenu();
+        const firstBtn = document.querySelector("#menu-grid .v-add-btn");
+        if (firstBtn) {
+          firstBtn.click();
+          clearMenuSearch();
+        }
+      }
+    });
+  }
   renderTables(); renderCategories(); renderMenu(); selectTable("T1"); updateKDSBadge(); initFirebase();
 });
 </script>

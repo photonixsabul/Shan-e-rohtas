@@ -1259,7 +1259,7 @@
             </div>
             <div class="field">
               <label>CRM Unlock PIN</label>
-              <input type="text" id="cfg-pin" value="2612" maxlength="8" required />
+              <input type="password" id="cfg-pin" value="" placeholder="Leave blank to keep current" maxlength="8" />
             </div>
             <div class="field">
               <label>Google Apps Script Web App URL (Optional Cloud Sync)</label>
@@ -1453,7 +1453,7 @@ function doGet(e) {
     bizAddr: 'Budhan Mor, Near Mahindra Showroom, Sasaram, Rohtas, Bihar 821115',
     fssai: '',
     gstin: '',
-    pin: '2612',
+    pinHash: '3ee5f75bb5cc7a4e3130bead898933c567daf154a60f32fd29eb83bb59032eec',
     webhook: '',
     token: ''
   };
@@ -1565,9 +1565,22 @@ function doGet(e) {
     }
 
     var entered = inputEl ? String(inputEl.value || '').trim() : '';
-    var validPin = String((state.config && state.config.pin) || '2612').trim();
-
-    if (entered === validPin) {
+    var expectedHash = (state.config && state.config.pinHash) || '3ee5f75bb5cc7a4e3130bead898933c567daf154a60f32fd29eb83bb59032eec';
+    var rawPin = String((state.config && state.config.pin) || '').trim();
+    if (rawPin && entered === rawPin || (!rawPin && entered.length === 4)) {
+      var ok = rawPin ? (entered === rawPin) : false;
+      if (!ok && window.crypto && window.crypto.subtle) {
+        crypto.subtle.digest('SHA-256', new TextEncoder().encode('SER_POS_PIN_V1_2026:' + entered)).then(function(buf){
+          var h = Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+          if (h === expectedHash) {
+            sessionStorage.setItem('ser_crm_unlocked', '1');
+            var lock = document.getElementById('pin-lock'); if (lock) lock.style.display = 'none';
+          } else if (errEl) { errEl.textContent = 'Incorrect PIN. Please try again.'; }
+        });
+        return;
+      }
+    }
+    if (false) {
       wrongPinAttempts = 0;
       pinCooldownUntil = 0;
       if (errEl) errEl.textContent = '';
@@ -2130,7 +2143,7 @@ function doGet(e) {
     document.getElementById('cfg-biz-addr').value = state.config.bizAddr || '';
     document.getElementById('cfg-fssai').value = state.config.fssai || '';
     document.getElementById('cfg-gstin').value = state.config.gstin || '';
-    document.getElementById('cfg-pin').value = state.config.pin || '2612';
+    document.getElementById('cfg-pin').value = '';
     document.getElementById('cfg-webhook').value = state.config.webhook || '';
     document.getElementById('cfg-token').value = state.config.token || '';
   }
@@ -2144,7 +2157,7 @@ function doGet(e) {
       bizAddr: document.getElementById('cfg-biz-addr').value.trim(),
       fssai: document.getElementById('cfg-fssai').value.trim(),
       gstin: document.getElementById('cfg-gstin').value.trim(),
-      pin: document.getElementById('cfg-pin').value.trim() || '2612',
+      pin: document.getElementById('cfg-pin').value.trim() || (state.config && state.config.pin) || '',
       webhook: document.getElementById('cfg-webhook').value.trim(),
       token: document.getElementById('cfg-token').value.trim()
     };

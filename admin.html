@@ -225,15 +225,27 @@ footer {
 <footer>SHAN-E-ROHTAS Admin Operations Hub | Budhan Mor, Sasaram, Bihar</footer>
 
 <script>
-const SHOP_DEF = window.SER_SHOP || { defaultPin: "2612" };
+const PIN_SALT = "SER_POS_PIN_V1_2026";
+const DEFAULT_STAFF_HASH = "3ee5f75bb5cc7a4e3130bead898933c567daf154a60f32fd29eb83bb59032eec";
+const SHOP_DEF = window.SER_SHOP || { defaultPinHash: DEFAULT_STAFF_HASH };
 let enteredPin = "";
 
-function getActivePin() {
+async function hashPinToken(pin) {
+  const raw = `${PIN_SALT}:${String(pin || "").trim()}`;
+  if (window.crypto && window.crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  return "";
+}
+
+async function getActivePinHash() {
   try {
     const saved = JSON.parse(localStorage.getItem("ser_pos_settings") || "{}");
-    if (saved && saved.pin && /^\d{4}$/.test(saved.pin)) return saved.pin;
+    if (saved && saved.pinToken) return saved.pinToken;
+    if (saved && saved.pin && /^\d{4}$/.test(saved.pin)) return await hashPinToken(saved.pin);
   } catch (e) {}
-  return SHOP_DEF.defaultPin || "2612";
+  return SHOP_DEF.defaultPinHash || DEFAULT_STAFF_HASH;
 }
 
 function updatePinDots() {
@@ -254,8 +266,10 @@ function pinClear() {
   updatePinDots();
 }
 
-function pinSubmit() {
-  if (enteredPin === getActivePin()) {
+async function pinSubmit() {
+  const expected = await getActivePinHash();
+  const actual = await hashPinToken(enteredPin);
+  if (actual && actual === expected) {
     sessionStorage.setItem("ser_pos_unlocked", "1");
     sessionStorage.setItem("ser_admin_unlocked", "1");
     document.getElementById("pin-overlay").style.display = "none";

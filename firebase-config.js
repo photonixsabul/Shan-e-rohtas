@@ -16,7 +16,8 @@ window.SER_SHOP = {
   gstin: "",
   upiId: "",
   upiName: "Shan-E-Rohtas",
-  defaultPin: "2612"
+  defaultPinHash: "3ee5f75bb5cc7a4e3130bead898933c567daf154a60f32fd29eb83bb59032eec",
+  defaultOwnerPinHash: "06084d85d1df0629854a57ec45da929c1081a0654e446e03d91e14d5f0aea8cc"
 };
 
 // Live Firebase Realtime Database Config (Shan-E-Rohtas)

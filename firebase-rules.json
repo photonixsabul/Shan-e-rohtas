@@ -1,0 +1,33 @@
+{
+  "rules": {
+    "stock_out": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "qr_orders": {
+      ".read": "auth != null",
+      "$orderId": {
+        ".read": true,
+        ".write": "auth != null || !data.exists()"
+      }
+    },
+    "service_calls": {
+      ".read": "auth != null",
+      "$callId": {
+        ".write": "auth != null || !data.exists()"
+      }
+    },
+    "kds_orders": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "sales": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "cancel_log": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}

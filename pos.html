@@ -1658,7 +1658,7 @@ function printCancelKOT(kot) {
     <table class="rc-table">
       <thead><tr><th>QTY</th><th>CANCELLED ITEM</th></tr></thead>
       <tbody>
-        ${(kot.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">-${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(it.name)} (${escapeHtml(it.variant)})</td></tr>`).join("")}
+        ${(kot.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">-${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(formatItemVariant(it.name, it.variant))}</td></tr>`).join("")}
       </tbody>
     </table>
     <div class="rc-hr"></div>
@@ -1694,7 +1694,7 @@ function renderKDS() {
           </div>
           <div class="kds-body">
             <div class="kds-cancel-banner">STOP COOKING | Reason: ${escapeHtml(o.cancelReason || 'Cancelled')}</div>
-            ${(o.items || []).map(it => `<div class="kds-item cancelled-txt"><div><strong>${it.qty}x ${escapeHtml(it.name)}</strong> (${escapeHtml(it.variant)})</div></div>`).join("")}
+            ${(o.items || []).map(it => `<div class="kds-item cancelled-txt"><div><strong>${it.qty}x ${escapeHtml(formatItemVariant(it.name, it.variant))}</strong></div></div>`).join("")}
           </div>
           <div class="kds-foot">
             <button class="btn btn-print" style="flex:1;" onclick="printCancelById('${escapeHtml(o.id)}')">Print Cancel Slip</button>
@@ -1714,7 +1714,7 @@ function renderKDS() {
           <span class="kds-badge ${o.status}">${o.status}</span>
         </div>
         <div class="kds-body">
-          ${(o.items || []).map(it => `<div class="kds-item"><div><strong>${it.qty}x ${escapeHtml(it.name)}</strong> (${escapeHtml(it.variant)})${it.note ? `<div class="kds-note">Note: ${escapeHtml(it.note)}</div>` : ''}</div></div>`).join("")}
+          ${(o.items || []).map(it => `<div class="kds-item"><div><strong>${it.qty}x ${escapeHtml(formatItemVariant(it.name, it.variant))}</strong>${it.note ? `<div class="kds-note">Note: ${escapeHtml(it.note)}</div>` : ''}</div></div>`).join("")}
           ${o.orderNote ? `<div class="kds-note">Kitchen Note: ${escapeHtml(o.orderNote)}</div>` : ''}
         </div>
         <div class="kds-foot">
@@ -1757,6 +1757,17 @@ function triggerThermalPrint() {
   setTimeout(() => window.print(), 150);
 }
 
+function formatItemVariant(name, variant) {
+  const n = String(name || "").trim();
+  const v = String(variant || "").trim();
+  if (!v) return n;
+  // Hide confusing single-unit labels like "1 Pc" or "1 Bottle" on KOT/Bills
+  if (/^1\s*(pc|pcs|piece|bottle)$/i.test(v)) return n;
+  // Avoid duplicate variant if item name already contains it (e.g. "Malai Tikka (8 pcs)" + "8 Pcs")
+  if (n.toLowerCase().includes("(" + v.toLowerCase() + ")")) return n;
+  return `${n} (${v})`;
+}
+
 function buildSingleKOTHtml(kot, copyLabel) {
   const dt = new Date(kot.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
   return `
@@ -1770,7 +1781,7 @@ function buildSingleKOTHtml(kot, copyLabel) {
     <table class="rc-table">
       <thead><tr><th>QTY</th><th>ITEM</th></tr></thead>
       <tbody>
-        ${(kot.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(it.name)} (${escapeHtml(it.variant)})${it.note ? `<br><span style="font-weight:400;">* ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
+        ${(kot.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:400;">* ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
       </tbody>
     </table>
     ${kot.orderNote ? `<div class="rc-hr"></div><div class="rc-bold">NOTE: ${escapeHtml(kot.orderNote)}</div>` : ''}
@@ -1825,7 +1836,7 @@ function buildReceiptHtml(bill) {
     <table class="rc-table">
       <thead><tr><th style="width:48%;">Item</th><th class="num" style="width:14%;">Qty</th><th class="num" style="width:18%;">Rate</th><th class="num" style="width:20%;">Amt</th></tr></thead>
       <tbody>
-        ${bill.items.map(it => `<tr><td>${escapeHtml(it.name)} (${escapeHtml(it.variant)})</td><td class="num">${it.qty}</td><td class="num">${it.price}</td><td class="num">${it.price * it.qty}</td></tr>`).join("")}
+        ${bill.items.map(it => `<tr><td>${escapeHtml(formatItemVariant(it.name, it.variant))}</td><td class="num">${it.qty}</td><td class="num">${it.price}</td><td class="num">${it.price * it.qty}</td></tr>`).join("")}
       </tbody>
     </table>
     <div class="rc-hr"></div>

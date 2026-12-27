@@ -22,14 +22,14 @@
 <body>
 <div class="top no-print">
   <div>
-    <h1>SHAN-E-ROHTAS - Table QR Codes (22 Total: T1–T21 + TW)</h1>
+    <h1>SHAN-E-ROHTAS - Table QR Codes (23 Total: T1-T21 + Arabic Seating + TW)</h1>
     <div style="font-size:12px;color:#555;">Scan karke direct order.html?table=... khulega</div>
   </div>
   <button class="btn" onclick="window.print()">Print All QR Sheet</button>
 </div>
 <div class="grid" id="qr-grid"></div>
 <script>
-const TABLES = [{"id": "T1", "wing": "Left Wing", "label": "Table T1", "type": "table"}, {"id": "T2", "wing": "Left Wing", "label": "Table T2", "type": "table"}, {"id": "T3", "wing": "Left Wing", "label": "Table T3", "type": "table"}, {"id": "T4", "wing": "Left Wing", "label": "Table T4", "type": "table"}, {"id": "T5", "wing": "Left Wing", "label": "Table T5", "type": "table"}, {"id": "T6", "wing": "Left Wing", "label": "Single Table T6", "type": "single"}, {"id": "T7", "wing": "Left Side Row", "label": "Table T7", "type": "table"}, {"id": "T8", "wing": "Left Side Row", "label": "Table T8", "type": "table"}, {"id": "T9", "wing": "Left Side Row", "label": "Table T9", "type": "table"}, {"id": "T10", "wing": "Left Side Row", "label": "Single Table T10", "type": "single"}, {"id": "T11", "wing": "Center Hall", "label": "Table T11", "type": "table"}, {"id": "T12", "wing": "Center Hall", "label": "Table T12", "type": "table"}, {"id": "T13", "wing": "Center Hall", "label": "Table T13", "type": "table"}, {"id": "T14", "wing": "Center Hall", "label": "Table T14", "type": "table"}, {"id": "T15", "wing": "Center Side Row", "label": "Table T15", "type": "table"}, {"id": "T16", "wing": "Center Side Row", "label": "Table T16", "type": "table"}, {"id": "T17", "wing": "Center Side Row", "label": "Table T17", "type": "table"}, {"id": "T18", "wing": "Center Side Row", "label": "Single Table T18", "type": "single"}, {"id": "T19", "wing": "Last Row", "label": "Table T19", "type": "table"}, {"id": "T20", "wing": "Last Row", "label": "Table T20", "type": "table"}, {"id": "T21", "wing": "Last Row", "label": "Table T21", "type": "table"}, {"id": "TW", "wing": "Counter / Parcel", "label": "Takeaway / Counter", "type": "counter"}];
+const TABLES = [{"id": "T1", "wing": "Left Wing", "label": "Table T1", "type": "table"}, {"id": "T2", "wing": "Left Wing", "label": "Table T2", "type": "table"}, {"id": "T3", "wing": "Left Wing", "label": "Table T3", "type": "table"}, {"id": "T4", "wing": "Left Wing", "label": "Table T4", "type": "table"}, {"id": "T5", "wing": "Left Wing", "label": "Table T5", "type": "table"}, {"id": "T6", "wing": "Left Wing", "label": "Single Table T6", "type": "single"}, {"id": "T7", "wing": "Left Side Row", "label": "Table T7", "type": "table"}, {"id": "T8", "wing": "Left Side Row", "label": "Table T8", "type": "table"}, {"id": "T9", "wing": "Left Side Row", "label": "Table T9", "type": "table"}, {"id": "T10", "wing": "Left Side Row", "label": "Single Table T10", "type": "single"}, {"id": "T11", "wing": "Center Hall", "label": "Table T11", "type": "table"}, {"id": "T12", "wing": "Center Hall", "label": "Table T12", "type": "table"}, {"id": "T13", "wing": "Center Hall", "label": "Table T13", "type": "table"}, {"id": "T14", "wing": "Center Hall", "label": "Table T14", "type": "table"}, {"id": "T15", "wing": "Center Side Row", "label": "Table T15", "type": "table"}, {"id": "T16", "wing": "Center Side Row", "label": "Table T16", "type": "table"}, {"id": "T17", "wing": "Center Side Row", "label": "Table T17", "type": "table"}, {"id": "T18", "wing": "Center Side Row", "label": "Single Table T18", "type": "single"}, {"id": "T19", "wing": "Last Row", "label": "Table T19", "type": "table"}, {"id": "T20", "wing": "Last Row", "label": "Table T20", "type": "table"}, {"id": "T21", "wing": "Last Row", "label": "Table T21", "type": "table"}, {"id": "AS", "wing": "Arabic Seating", "label": "Arabic Seating", "type": "lounge"}, {"id": "TW", "wing": "Counter / Parcel", "label": "Takeaway / Counter", "type": "counter"}];
 const BASE = "https://shan-e-rohtas.com/order.html?table=";
 const grid = document.getElementById("qr-grid");
 TABLES.forEach((t, i) => {
@@ -38,7 +38,7 @@ TABLES.forEach((t, i) => {
   card.className = "card";
   card.innerHTML = `
     <div class="wing">${t.wing}${t.type === "single" ? " (2-Seat)" : ""}</div>
-    <div class="tid">${t.id === "TW" ? "TW (Counter)" : t.id}</div>
+    <div class="tid">${t.id === "TW" ? "TW (Counter)" : (t.id === "AS" ? "Arabic Seating" : t.id)}</div>
     <canvas id="qr-${i}" width="150" height="150"></canvas>
     <div class="url">${url}</div>
   `;

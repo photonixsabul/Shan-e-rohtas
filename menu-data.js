@@ -2073,6 +2073,12 @@ window.SER_TABLES = [
     "type": "table"
   },
   {
+    "id": "AS",
+    "wing": "Arabic Seating",
+    "label": "Arabic Seating",
+    "type": "lounge"
+  },
+  {
     "id": "TW",
     "wing": "Counter / Parcel",
     "label": "Takeaway / Counter",

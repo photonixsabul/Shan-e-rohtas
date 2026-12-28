@@ -248,10 +248,15 @@ button, input, select, textarea { font-family: inherit; }
 }
 .qr-alert-banner.show { display: flex; }
 .table-note-bar {
-  display: none; background: rgba(217,119,6,0.15); border-bottom: 1px solid rgba(217,119,6,0.35);
-  padding: 6px 14px; font-size: 11.5px; color: #fde68a;
+  display: none; justify-content: space-between; align-items: center; gap: 8px;
+  background: rgba(217,119,6,0.15); border-bottom: 1px solid rgba(217,119,6,0.35);
+  padding: 6px 12px; font-size: 11.5px; color: #fde68a;
 }
-.table-note-bar.show { display: block; }
+.table-note-bar.show { display: flex; }
+.note-clr-btn {
+  background: rgba(0,0,0,0.28); border: 1px solid rgba(251,191,36,0.45); color: #fde68a;
+  border-radius: 6px; padding: 2px 7px; font-size: 10px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+}
 .bill-items { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
 .empty-cart { text-align: center; color: var(--muted); margin-top: 40px; font-size: 13px; }
 .cart-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
@@ -1527,6 +1532,15 @@ function updateNote(idx, val) {
   if (state.carts[tid] && state.carts[tid][idx]) { state.carts[tid][idx].note = val; persistLocal(); }
 }
 
+function clearTableNote() {
+  const m = getTableMeta(state.activeTable);
+  m.note = "";
+  m.lastQrNote = "";
+  persistLocal();
+  renderBill();
+  toast("Note cleared");
+}
+
 function clearCurrentTable() {
   const tid = state.activeTable;
   if (!state.carts[tid] || !state.carts[tid].length) return;
@@ -1572,11 +1586,13 @@ function renderBill() {
   }
 
   const noteBar = document.getElementById("table-note-bar");
-  if (meta.note) {
+  const shownNote = meta.note ? ("Table Note: " + meta.note) : (meta.lastQrNote ? ("Last QR Note: " + meta.lastQrNote) : "");
+  if (shownNote) {
     noteBar.classList.add("show");
-    noteBar.textContent = "Guest Note: " + meta.note;
+    noteBar.innerHTML = `<span>${escapeHtml(shownNote)}</span><button type="button" class="note-clr-btn" onclick="clearTableNote()">Clear</button>`;
   } else {
     noteBar.classList.remove("show");
+    noteBar.innerHTML = "";
   }
 
   if (!items.length) {
@@ -1740,6 +1756,9 @@ function sendKOT(shouldPrint) {
     meta.kotHistory = existingHist.map(k => JSON.parse(JSON.stringify(k)));
   }
   meta.kotHistory.push(JSON.parse(JSON.stringify(kot)));
+
+  // Clear unsent table note so it never repeats on future Add-on KOTs
+  meta.note = "";
 
   // Mark all current cart quantities as sent so future KOTs only print extra/new items
   items.forEach(it => {
@@ -1968,8 +1987,7 @@ function renderKDS() {
           <span class="kds-badge ${o.status}">${o.status}</span>
         </div>
         <div class="kds-body">
-          ${(o.items || []).map(it => `<div class="kds-item"><div><strong>${it.qty}x ${escapeHtml(formatItemVariant(it.name, it.variant))}</strong>${it.note ? `<div class="kds-note">Note: ${escapeHtml(it.note)}</div>` : ''}</div></div>`).join("")}
-          ${o.orderNote ? `<div class="kds-note">Kitchen Note: ${escapeHtml(o.orderNote)}</div>` : ''}
+          ${(() => { const n = normalizeKotForDisplay(o); return n.items.map(it => `<div class="kds-item"><div><strong>${it.qty}x ${escapeHtml(formatItemVariant(it.name, it.variant))}</strong>${it.note ? `<div class="kds-note">* Note: ${escapeHtml(it.note)}</div>` : ''}</div></div>`).join("") + (n.orderNote ? `<div class="kds-note">ORDER NOTE: ${escapeHtml(n.orderNote)}</div>` : ''); })()}
         </div>
         <div class="kds-foot">
           <button class="btn-cancel-kot" onclick="openCancelModal('${escapeHtml(o.id)}')">Cancel</button>
@@ -2022,6 +2040,17 @@ function formatItemVariant(name, variant) {
   return `${n} (${v})`;
 }
 
+function normalizeKotForDisplay(kot) {
+  const rawItems = (kot && Array.isArray(kot.items)) ? kot.items : [];
+  const items = rawItems.map(it => ({ ...it, note: String(it.note || "").trim() }));
+  let orderNote = String((kot && kot.orderNote) || "").trim();
+  if (items.length === 1 && orderNote && !items[0].note) {
+    items[0].note = orderNote;
+    orderNote = "";
+  }
+  return { items, orderNote };
+}
+
 function buildSingleKOTHtml(kot, copyLabel) {
   const dt = new Date(kot.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
   const seqLabel = kot.kotSeq ? ` #${kot.kotSeq}` : "";
@@ -2043,13 +2072,16 @@ function buildSingleKOTHtml(kot, copyLabel) {
     <div class="rc-row rc-bold" style="font-size:16px;"><span>${escapeHtml(getTableInfo(kot.table).label)}</span><span>${dt}</span></div>
     <div class="rc-row"><span>ID: ${escapeHtml(kot.id)}</span><span>Src: ${escapeHtml(kot.source || 'POS')}</span></div>
     <div class="rc-hr"></div>
-    <table class="rc-table">
+    ${(() => {
+      const n = normalizeKotForDisplay(kot);
+      return `<table class="rc-table">
       <thead><tr><th>QTY</th><th>${kot.isAddon ? "NEW / EXTRA ITEM" : "ITEM"}</th></tr></thead>
       <tbody>
-        ${(kot.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">${kot.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:400;">* ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
+        ${n.items.map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">${kot.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11.5px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
       </tbody>
     </table>
-    ${kot.orderNote ? `<div class="rc-hr"></div><div class="rc-bold">NOTE: ${escapeHtml(kot.orderNote)}</div>` : ''}
+    ${n.orderNote ? `<div class="rc-hr"></div><div class="rc-bold">ORDER NOTE: ${escapeHtml(n.orderNote)}</div>` : ''}`;
+    })()}
     <div class="rc-hr"></div>
     <div class="rc-center">--- ${escapeHtml(copyLabel)} ---</div>
   `;
@@ -2063,13 +2095,15 @@ function buildSeparatedRoundsHtml(tid, hist, cartItems, copyLabel) {
       const seq = k.kotSeq || (idx + 1);
       const tStr = new Date(k.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
       const title = k.isAddon ? `ADD-ON KOT #${seq} (EXTRA)` : `FIRST ORDER (KOT #${seq})`;
+      const n = normalizeKotForDisplay(k);
       return `
         <div class="rc-round-head ${k.isAddon ? 'addon' : ''}"><span>${title}</span><span>${tStr}</span></div>
         <table class="rc-table">
           <tbody>
-            ${(k.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:12.5px;">${k.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:400;">* ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
+            ${n.items.map(it => `<tr><td class="rc-bold" style="width:18%;font-size:12.5px;">${k.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
           </tbody>
-        </table>`;
+        </table>
+        ${n.orderNote ? `<div class="rc-bold" style="font-size:11px;margin:2px 0;">ORDER NOTE: ${escapeHtml(n.orderNote)}</div>` : ''}`;
     }).join("");
   } else {
     const sentRows = [];
@@ -2081,10 +2115,10 @@ function buildSeparatedRoundsHtml(tid, hist, cartItems, copyLabel) {
       if (diff > 0) newRows.push(Object.assign({}, it, { qty: diff }));
     });
     if (sentRows.length) {
-      bodyHtml += `<div class="rc-round-head"><span>ALREADY SENT (OLD)</span><span>CHECK</span></div><table class="rc-table"><tbody>${sentRows.map(it => `<tr><td class="rc-bold" style="width:18%;">${it.qty}x</td><td class="rc-bold">${escapeHtml(formatItemVariant(it.name, it.variant))}</td></tr>`).join("")}</tbody></table>`;
+      bodyHtml += `<div class="rc-round-head"><span>ALREADY SENT (OLD)</span><span>CHECK</span></div><table class="rc-table"><tbody>${sentRows.map(it => `<tr><td class="rc-bold" style="width:18%;">${it.qty}x</td><td class="rc-bold">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}</tbody></table>`;
     }
     if (newRows.length) {
-      bodyHtml += `<div class="rc-round-head addon"><span>NEW / ADD-ON ITEMS</span><span>EXTRA</span></div><table class="rc-table"><tbody>${newRows.map(it => `<tr><td class="rc-bold" style="width:18%;">+${it.qty}x</td><td class="rc-bold">${escapeHtml(formatItemVariant(it.name, it.variant))}</td></tr>`).join("")}</tbody></table>`;
+      bodyHtml += `<div class="rc-round-head addon"><span>NEW / ADD-ON ITEMS</span><span>EXTRA</span></div><table class="rc-table"><tbody>${newRows.map(it => `<tr><td class="rc-bold" style="width:18%;">+${it.qty}x</td><td class="rc-bold">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}</tbody></table>`;
     }
   }
   return `
@@ -2733,18 +2767,29 @@ function acceptTableQROrders() {
   if (!meta.sessionStart) meta.sessionStart = new Date().toISOString();
 
   list.forEach((ord, idx) => {
-    (ord.items || []).forEach(it => {
+    const normOrd = normalizeKotForDisplay(ord);
+    normOrd.items.forEach(it => {
       const key = `${it.itemId}_${it.variant}`;
+      const cleanItemNote = String(it.note || "").trim();
       const existing = state.carts[tid].find(c => c.key === key);
       if (existing) {
         existing.qty += it.qty;
         existing.sentQty = (Number(existing.sentQty) || 0) + it.qty;
+        if (cleanItemNote) {
+          existing.note = existing.note
+            ? (existing.note.includes(cleanItemNote) ? existing.note : existing.note + ", " + cleanItemNote)
+            : cleanItemNote;
+        }
       } else {
-        state.carts[tid].push({ ...it, key, note: it.note || "", sentQty: it.qty });
+        state.carts[tid].push({ ...it, key, note: cleanItemNote, sentQty: it.qty });
       }
     });
     if (ord.customerPhone && !meta.phone) meta.phone = ord.customerPhone;
-    if (ord.orderNote) meta.note = meta.note ? (meta.note + " | " + ord.orderNote) : ord.orderNote;
+    if (normOrd.orderNote) {
+      meta.lastQrNote = meta.lastQrNote
+        ? (meta.lastQrNote.includes(normOrd.orderNote) ? meta.lastQrNote : meta.lastQrNote + " | " + normOrd.orderNote)
+        : normOrd.orderNote;
+    }
 
     meta.kotCount = (Number(meta.kotCount) || 0) + 1;
     const isAddon = meta.kotCount > 1;
@@ -2752,8 +2797,8 @@ function acceptTableQROrders() {
       id: "QR-" + Date.now().toString().slice(-5) + "-" + idx + "-" + Math.floor(Math.random() * 90 + 10),
       qrKey: ord.qrKey, table: tid,
       isAddon: isAddon, kotSeq: meta.kotCount,
-      source: "QR Menu", customer: ord.customerName || "", orderNote: ord.orderNote || "",
-      status: "new", time: ord.time || new Date().toISOString(), items: ord.items || []
+      source: "QR Menu", customer: ord.customerName || "", orderNote: normOrd.orderNote,
+      status: "new", time: ord.time || new Date().toISOString(), items: normOrd.items
     };
     if (!Array.isArray(meta.kotHistory)) meta.kotHistory = [];
     meta.kotHistory.push(JSON.parse(JSON.stringify(kot)));

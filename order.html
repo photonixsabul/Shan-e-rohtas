@@ -800,11 +800,30 @@ input, select, textarea, button { font-size: 16px !important; }
 }
 .cart-line {
   display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 0;
+  border-bottom: 1px dashed rgba(201, 162, 39, 0.35);
+}
+.cart-line-top {
+  display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  padding: 11px 0;
-  border-bottom: 1px dashed rgba(201, 162, 39, 0.35);
+}
+.cart-item-note {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(201, 162, 39, 0.34);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text);
+  font-size: 13px !important;
+}
+.cart-item-note:focus {
+  outline: none;
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 2px rgba(91, 20, 34, 0.1);
 }
 .form-inp {
   width: 100%;
@@ -1124,7 +1143,7 @@ input, select, textarea, button { font-size: 16px !important; }
     </div>
     <input type="text" class="form-inp" id="cust-name" placeholder="Your Name (Optional)">
     <input type="tel" class="form-inp" id="cust-phone" placeholder="Mobile Number (Optional)">
-    <input type="text" class="form-inp" id="cust-note" placeholder="Special preferences (e.g. Boneless, Less Spicy, Sizzler)">
+    <input type="text" class="form-inp" id="cust-note" placeholder="Overall table note (Optional, e.g. Serve together)">
     <button class="place-btn" id="btn-submit-live" onclick="submitOrder()">Confirm &amp; Send to Kitchen</button>
     <button class="wa-btn" id="btn-submit-wa" onclick="sendWhatsAppOrder()" style="display:none;">Send Order via WhatsApp</button>
     <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:9px;">Pay comfortably at your table or counter after dining. Prices in INR.</p>
@@ -1461,7 +1480,7 @@ function addItem(itemId, varIdx) {
   const v = item.variants[varIdx];
   const key = `${itemId}_${v.label}`;
   if (cart[key]) cart[key].qty += 1;
-  else cart[key] = { key, itemId, name: item.name, variant: v.label, price: v.price, qty: 1 };
+  else cart[key] = { key, itemId, name: item.name, variant: v.label, price: v.price, qty: 1, note: "" };
   if (navigator.vibrate) navigator.vibrate(25);
   toast(`Added ${item.name} (${v.label})`);
   renderBestsellers();
@@ -1607,30 +1626,43 @@ function updateCartBar(animate) {
 function openCart() { renderCartDrawer(); document.getElementById("cart-modal").classList.add("open"); }
 function closeCart() { document.getElementById("cart-modal").classList.remove("open"); }
 
+function updateCartItemNote(key, val) {
+  if (cart[key]) cart[key].note = val;
+}
+
 function renderCartDrawer() {
   const items = Object.values(cart);
   if (!items.length) { closeCart(); return; }
   document.getElementById("sheet-total").textContent = "₹" + items.reduce((s, i) => s + i.qty * i.price, 0);
   document.getElementById("cart-lines").innerHTML = items.map(it => `
     <div class="cart-line">
-      <div><div style="font-size:14px;font-weight:700;">${escapeHtml(it.name)}</div><div style="font-size:12px;color:var(--muted);">${escapeHtml(it.variant)} | ₹${it.price} each</div></div>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div class="qty-ctrl"><button onclick="incItem('${it.key}', -1)">-</button><span>${it.qty}</span><button onclick="incItem('${it.key}', 1)">+</button></div>
-        <strong style="min-width:58px;text-align:right;font-size:13.5px;color:var(--maroon);">₹${it.price * it.qty}</strong>
+      <div class="cart-line-top">
+        <div><div style="font-size:14px;font-weight:700;">${escapeHtml(it.name)}</div><div style="font-size:12px;color:var(--muted);">${escapeHtml(it.variant)} | ₹${it.price} each</div></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="qty-ctrl"><button onclick="incItem('${escapeHtml(it.key)}', -1)">-</button><span>${it.qty}</span><button onclick="incItem('${escapeHtml(it.key)}', 1)">+</button></div>
+          <strong style="min-width:58px;text-align:right;font-size:13.5px;color:var(--maroon);">₹${it.price * it.qty}</strong>
+        </div>
       </div>
+      <input type="text" class="cart-item-note" placeholder="Dish note (Optional: Leg piece, Less spicy, Boneless)" value="${escapeHtml(it.note || '')}" oninput="updateCartItemNote('${escapeHtml(it.key)}', this.value)">
     </div>`).join("");
 }
 
 function submitOrder() {
-  const items = Object.values(cart);
+  const items = Object.values(cart).map(it => ({ ...it, note: String(it.note || "").trim() }));
   if (!items.length) return;
   unlockAudio();
   if (!fbDb) { sendWhatsAppOrder(); return; }
+  let generalNote = document.getElementById("cust-note").value.trim();
+  // If guest ordered 1 dish and typed preference in bottom box, attach directly to that dish
+  if (items.length === 1 && generalNote && !items[0].note) {
+    items[0].note = generalNote;
+    generalNote = "";
+  }
   const payload = {
     table: currentTable,
     customerName: document.getElementById("cust-name").value.trim(),
     customerPhone: document.getElementById("cust-phone").value.trim(),
-    orderNote: document.getElementById("cust-note").value.trim(),
+    orderNote: generalNote,
     items, total: items.reduce((s, i) => s + i.qty * i.price, 0),
     time: new Date().toISOString(), status: "new", accepted: false
   };
@@ -1649,7 +1681,9 @@ function submitOrder() {
   };
   ref.set(payload).then(() => {
     fbDb.ref("kds_orders/" + kotId).set(kdsPayload).catch(()=>{});
-    cart = {}; renderBestsellers(); renderMenu(true); updateCartBar(); closeCart();
+    cart = {};
+    document.getElementById("cust-note").value = "";
+    renderBestsellers(); renderMenu(true); updateCartBar(); closeCart();
     trackOrderStatus(ref.key, payload.total);
   }).catch(() => sendWhatsAppOrder());
 }
@@ -1787,7 +1821,7 @@ function sendWhatsAppOrder() {
   let msg = `*SHAN-E-ROHTAS TABLE ORDER*\n*${lbl}*\n`;
   if (name) msg += `Guest: ${name}\n`;
   msg += `------------------------\n`;
-  items.forEach(it => { msg += `${it.qty}x ${it.name} (${it.variant}) = Rs ${it.price * it.qty}\n`; });
+  items.forEach(it => { const n = String(it.note || "").trim(); msg += `${it.qty}x ${it.name} (${it.variant})${n ? " [Note: " + n + "]" : ""} = Rs ${it.price * it.qty}\n`; });
   msg += `------------------------\n*Total: Rs ${total}*\n`;
   if (note) msg += `Note: ${note}\n`;
   window.open(`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");

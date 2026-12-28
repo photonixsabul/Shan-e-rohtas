@@ -119,6 +119,16 @@ function formatItemVariant(name, variant) {
   if (n.toLowerCase().includes("(" + v.toLowerCase() + ")")) return n;
   return `${n} (${v})`;
 }
+function normalizeKotForDisplay(kot) {
+  const rawItems = (kot && Array.isArray(kot.items)) ? kot.items : [];
+  const items = rawItems.map(it => ({ ...it, note: String(it.note || "").trim() }));
+  let orderNote = String((kot && kot.orderNote) || "").trim();
+  if (items.length === 1 && orderNote && !items[0].note) {
+    items[0].note = orderNote;
+    orderNote = "";
+  }
+  return { items, orderNote };
+}
 
 function render() {
   const g = document.getElementById("grid");
@@ -161,8 +171,7 @@ function render() {
         </div>
         <div class="c-body">
           ${o.isAddon ? `<div class="addon-strip">ADD-ON / EXTRA ORDER (ONLY PREPARE THESE ITEMS)</div>` : ''}
-          ${(o.items || []).map(it => `<div class="c-item"><span class="c-qty">${o.isAddon ? '+' : ''}${it.qty}x</span>${esc(formatItemVariant(it.name, it.variant))}${it.note ? `<div class="c-note">Note: ${esc(it.note)}</div>` : ''}</div>`).join("")}
-          ${o.orderNote ? `<div class="c-note" style="font-size:14px;">SPECIAL NOTE: ${esc(o.orderNote)}</div>` : ''}
+          ${(() => { const n = normalizeKotForDisplay(o); return n.items.map(it => `<div class="c-item"><span class="c-qty">${o.isAddon ? '+' : ''}${it.qty}x</span>${esc(formatItemVariant(it.name, it.variant))}${it.note ? `<div class="c-note">* Note: ${esc(it.note)}</div>` : ''}</div>`).join("") + (n.orderNote ? `<div class="c-note" style="font-size:14px;">ORDER NOTE: ${esc(n.orderNote)}</div>` : ''); })()}
         </div>
         <div class="c-foot">
           <button class="act-btn act-${o.status}" onclick="advance('${esc(o.id)}', '${nextMap[o.status]}')">${btnTxt[o.status]}</button>

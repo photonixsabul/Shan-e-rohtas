@@ -269,6 +269,14 @@ button, input, select, textarea { font-family: inherit; }
 .kot-tag.partial { background: rgba(234,88,12,0.24); color: #fdba74; border: 1px solid rgba(251,146,60,0.5); }
 .kot-tag.sent { background: rgba(22,163,74,0.18); color: #86efac; border: 1px solid rgba(74,222,128,0.35); }
 .kds-addon-pill { display: inline-block; background: #f59e0b; color: #111; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.4px; }
+.kot-reprint-bar { display: none; align-items: center; gap: 5px; overflow-x: auto; padding: 3px 0 2px; scrollbar-width: none; }
+.kot-reprint-bar::-webkit-scrollbar { display: none; }
+.kot-reprint-bar.show { display: flex; }
+.kr-lbl { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+.kr-chip { padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.kr-chip:hover { border-color: var(--gold); color: var(--gold); }
+.kr-chip.addon { border-color: rgba(245,158,11,0.55); color: #fcd34d; background: rgba(217,119,6,0.14); }
+.kr-chip.all { border-color: rgba(212,175,55,0.45); color: var(--gold); }
 
 .bill-footer { flex-shrink: 0; border-top: 1px solid var(--border); padding: 8px 12px; background: #13161c; display: flex; flex-direction: column; gap: 6px; }
 .bill-controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -551,6 +559,8 @@ button, input, select, textarea { font-family: inherit; }
   .rc-table th.num, .rc-table td.num { text-align: right; }
   .rc-grand { font-size: 14px; font-weight: 800; }
   .rc-addon-banner { border: 2px solid #000; background: #000; color: #fff; font-size: 13.5px; font-weight: 900; text-align: center; padding: 3px 4px; margin: 3px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rc-round-head { border: 1px solid #000; font-size: 11.5px; font-weight: 800; padding: 2px 5px; margin: 6px 0 3px; display: flex; justify-content: space-between; }
+  .rc-round-head.addon { background: #000; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
 </head>
@@ -688,6 +698,8 @@ button, input, select, textarea { font-family: inherit; }
           <div class="tot-line" id="row-gst" style="display:none;"><span>GST</span><span id="tot-gst">Rs 0</span></div>
           <div class="tot-line grand"><span>Grand Total</span><span id="tot-grand">Rs 0</span></div>
         </div>
+
+        <div class="kot-reprint-bar" id="kot-reprint-bar"></div>
 
         <div class="action-grid">
           <button class="btn btn-kot" id="btn-send-kds" onclick="sendKOT(false)">Send to KDS</button>
@@ -961,10 +973,13 @@ function escapeHtml(s) {
 
 function getTableMeta(tid) {
   if (!state.tableMeta[tid]) {
-    state.tableMeta[tid] = { discount: 0, gst: "5", payment: "Cash", phone: "", note: "", kotCount: 0 };
+    state.tableMeta[tid] = { discount: 0, gst: "5", payment: "Cash", phone: "", note: "", kotCount: 0, kotHistory: [], sessionStart: null };
   }
   if (typeof state.tableMeta[tid].kotCount !== "number") {
     state.tableMeta[tid].kotCount = 0;
+  }
+  if (!Array.isArray(state.tableMeta[tid].kotHistory)) {
+    state.tableMeta[tid].kotHistory = [];
   }
   return state.tableMeta[tid];
 }
@@ -1251,8 +1266,26 @@ function transferTablePrompt() {
   });
   if (state.tableMeta[from]) {
     const tgtMeta = getTableMeta(target);
-    const mergedKotCount = (Number(tgtMeta.kotCount) || 0) + (Number(state.tableMeta[from].kotCount) || 0);
-    state.tableMeta[target] = Object.assign({}, tgtMeta, state.tableMeta[from], { kotCount: mergedKotCount });
+    const fromMeta = state.tableMeta[from];
+    const tgtHist = Array.isArray(tgtMeta.kotHistory) ? tgtMeta.kotHistory : [];
+    const fromHist = Array.isArray(fromMeta.kotHistory) ? fromMeta.kotHistory : [];
+    const baseSeq = tgtHist.length ? Math.max(...tgtHist.map(k => Number(k.kotSeq) || 0)) : (Number(tgtMeta.kotCount) || 0);
+    const shiftedHist = fromHist.map((k, i) => Object.assign({}, k, {
+      table: target,
+      kotSeq: baseSeq + i + 1,
+      isAddon: (baseSeq + i + 1) > 1
+    }));
+    const mergedHist = tgtHist.concat(shiftedHist);
+    const mergedKotCount = Math.max(
+      (Number(tgtMeta.kotCount) || 0) + (Number(fromMeta.kotCount) || 0),
+      mergedHist.length
+    );
+    const mergedStart = tgtMeta.sessionStart || fromMeta.sessionStart || null;
+    state.tableMeta[target] = Object.assign({}, tgtMeta, fromMeta, {
+      kotCount: mergedKotCount,
+      kotHistory: mergedHist,
+      sessionStart: mergedStart
+    });
     delete state.tableMeta[from];
   }
   delete state.carts[from];
@@ -1378,7 +1411,11 @@ function addToCart(itemId, varIdx) {
   }
   const v = item.variants[varIdx];
   const tid = state.activeTable;
-  if (!state.carts[tid]) state.carts[tid] = [];
+  if (!state.carts[tid]) {
+    state.carts[tid] = [];
+    const mStart = getTableMeta(tid);
+    if (!mStart.sessionStart) mStart.sessionStart = new Date().toISOString();
+  }
   const key = `${itemId}_${v.label}`;
   const existing = state.carts[tid].find(c => c.key === key);
   if (existing) existing.qty += 1;
@@ -1398,7 +1435,11 @@ function changeQty(idx, delta) {
   }
   if (cart.length === 0) {
     delete state.carts[tid];
-    if (state.tableMeta[tid]) state.tableMeta[tid].kotCount = 0;
+    if (state.tableMeta[tid]) {
+      state.tableMeta[tid].kotCount = 0;
+      state.tableMeta[tid].kotHistory = [];
+      state.tableMeta[tid].sessionStart = null;
+    }
   }
   persistLocal(); renderTables(); renderBill();
 }
@@ -1426,6 +1467,59 @@ function getPendingKOTItems(tid) {
     }
   });
   return { pending, totalPendingQty, totalSentQty };
+}
+
+function getTableKotHistory(tid) {
+  const meta = getTableMeta(tid);
+  if (Array.isArray(meta.kotHistory) && meta.kotHistory.length > 0) {
+    return meta.kotHistory
+      .filter(k => k && !k.cancelled && Array.isArray(k.items) && k.items.length > 0)
+      .slice()
+      .sort((a, b) => (Number(a.kotSeq) || 0) - (Number(b.kotSeq) || 0) || (a.time || "").localeCompare(b.time || ""));
+  }
+  // Fallback for active table orders started before v30 update
+  return state.kdsOrders
+    .filter(o => o && o.table === tid && o.status !== "cancelled" && o.status !== "served" && Array.isArray(o.items) && o.items.length > 0)
+    .slice()
+    .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+}
+
+function reprintLastKOT(tid) {
+  const t = tid || state.activeTable;
+  const hist = getTableKotHistory(t);
+  if (hist.length > 0) {
+    const last = hist[hist.length - 1];
+    printKOT(Object.assign({}, last, { isReprint: true }));
+    toast(last.isAddon ? `Reprinting Add-on KOT #${last.kotSeq || hist.length} only` : `Reprinting KOT #${last.kotSeq || 1} only`);
+    return;
+  }
+  reprintAllRoundsSeparated(t);
+}
+
+function reprintKotRoundByIndex(tid, idx) {
+  const hist = getTableKotHistory(tid);
+  const kot = hist[idx];
+  if (!kot) { toast("KOT round not found"); return; }
+  printKOT(Object.assign({}, kot, { isReprint: true }));
+  toast(kot.isAddon ? `Reprinting Add-on KOT #${kot.kotSeq || idx + 1} only` : `Reprinting KOT #${kot.kotSeq || 1} only`);
+}
+
+function reprintAllRoundsSeparated(tid) {
+  const t = tid || state.activeTable;
+  const hist = getTableKotHistory(t);
+  const items = state.carts[t] || [];
+  if (!hist.length && !items.length) { toast("No KOT items found to reprint"); return; }
+  const area = document.getElementById("print-area");
+  const buildRounds = (copyLabel) => buildSeparatedRoundsHtml(t, hist, items, copyLabel);
+  if (state.settings && state.settings.dualKotCopy) {
+    area.innerHTML = buildRounds("KITCHEN COPY") +
+      '<div style="border-top:2px dotted #000;margin:14px 0;text-align:center;font-size:9px;">--- TEAR HERE ---</div>' +
+      buildRounds("COUNTER COPY");
+  } else {
+    area.innerHTML = buildRounds("KITCHEN COPY");
+  }
+  triggerThermalPrint();
+  toast("Printing all KOT rounds separately (not mixed)");
 }
 
 function updateNote(idx, val) {
@@ -1538,9 +1632,11 @@ function renderBill() {
 
   const btnSend = document.getElementById("btn-send-kds");
   const btnPrint = document.getElementById("btn-print-kot");
+  const hist = getTableKotHistory(tid);
+  const { totalPendingQty, totalSentQty } = getPendingKOTItems(tid);
+  const hasPreviousKot = (Number(meta.kotCount) || 0) > 0 || totalSentQty > 0 || hist.length > 0;
+
   if (btnSend && btnPrint) {
-    const { totalPendingQty, totalSentQty } = getPendingKOTItems(tid);
-    const hasPreviousKot = (Number(meta.kotCount) || 0) > 0 || totalSentQty > 0;
     if (!items.length) {
       btnSend.textContent = "Send to KDS";
       btnPrint.textContent = "Print KOT (80mm)";
@@ -1553,8 +1649,36 @@ function renderBill() {
         btnPrint.textContent = `Print KOT (${totalPendingQty})`;
       }
     } else {
-      btnSend.textContent = "All Sent to Kitchen";
-      btnPrint.textContent = "Reprint Full KOT";
+      const lastKot = hist.length ? hist[hist.length - 1] : null;
+      const lastSeq = lastKot ? (lastKot.kotSeq || hist.length) : (Number(meta.kotCount) || 1);
+      btnSend.textContent = `All Sent (KOT #${lastSeq})`;
+      if (lastKot && lastKot.isAddon) {
+        btnPrint.textContent = `Reprint Add-on #${lastSeq}`;
+      } else {
+        btnPrint.textContent = `Reprint KOT #${lastSeq}`;
+      }
+    }
+  }
+
+  const reprintBar = document.getElementById("kot-reprint-bar");
+  if (reprintBar) {
+    if (hist.length > 0) {
+      reprintBar.classList.add("show");
+      const chips = hist.map((k, idx) => {
+        const seq = k.kotSeq || (idx + 1);
+        const lbl = k.isAddon ? `Add-on #${seq}` : `KOT #${seq}`;
+        return `<button type="button" class="kr-chip ${k.isAddon ? 'addon' : ''}" onclick="reprintKotRoundByIndex('${escapeHtml(tid)}', ${idx})">${lbl}</button>`;
+      }).join("");
+      const allBtn = hist.length > 1
+        ? `<button type="button" class="kr-chip all" onclick="reprintAllRoundsSeparated('${escapeHtml(tid)}')">All (Separate)</button>`
+        : "";
+      reprintBar.innerHTML = `<span class="kr-lbl">Reprint:</span>${chips}${allBtn}`;
+    } else if (totalSentQty > 0) {
+      reprintBar.classList.add("show");
+      reprintBar.innerHTML = `<span class="kr-lbl">Reprint:</span><button type="button" class="kr-chip all" onclick="reprintAllRoundsSeparated('${escapeHtml(tid)}')">Sent / New (Separate)</button>`;
+    } else {
+      reprintBar.classList.remove("show");
+      reprintBar.innerHTML = "";
     }
   }
 }
@@ -1585,24 +1709,19 @@ function sendKOT(shouldPrint) {
 
   if (!pending.length) {
     if (shouldPrint) {
-      if (confirm(`Is table (${tid}) ke sabhi items pehle hi Kitchen mein ja chuke hain.\nKya aap poora Full KOT dubara reprint karna chahte hain?`)) {
-        const reprintKot = {
-          id: "REPRINT-" + Date.now().toString().slice(-4),
-          table: tid, source: "POS", status: "new",
-          isReprint: true, isAddon: false, kotSeq: Number(meta.kotCount) || 1,
-          orderNote: meta.note || "",
-          time: new Date().toISOString(),
-          items: JSON.parse(JSON.stringify(items))
-        };
-        printKOT(reprintKot);
-      }
+      reprintLastKOT(tid);
     } else {
-      toast("Sabhi items pehle hi Kitchen mein bheje ja chuke hain! Naya item add karein.");
+      toast("Sabhi items bhej diye gaye! Slip ke liye right Reprint button ya upar ke KOT chips dabayein.");
     }
     return;
   }
 
-  const prevCount = Number(meta.kotCount) || (totalSentQty > 0 ? 1 : 0);
+  const existingHist = getTableKotHistory(tid);
+  const prevCount = Math.max(
+    Number(meta.kotCount) || 0,
+    existingHist.length ? Math.max(...existingHist.map(k => Number(k.kotSeq) || 0), existingHist.length) : 0,
+    totalSentQty > 0 ? 1 : 0
+  );
   meta.kotCount = prevCount + 1;
   const isAddon = meta.kotCount > 1;
 
@@ -1614,6 +1733,13 @@ function sendKOT(shouldPrint) {
     time: new Date().toISOString(),
     items: JSON.parse(JSON.stringify(pending))
   };
+
+  // Snapshot into per-table KOT round history (prevents mixing on reprint!)
+  if (!Array.isArray(meta.kotHistory)) meta.kotHistory = [];
+  if (!meta.kotHistory.length && existingHist.length) {
+    meta.kotHistory = existingHist.map(k => JSON.parse(JSON.stringify(k)));
+  }
+  meta.kotHistory.push(JSON.parse(JSON.stringify(kot)));
 
   // Mark all current cart quantities as sent so future KOTs only print extra/new items
   items.forEach(it => {
@@ -1703,6 +1829,11 @@ function confirmCancelKOT() {
     items: JSON.parse(JSON.stringify(o.items || []))
   });
 
+  if (state.tableMeta[o.table] && Array.isArray(state.tableMeta[o.table].kotHistory)) {
+    const hItem = state.tableMeta[o.table].kotHistory.find(k => k.id === o.id);
+    if (hItem) hItem.cancelled = true;
+  }
+
   if (removeFromBill && state.carts[o.table]) {
     (o.items || []).forEach(cit => {
       const key = cit.key || `${cit.itemId}_${cit.variant}`;
@@ -1713,7 +1844,14 @@ function confirmCancelKOT() {
       }
     });
     state.carts[o.table] = state.carts[o.table].filter(c => c.qty > 0);
-    if (state.carts[o.table].length === 0) delete state.carts[o.table];
+    if (state.carts[o.table].length === 0) {
+      delete state.carts[o.table];
+      if (state.tableMeta[o.table]) {
+        state.tableMeta[o.table].kotCount = 0;
+        state.tableMeta[o.table].kotHistory = [];
+        state.tableMeta[o.table].sessionStart = null;
+      }
+    }
   }
 
   persistLocal(true);
@@ -1866,7 +2004,7 @@ function clearServedKDS() {
 
 function printKOTById(id) {
   const o = state.kdsOrders.find(x => x.id === id);
-  if (o) printKOT(o);
+  if (o) printKOT(Object.assign({}, o, { isReprint: true }));
 }
 
 function triggerThermalPrint() {
@@ -1886,18 +2024,24 @@ function formatItemVariant(name, variant) {
 
 function buildSingleKOTHtml(kot, copyLabel) {
   const dt = new Date(kot.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-  const headerHtml = kot.isReprint
-    ? `<div class="rc-addon-banner">REPRINT - FULL KOT</div>`
-    : (kot.isAddon
-      ? `<div class="rc-addon-banner">*** ADD-ON KOT #${kot.kotSeq || 2} ***</div><div class="rc-center rc-bold" style="font-size:10.5px;">EXTRA ITEMS ONLY (DO NOT REPEAT OLD)</div>`
-      : `<div class="rc-center rc-title">KITCHEN ORDER (KOT${kot.kotSeq ? " #" + kot.kotSeq : ""})</div>`);
+  const seqLabel = kot.kotSeq ? ` #${kot.kotSeq}` : "";
+  let headerHtml = "";
+  if (kot.isReprint && kot.isAddon) {
+    headerHtml = `<div class="rc-addon-banner">*** ADD-ON KOT${seqLabel} (REPRINT) ***</div><div class="rc-center rc-bold" style="font-size:10px;">DUPLICATE SLIP - EXTRA ITEMS ONLY</div>`;
+  } else if (kot.isReprint && !kot.isAddon) {
+    headerHtml = `<div class="rc-addon-banner">KOT${seqLabel} (REPRINT)</div><div class="rc-center rc-bold" style="font-size:10px;">DUPLICATE SLIP - DO NOT RE-COOK</div>`;
+  } else if (kot.isAddon) {
+    headerHtml = `<div class="rc-addon-banner">*** ADD-ON KOT${seqLabel || " #2"} ***</div><div class="rc-center rc-bold" style="font-size:10.5px;">EXTRA ITEMS ONLY (DO NOT REPEAT OLD)</div>`;
+  } else {
+    headerHtml = `<div class="rc-center rc-title">KITCHEN ORDER (KOT${seqLabel})</div>`;
+  }
   return `
     <div class="rc-center rc-bold" style="font-size:11px;border:1px solid #000;padding:2px 4px;margin-bottom:3px;">${escapeHtml(copyLabel)}</div>
     ${headerHtml}
     <div class="rc-center rc-bold">${escapeHtml(state.settings.name)}</div>
     <div class="rc-hr"></div>
     <div class="rc-row rc-bold" style="font-size:16px;"><span>${escapeHtml(getTableInfo(kot.table).label)}</span><span>${dt}</span></div>
-    <div class="rc-row"><span>ID: ${kot.id}</span><span>Src: ${kot.source || 'POS'}</span></div>
+    <div class="rc-row"><span>ID: ${escapeHtml(kot.id)}</span><span>Src: ${escapeHtml(kot.source || 'POS')}</span></div>
     <div class="rc-hr"></div>
     <table class="rc-table">
       <thead><tr><th>QTY</th><th>${kot.isAddon ? "NEW / EXTRA ITEM" : "ITEM"}</th></tr></thead>
@@ -1906,6 +2050,51 @@ function buildSingleKOTHtml(kot, copyLabel) {
       </tbody>
     </table>
     ${kot.orderNote ? `<div class="rc-hr"></div><div class="rc-bold">NOTE: ${escapeHtml(kot.orderNote)}</div>` : ''}
+    <div class="rc-hr"></div>
+    <div class="rc-center">--- ${escapeHtml(copyLabel)} ---</div>
+  `;
+}
+
+function buildSeparatedRoundsHtml(tid, hist, cartItems, copyLabel) {
+  const nowStr = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  let bodyHtml = "";
+  if (hist && hist.length > 0) {
+    bodyHtml = hist.map((k, idx) => {
+      const seq = k.kotSeq || (idx + 1);
+      const tStr = new Date(k.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      const title = k.isAddon ? `ADD-ON KOT #${seq} (EXTRA)` : `FIRST ORDER (KOT #${seq})`;
+      return `
+        <div class="rc-round-head ${k.isAddon ? 'addon' : ''}"><span>${title}</span><span>${tStr}</span></div>
+        <table class="rc-table">
+          <tbody>
+            ${(k.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:12.5px;">${k.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:400;">* ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
+          </tbody>
+        </table>`;
+    }).join("");
+  } else {
+    const sentRows = [];
+    const newRows = [];
+    (cartItems || []).forEach(it => {
+      const sent = Math.min(it.qty, Math.max(0, Number(it.sentQty) || 0));
+      const diff = Math.max(0, it.qty - sent);
+      if (sent > 0) sentRows.push(Object.assign({}, it, { qty: sent }));
+      if (diff > 0) newRows.push(Object.assign({}, it, { qty: diff }));
+    });
+    if (sentRows.length) {
+      bodyHtml += `<div class="rc-round-head"><span>ALREADY SENT (OLD)</span><span>CHECK</span></div><table class="rc-table"><tbody>${sentRows.map(it => `<tr><td class="rc-bold" style="width:18%;">${it.qty}x</td><td class="rc-bold">${escapeHtml(formatItemVariant(it.name, it.variant))}</td></tr>`).join("")}</tbody></table>`;
+    }
+    if (newRows.length) {
+      bodyHtml += `<div class="rc-round-head addon"><span>NEW / ADD-ON ITEMS</span><span>EXTRA</span></div><table class="rc-table"><tbody>${newRows.map(it => `<tr><td class="rc-bold" style="width:18%;">+${it.qty}x</td><td class="rc-bold">${escapeHtml(formatItemVariant(it.name, it.variant))}</td></tr>`).join("")}</tbody></table>`;
+    }
+  }
+  return `
+    <div class="rc-center rc-bold" style="font-size:11px;border:1px solid #000;padding:2px 4px;margin-bottom:3px;">${escapeHtml(copyLabel)}</div>
+    <div class="rc-addon-banner">TABLE KOT SUMMARY (SEPARATE)</div>
+    <div class="rc-center rc-bold" style="font-size:10px;">DUPLICATE CHECK - DO NOT RE-COOK</div>
+    <div class="rc-center rc-bold">${escapeHtml(state.settings.name)}</div>
+    <div class="rc-hr"></div>
+    <div class="rc-row rc-bold" style="font-size:16px;"><span>${escapeHtml(getTableInfo(tid).label)}</span><span>${nowStr}</span></div>
+    ${bodyHtml}
     <div class="rc-hr"></div>
     <div class="rc-center">--- ${escapeHtml(copyLabel)} ---</div>
   `;
@@ -2541,6 +2730,7 @@ function acceptTableQROrders() {
   if (!list.length) return;
   if (!state.carts[tid]) state.carts[tid] = [];
   const meta = getTableMeta(tid);
+  if (!meta.sessionStart) meta.sessionStart = new Date().toISOString();
 
   list.forEach((ord, idx) => {
     (ord.items || []).forEach(it => {
@@ -2565,6 +2755,8 @@ function acceptTableQROrders() {
       source: "QR Menu", customer: ord.customerName || "", orderNote: ord.orderNote || "",
       status: "new", time: ord.time || new Date().toISOString(), items: ord.items || []
     };
+    if (!Array.isArray(meta.kotHistory)) meta.kotHistory = [];
+    meta.kotHistory.push(JSON.parse(JSON.stringify(kot)));
     state.kdsOrders.unshift(kot);
     if (fbDb) {
       fbDb.ref("kds_orders/" + kot.id).set(kot).catch(()=>{});

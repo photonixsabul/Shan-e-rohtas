@@ -43,6 +43,8 @@ main { padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, mi
 .c-item.strike { text-decoration: line-through; opacity: 0.8; color: #fecaca; }
 .c-qty { display: inline-block; background: #6e1628; color: #f5d77f; padding: 2px 8px; border-radius: 6px; margin-right: 8px; font-size: 15px; }
 .c-note { font-size: 13px; color: #fcd34d; margin-top: 4px; font-weight: 600; }
+.addon-badge { display: inline-block; background: #f59e0b; color: #111; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+.addon-strip { background: rgba(245,158,11,0.18); border: 1px solid #f59e0b; color: #fde68a; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; text-align: center; letter-spacing: 0.4px; }
 .cancel-banner {
   background: #dc2626; color: #fff; padding: 9px 12px; border-radius: 9px;
   font-size: 14px; font-weight: 800; text-align: center; letter-spacing: 0.4px;
@@ -109,6 +111,14 @@ function cancelAlarm() {
 
 function toggleSnd() { sndOn = !sndOn; document.getElementById("snd-btn").textContent = "Bell: " + (sndOn ? "ON" : "OFF"); if (sndOn) bell(); }
 function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function formatItemVariant(name, variant) {
+  const n = String(name || "").trim();
+  const v = String(variant || "").trim();
+  if (!v) return n;
+  if (/^1\s*(pc|pcs|piece|bottle)$/i.test(v)) return n;
+  if (n.toLowerCase().includes("(" + v.toLowerCase() + ")")) return n;
+  return `${n} (${v})`;
+}
 
 function render() {
   const g = document.getElementById("grid");
@@ -136,7 +146,7 @@ function render() {
           <div class="c-body">
             <div class="cancel-banner">ORDER CANCELLED | STOP COOKING</div>
             <div class="c-note" style="color:#fecaca;">Reason: ${esc(o.cancelReason || 'Cancelled by Counter')}</div>
-            ${(o.items || []).map(it => `<div class="c-item strike"><span class="c-qty">${it.qty}x</span>${esc(it.name)} <span style="font-size:13px;">(${esc(it.variant)})</span></div>`).join("")}
+            ${(o.items || []).map(it => `<div class="c-item strike"><span class="c-qty">${it.qty}x</span>${esc(formatItemVariant(it.name, it.variant))}</div>`).join("")}
           </div>
           <div class="c-foot">
             <button class="act-btn act-cancelled" onclick="dismissCancel('${esc(o.id)}')">Acknowledge & Dismiss</button>
@@ -146,11 +156,12 @@ function render() {
     return `
       <div class="card ${o.status}">
         <div class="c-head">
-          <div><div class="c-table">${esc(lbl)}</div><div class="c-time">${esc(o.id)} | ${esc(o.source || 'POS')}</div></div>
+          <div><div class="c-table">${esc(lbl)}${o.isAddon ? `<span class="addon-badge">ADD-ON #${o.kotSeq || 2}</span>` : ''}</div><div class="c-time">${esc(o.id)} | ${esc(o.source || 'POS')}</div></div>
           <div style="text-align:right;"><div style="font-size:18px;font-weight:800;color:${mins>=15?'#f87171':'#d4af37'};">${mins} min</div><div style="font-size:11px;text-transform:uppercase;">${o.status}</div></div>
         </div>
         <div class="c-body">
-          ${(o.items || []).map(it => `<div class="c-item"><span class="c-qty">${it.qty}x</span>${esc(it.name)} <span style="color:#d4af37;font-size:13px;">(${esc(it.variant)})</span>${it.note ? `<div class="c-note">Note: ${esc(it.note)}</div>` : ''}</div>`).join("")}
+          ${o.isAddon ? `<div class="addon-strip">ADD-ON / EXTRA ORDER (ONLY PREPARE THESE ITEMS)</div>` : ''}
+          ${(o.items || []).map(it => `<div class="c-item"><span class="c-qty">${o.isAddon ? '+' : ''}${it.qty}x</span>${esc(formatItemVariant(it.name, it.variant))}${it.note ? `<div class="c-note">Note: ${esc(it.note)}</div>` : ''}</div>`).join("")}
           ${o.orderNote ? `<div class="c-note" style="font-size:14px;">SPECIAL NOTE: ${esc(o.orderNote)}</div>` : ''}
         </div>
         <div class="c-foot">

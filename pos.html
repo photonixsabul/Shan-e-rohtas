@@ -264,6 +264,11 @@ button, input, select, textarea { font-family: inherit; }
 .qty-btn { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 800; cursor: pointer; }
 .qty-val { font-size: 13px; font-weight: 800; min-width: 18px; text-align: center; }
 .note-input { flex: 1; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 11px; }
+.kot-tag { display: inline-block; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-left: 5px; vertical-align: middle; letter-spacing: 0.3px; }
+.kot-tag.new { background: rgba(217,119,6,0.22); color: #fbbf24; border: 1px solid rgba(251,191,36,0.45); }
+.kot-tag.partial { background: rgba(234,88,12,0.24); color: #fdba74; border: 1px solid rgba(251,146,60,0.5); }
+.kot-tag.sent { background: rgba(22,163,74,0.18); color: #86efac; border: 1px solid rgba(74,222,128,0.35); }
+.kds-addon-pill { display: inline-block; background: #f59e0b; color: #111; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.4px; }
 
 .bill-footer { flex-shrink: 0; border-top: 1px solid var(--border); padding: 8px 12px; background: #13161c; display: flex; flex-direction: column; gap: 6px; }
 .bill-controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -545,6 +550,7 @@ button, input, select, textarea { font-family: inherit; }
   .rc-table th, .rc-table td { font-size: 11px; padding: 2px 0; text-align: left; vertical-align: top; }
   .rc-table th.num, .rc-table td.num { text-align: right; }
   .rc-grand { font-size: 14px; font-weight: 800; }
+  .rc-addon-banner { border: 2px solid #000; background: #000; color: #fff; font-size: 13.5px; font-weight: 900; text-align: center; padding: 3px 4px; margin: 3px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
 </head>
@@ -684,8 +690,8 @@ button, input, select, textarea { font-family: inherit; }
         </div>
 
         <div class="action-grid">
-          <button class="btn btn-kot" onclick="sendKOT(false)">Send to KDS</button>
-          <button class="btn btn-print" onclick="sendKOT(true)">Print KOT (80mm)</button>
+          <button class="btn btn-kot" id="btn-send-kds" onclick="sendKOT(false)">Send to KDS</button>
+          <button class="btn btn-print" id="btn-print-kot" onclick="sendKOT(true)">Print KOT (80mm)</button>
           <button class="btn btn-print" style="grid-column:span 2;" onclick="printBill(false)">Print Check / Bill (Without Clearing)</button>
           <button class="btn btn-settle" onclick="settleBill()">Settle, Print & Clear Table</button>
         </div>
@@ -955,7 +961,10 @@ function escapeHtml(s) {
 
 function getTableMeta(tid) {
   if (!state.tableMeta[tid]) {
-    state.tableMeta[tid] = { discount: 0, gst: "5", payment: "Cash", phone: "", note: "" };
+    state.tableMeta[tid] = { discount: 0, gst: "5", payment: "Cash", phone: "", note: "", kotCount: 0 };
+  }
+  if (typeof state.tableMeta[tid].kotCount !== "number") {
+    state.tableMeta[tid].kotCount = 0;
   }
   return state.tableMeta[tid];
 }
@@ -1233,10 +1242,17 @@ function transferTablePrompt() {
   if (!state.carts[target]) state.carts[target] = [];
   state.carts[from].forEach(it => {
     const ex = state.carts[target].find(c => c.key === it.key);
-    if (ex) ex.qty += it.qty; else state.carts[target].push(it);
+    if (ex) {
+      ex.qty += it.qty;
+      ex.sentQty = (Number(ex.sentQty) || 0) + (Number(it.sentQty) || 0);
+    } else {
+      state.carts[target].push(it);
+    }
   });
   if (state.tableMeta[from]) {
-    state.tableMeta[target] = Object.assign({}, getTableMeta(target), state.tableMeta[from]);
+    const tgtMeta = getTableMeta(target);
+    const mergedKotCount = (Number(tgtMeta.kotCount) || 0) + (Number(state.tableMeta[from].kotCount) || 0);
+    state.tableMeta[target] = Object.assign({}, tgtMeta, state.tableMeta[from], { kotCount: mergedKotCount });
     delete state.tableMeta[from];
   }
   delete state.carts[from];
@@ -1366,7 +1382,7 @@ function addToCart(itemId, varIdx) {
   const key = `${itemId}_${v.label}`;
   const existing = state.carts[tid].find(c => c.key === key);
   if (existing) existing.qty += 1;
-  else state.carts[tid].push({ key, itemId, name: item.name, variant: v.label, price: v.price, qty: 1, note: "" });
+  else state.carts[tid].push({ key, itemId, name: item.name, variant: v.label, price: v.price, qty: 1, sentQty: 0, note: "" });
   persistLocal(); renderTables(); renderBill();
 }
 
@@ -1375,9 +1391,41 @@ function changeQty(idx, delta) {
   const cart = state.carts[tid] || [];
   if (!cart[idx]) return;
   cart[idx].qty += delta;
-  if (cart[idx].qty <= 0) cart.splice(idx, 1);
-  if (cart.length === 0) delete state.carts[tid];
+  if (cart[idx].qty <= 0) {
+    cart.splice(idx, 1);
+  } else {
+    cart[idx].sentQty = Math.min(Number(cart[idx].sentQty) || 0, cart[idx].qty);
+  }
+  if (cart.length === 0) {
+    delete state.carts[tid];
+    if (state.tableMeta[tid]) state.tableMeta[tid].kotCount = 0;
+  }
   persistLocal(); renderTables(); renderBill();
+}
+
+function getPendingKOTItems(tid) {
+  const items = state.carts[tid] || [];
+  const pending = [];
+  let totalPendingQty = 0;
+  let totalSentQty = 0;
+  items.forEach(it => {
+    const sent = Math.max(0, Number(it.sentQty) || 0);
+    totalSentQty += Math.min(sent, it.qty);
+    const diff = it.qty - sent;
+    if (diff > 0) {
+      pending.push({
+        key: it.key,
+        itemId: it.itemId,
+        name: it.name,
+        variant: it.variant,
+        price: it.price,
+        qty: diff,
+        note: it.note || ""
+      });
+      totalPendingQty += diff;
+    }
+  });
+  return { pending, totalPendingQty, totalSentQty };
 }
 
 function updateNote(idx, val) {
@@ -1440,12 +1488,20 @@ function renderBill() {
   if (!items.length) {
     container.innerHTML = `<div class="empty-cart">No items added to ${getTableInfo(tid).label}.<br>Tap any dish from the menu to start billing.</div>`;
   } else {
-    container.innerHTML = items.map((it, idx) => `
+    container.innerHTML = items.map((it, idx) => {
+      const sent = Math.max(0, Number(it.sentQty) || 0);
+      const addQty = Math.max(0, it.qty - sent);
+      const statusBadge = sent === 0
+        ? `<span class="kot-tag new">NEW</span>`
+        : (addQty > 0
+          ? `<span class="kot-tag partial">Sent ${sent} | +${addQty} NEW</span>`
+          : `<span class="kot-tag sent">Sent &#10003;</span>`);
+      return `
       <div class="cart-row">
         <div class="cart-row-top">
           <div>
             <div class="cart-item-name">${escapeHtml(it.name)}</div>
-            <div class="cart-item-var">${escapeHtml(it.variant)} @ Rs ${it.price}</div>
+            <div class="cart-item-var">${escapeHtml(it.variant)} @ Rs ${it.price}${statusBadge}</div>
           </div>
           <div class="cart-item-amt">Rs ${it.price * it.qty}</div>
         </div>
@@ -1457,7 +1513,8 @@ function renderBill() {
           </div>
           <input type="text" class="note-input" placeholder="Note (Boneless / Sizzler / Mild)" value="${escapeHtml(it.note || '')}" oninput="updateNote(${idx}, this.value)">
         </div>
-      </div>`).join("");
+      </div>`;
+    }).join("");
   }
 
   const t = calculateTotals(items, tid);
@@ -1477,6 +1534,28 @@ function renderBill() {
     mbbSub.textContent = items.length
       ? `Total Rs ${t.grand} | ${items.map(i => `${i.qty}x ${i.name}`).join(", ")}`
       : "Tap to view bill, KOT & settle";
+  }
+
+  const btnSend = document.getElementById("btn-send-kds");
+  const btnPrint = document.getElementById("btn-print-kot");
+  if (btnSend && btnPrint) {
+    const { totalPendingQty, totalSentQty } = getPendingKOTItems(tid);
+    const hasPreviousKot = (Number(meta.kotCount) || 0) > 0 || totalSentQty > 0;
+    if (!items.length) {
+      btnSend.textContent = "Send to KDS";
+      btnPrint.textContent = "Print KOT (80mm)";
+    } else if (totalPendingQty > 0) {
+      if (hasPreviousKot) {
+        btnSend.textContent = `Send Add-on (${totalPendingQty})`;
+        btnPrint.textContent = `Print Add-on KOT (${totalPendingQty})`;
+      } else {
+        btnSend.textContent = `Send to KDS (${totalPendingQty})`;
+        btnPrint.textContent = `Print KOT (${totalPendingQty})`;
+      }
+    } else {
+      btnSend.textContent = "All Sent to Kitchen";
+      btnPrint.textContent = "Reprint Full KOT";
+    }
   }
 }
 
@@ -1502,17 +1581,53 @@ function sendKOT(shouldPrint) {
   const items = state.carts[tid] || [];
   if (!items.length) { toast("Add items first!"); return; }
   const meta = getTableMeta(tid);
+  const { pending, totalPendingQty, totalSentQty } = getPendingKOTItems(tid);
+
+  if (!pending.length) {
+    if (shouldPrint) {
+      if (confirm(`Is table (${tid}) ke sabhi items pehle hi Kitchen mein ja chuke hain.\nKya aap poora Full KOT dubara reprint karna chahte hain?`)) {
+        const reprintKot = {
+          id: "REPRINT-" + Date.now().toString().slice(-4),
+          table: tid, source: "POS", status: "new",
+          isReprint: true, isAddon: false, kotSeq: Number(meta.kotCount) || 1,
+          orderNote: meta.note || "",
+          time: new Date().toISOString(),
+          items: JSON.parse(JSON.stringify(items))
+        };
+        printKOT(reprintKot);
+      }
+    } else {
+      toast("Sabhi items pehle hi Kitchen mein bheje ja chuke hain! Naya item add karein.");
+    }
+    return;
+  }
+
+  const prevCount = Number(meta.kotCount) || (totalSentQty > 0 ? 1 : 0);
+  meta.kotCount = prevCount + 1;
+  const isAddon = meta.kotCount > 1;
+
   const kot = {
     id: "KOT-" + Date.now().toString().slice(-5) + "-" + Math.floor(Math.random() * 90 + 10),
     table: tid, source: "POS", status: "new",
+    isAddon: isAddon, kotSeq: meta.kotCount,
     orderNote: meta.note || "",
-    time: new Date().toISOString(), items: JSON.parse(JSON.stringify(items))
+    time: new Date().toISOString(),
+    items: JSON.parse(JSON.stringify(pending))
   };
+
+  // Mark all current cart quantities as sent so future KOTs only print extra/new items
+  items.forEach(it => {
+    it.sentQty = Math.max(Number(it.sentQty) || 0, it.qty);
+  });
+
   state.kdsOrders.unshift(kot);
   persistLocal(true); updateKDSBadge();
   if (fbDb) fbDb.ref("kds_orders/" + kot.id).set(kot).catch(()=>{});
   renderBill();
-  toast(`KOT sent to Kitchen for ${tid}`);
+  toast(isAddon
+    ? `Add-on KOT #${meta.kotCount} sent for ${tid} (${totalPendingQty} extra item${totalPendingQty > 1 ? "s" : ""})`
+    : `KOT #${meta.kotCount} sent to Kitchen for ${tid}`
+  );
   if (shouldPrint) printKOT(kot);
 }
 
@@ -1594,6 +1709,7 @@ function confirmCancelKOT() {
       const match = state.carts[o.table].find(c => c.key === key);
       if (match) {
         match.qty -= cit.qty;
+        match.sentQty = Math.max(0, (Number(match.sentQty) || 0) - cit.qty);
       }
     });
     state.carts[o.table] = state.carts[o.table].filter(c => c.qty > 0);
@@ -1708,7 +1824,7 @@ function renderKDS() {
       <div class="kds-card status-${o.status}">
         <div class="kds-head">
           <div>
-            <div class="kds-table">${escapeHtml(getTableInfo(o.table).label)}</div>
+            <div class="kds-table">${escapeHtml(getTableInfo(o.table).label)}${o.isAddon ? `<span class="kds-addon-pill">ADD-ON #${o.kotSeq || 2}</span>` : ''}</div>
             <div style="font-size:11px;color:var(--muted);">${escapeHtml(o.id)} | ${escapeHtml(o.source || 'POS')} | ${mins}m ago${o.customer ? ' | ' + escapeHtml(o.customer) : ''}</div>
           </div>
           <span class="kds-badge ${o.status}">${o.status}</span>
@@ -1770,18 +1886,23 @@ function formatItemVariant(name, variant) {
 
 function buildSingleKOTHtml(kot, copyLabel) {
   const dt = new Date(kot.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  const headerHtml = kot.isReprint
+    ? `<div class="rc-addon-banner">REPRINT - FULL KOT</div>`
+    : (kot.isAddon
+      ? `<div class="rc-addon-banner">*** ADD-ON KOT #${kot.kotSeq || 2} ***</div><div class="rc-center rc-bold" style="font-size:10.5px;">EXTRA ITEMS ONLY (DO NOT REPEAT OLD)</div>`
+      : `<div class="rc-center rc-title">KITCHEN ORDER (KOT${kot.kotSeq ? " #" + kot.kotSeq : ""})</div>`);
   return `
     <div class="rc-center rc-bold" style="font-size:11px;border:1px solid #000;padding:2px 4px;margin-bottom:3px;">${escapeHtml(copyLabel)}</div>
-    <div class="rc-center rc-title">KITCHEN ORDER (KOT)</div>
+    ${headerHtml}
     <div class="rc-center rc-bold">${escapeHtml(state.settings.name)}</div>
     <div class="rc-hr"></div>
     <div class="rc-row rc-bold" style="font-size:16px;"><span>${escapeHtml(getTableInfo(kot.table).label)}</span><span>${dt}</span></div>
     <div class="rc-row"><span>ID: ${kot.id}</span><span>Src: ${kot.source || 'POS'}</span></div>
     <div class="rc-hr"></div>
     <table class="rc-table">
-      <thead><tr><th>QTY</th><th>ITEM</th></tr></thead>
+      <thead><tr><th>QTY</th><th>${kot.isAddon ? "NEW / EXTRA ITEM" : "ITEM"}</th></tr></thead>
       <tbody>
-        ${(kot.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:400;">* ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
+        ${(kot.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">${kot.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:400;">* ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
       </tbody>
     </table>
     ${kot.orderNote ? `<div class="rc-hr"></div><div class="rc-bold">NOTE: ${escapeHtml(kot.orderNote)}</div>` : ''}
@@ -2425,15 +2546,22 @@ function acceptTableQROrders() {
     (ord.items || []).forEach(it => {
       const key = `${it.itemId}_${it.variant}`;
       const existing = state.carts[tid].find(c => c.key === key);
-      if (existing) existing.qty += it.qty;
-      else state.carts[tid].push({ ...it, key, note: it.note || "" });
+      if (existing) {
+        existing.qty += it.qty;
+        existing.sentQty = (Number(existing.sentQty) || 0) + it.qty;
+      } else {
+        state.carts[tid].push({ ...it, key, note: it.note || "", sentQty: it.qty });
+      }
     });
     if (ord.customerPhone && !meta.phone) meta.phone = ord.customerPhone;
     if (ord.orderNote) meta.note = meta.note ? (meta.note + " | " + ord.orderNote) : ord.orderNote;
 
+    meta.kotCount = (Number(meta.kotCount) || 0) + 1;
+    const isAddon = meta.kotCount > 1;
     const kot = {
       id: "QR-" + Date.now().toString().slice(-5) + "-" + idx + "-" + Math.floor(Math.random() * 90 + 10),
       qrKey: ord.qrKey, table: tid,
+      isAddon: isAddon, kotSeq: meta.kotCount,
       source: "QR Menu", customer: ord.customerName || "", orderNote: ord.orderNote || "",
       status: "new", time: ord.time || new Date().toISOString(), items: ord.items || []
     };

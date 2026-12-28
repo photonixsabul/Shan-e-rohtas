@@ -1182,7 +1182,7 @@ function getCartTotal(tid) {
 function renderTables() {
   const pane = document.getElementById("tables-pane-dynamic");
   if (!pane) return;
-  const orderWings = ["Left Wing", "Left Side Row", "Center Hall", "Center Side Row", "Last Row", "Arabic Seating", "Counter / Parcel"];
+  const orderWings = ["Left Wing", "Left Side Row", "Center Hall", "Center Side Row", "Last Row", "Arabic Seating", "Parcel"];
   const grouped = {};
   TABLE_LIST.forEach(t => {
     const w = t.wing || "Hall";
@@ -1196,7 +1196,7 @@ function renderTables() {
     return `
       <div>
         <div class="wing-label">${escapeHtml(wing)}</div>
-        <div class="table-grid" style="${(wing === 'Counter / Parcel' || wing === 'Arabic Seating') ? 'grid-template-columns:1fr;' : ''}">
+        <div class="table-grid" style="${(wing === 'Parcel' || wing === 'Arabic Seating') ? 'grid-template-columns:1fr;' : ''}">
           ${arr.map(t => {
             const items = state.carts[t.id] || [];
             const total = getCartTotal(t.id);
@@ -1205,7 +1205,7 @@ function renderTables() {
             const isSel = state.activeTable === t.id;
             const cls = "t-btn" + ((t.id === "TW" || t.id === "AS") ? " takeaway-btn" : "") + (isSel ? " selected" : "") + (items.length ? " occupied" : "") + (hasQR ? " has-qr" : "");
             const meta = hasQR ? `NEW QR (${qrList.length})` : (items.length ? `Rs ${total}` : (t.type === "single" ? "2-Seat" : (t.id === "TW" ? "Available" : "Free")));
-            return `<button class="${cls}" onclick="selectTable('${t.id}')"><div class="t-name">${t.id === "TW" ? "Takeaway / Counter" : (t.id === "AS" ? "Arabic Seating" : t.id)}</div><div class="t-meta">${meta}</div></button>`;
+            return `<button class="${cls}" onclick="selectTable('${t.id}')"><div class="t-name">${t.id === "TW" ? "Parcel" : (t.id === "AS" ? "Arabic Seating" : t.id)}</div><div class="t-meta">${meta}</div></button>`;
           }).join("")}
         </div>
       </div>`;
@@ -1225,7 +1225,7 @@ function selectTable(tid) {
 function transferTablePrompt() {
   const from = state.activeTable;
   if (!state.carts[from] || !state.carts[from].length) { toast("Current table is empty"); return; }
-  const target = (prompt(`Shift ${from} items to which table? (e.g. T2, T11, T19, TW)`) || "").trim().toUpperCase();
+  const target = (prompt(`Shift ${from} items to which table? (e.g. T2, T11, T19, AS, TW)`) || "").trim().toUpperCase();
   if (!target || target === from || !TABLE_LIST.some(t => t.id === target)) {
     if (target) toast("Invalid table ID");
     return;

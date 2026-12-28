@@ -1197,6 +1197,7 @@ const BESTSELLER_IDS = [19, 1, 87, 33, 92, 8, 93, 42];
 let params = new URLSearchParams(window.location.search);
 let currentTable = (params.get("table") || "T1").toUpperCase();
 if (ALL_TABLES.length && !ALL_TABLES.includes(currentTable)) currentTable = "T1";
+function getTableLabel(t) { return t === "TW" ? "Parcel" : (t === "AS" ? "Arabic Seating" : "Table " + t); }
 
 let activeFilter = "all";
 let activeCat = "All";
@@ -1321,7 +1322,7 @@ function initFirebase() {
 }
 
 function sendServiceCall(type) {
-  const lbl = currentTable === "TW" ? "Takeaway" : "Table " + currentTable;
+  const lbl = getTableLabel(currentTable);
   if (navigator.vibrate) navigator.vibrate(20);
   if (fbDb) {
     fbDb.ref("service_calls").push({ table: currentTable, type, time: new Date().toISOString() })
@@ -1352,7 +1353,7 @@ function updateGreeting() {
 }
 
 function updateTableLabels() {
-  const lbl = currentTable === "TW" ? "Takeaway" : "Table " + currentTable;
+  const lbl = getTableLabel(currentTable);
   const chipTxt = document.getElementById("table-chip-txt");
   if (chipTxt) chipTxt.textContent = lbl;
   document.getElementById("cb-table").textContent = "Ordering for " + lbl;
@@ -1360,13 +1361,13 @@ function updateTableLabels() {
   const vipBadge = document.getElementById("vip-badge");
   if (vipBadge) {
     vipBadge.textContent = currentTable === "TW"
-      ? "Express Counter Service | Takeaway"
-      : "Private Table Service | " + lbl;
+      ? "Express Counter Service | Parcel"
+      : (currentTable === "AS" ? "Royal Lounge Service | Arabic Seating" : "Private Table Service | " + lbl);
   }
 }
 
 function openTablePicker() {
-  const list = (window.SER_TABLES || []).filter(t => t.id !== "TW");
+  const list = (window.SER_TABLES || []).filter(t => t.id !== "TW" && t.id !== "AS");
   const groups = {};
   list.forEach(t => { if (!groups[t.wing]) groups[t.wing] = []; groups[t.wing].push(t); });
   let html = Object.entries(groups).map(([wing, arr]) => `
@@ -1376,7 +1377,8 @@ function openTablePicker() {
         ${t.type === 'single' ? t.id + ' (2-Seat)' : t.id}
       </button>`).join("")}
   `).join("");
-  html += `<button onclick="pickTable('TW')" style="grid-column:1/-1;margin-top:8px;padding:12px;border-radius:12px;border:1.5px solid var(--gold);background:var(--maroon);color:#F6DC8C;font-weight:800;cursor:pointer;font-size:13px !important;">Takeaway / Counter</button>`;
+  html += `<button onclick="pickTable('AS')" style="grid-column:1/-1;margin-top:8px;padding:12px;border-radius:12px;border:1.5px solid var(--gold);background:var(--maroon);color:#F6DC8C;font-weight:800;cursor:pointer;font-size:13px !important;">Arabic Seating</button>`;
+  html += `<button onclick="pickTable('TW')" style="grid-column:1/-1;margin-top:6px;padding:12px;border-radius:12px;border:1.5px solid var(--gold);background:#1E1618;color:#F6DC8C;font-weight:800;cursor:pointer;font-size:13px !important;">Parcel</button>`;
   document.getElementById("table-picker-grid").innerHTML = html;
   document.getElementById("table-modal").classList.add("open");
 }
@@ -1385,7 +1387,7 @@ function pickTable(t) {
   currentTable = t;
   updateTableLabels();
   document.getElementById("table-modal").classList.remove("open");
-  toast("Switched to " + (t === "TW" ? "Takeaway" : "Table " + t));
+  toast("Switched to " + getTableLabel(t));
 }
 
 function renderBestsellers() {
@@ -1691,7 +1693,7 @@ function trackOrderStatus(orderKey, total) {
           <span style="font-size:11px;font-weight:800;color:#065F46;">LIVE ORDER TRACKER</span>
           <button id="alert-toggle-btn" class="alert-toggle-btn" onclick="toggleOrderAlerts()">${alertLabel}</button>
         </div>
-        <h4>Order Placed for ${currentTable === 'TW' ? 'Takeaway' : 'Table ' + currentTable}</h4>
+        <h4>Order Placed for ${getTableLabel(currentTable)}</h4>
         <div style="font-size:13px;color:#047857;font-weight:600;">Order Total: ₹${total}</div>
         <div class="status-pill"><span class="status-dot"></span><span>${map[status] || status}</span></div>
         ${reviewBtnHtml}
@@ -1781,7 +1783,7 @@ function sendWhatsAppOrder() {
   const total = items.reduce((s, i) => s + i.qty * i.price, 0);
   const name = document.getElementById("cust-name").value.trim();
   const note = document.getElementById("cust-note").value.trim();
-  const lbl = currentTable === "TW" ? "Takeaway" : "Table " + currentTable;
+  const lbl = getTableLabel(currentTable);
   let msg = `*SHAN-E-ROHTAS TABLE ORDER*\n*${lbl}*\n`;
   if (name) msg += `Guest: ${name}\n`;
   msg += `------------------------\n`;

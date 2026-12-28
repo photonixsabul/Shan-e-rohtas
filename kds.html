@@ -125,7 +125,7 @@ function render() {
 
   g.innerHTML = active.map(o => {
     const mins = Math.max(0, Math.floor((Date.now() - new Date(o.time).getTime()) / 60000));
-    const lbl = o.table === "TW" ? "TAKEAWAY" : "TABLE " + o.table;
+    const lbl = o.table === "TW" ? "PARCEL" : (o.table === "AS" ? "ARABIC SEATING" : "TABLE " + o.table);
     if (o.status === "cancelled") {
       return `
         <div class="card cancelled">

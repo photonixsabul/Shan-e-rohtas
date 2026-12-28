@@ -4,46 +4,212 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shan-E-Rohtas | All Table QR Codes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Arial, sans-serif; background: #f6f2ea; color: #222; padding: 18px; }
-  .top { max-width: 1100px; margin: 0 auto 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .top h1 { font-size: 20px; color: #5b1422; }
-  .btn { background: #5b1422; color: #fff; border: 1px solid #c9a227; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-  .grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
-  .card { background: #fff; border: 1.5px solid #d4af37; border-radius: 12px; padding: 14px; text-align: center; break-inside: avoid; }
-  .wing { font-size: 10px; font-weight: 700; color: #7a5c12; text-transform: uppercase; letter-spacing: 0.5px; }
-  .tid { font-size: 20px; font-weight: 800; color: #5b1422; margin: 2px 0 8px; }
-  .url { font-size: 9.5px; color: #555; word-break: break-all; margin-top: 6px; }
-  @media print { .no-print { display: none; } body { background: #fff; padding: 0; } }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f1ea;
+    color: #000000;
+    padding: 18px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .top {
+    max-width: 1100px;
+    margin: 0 auto 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+  .top h1 { font-size: 20px; color: #000000; font-weight: 900; }
+  .top-sub { font-size: 12.5px; color: #333333; margin-top: 3px; }
+  .btn {
+    background: #000000;
+    color: #ffffff;
+    border: 2px solid #000000;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn:hover { background: #222222; }
+  .grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: #ffffff;
+    border: 3px solid #000000;
+    border-radius: 14px;
+    padding: 6px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .card-inner {
+    border: 1px solid #000000;
+    border-radius: 10px;
+    padding: 14px 12px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .brand {
+    font-family: 'Cinzel Decorative', Georgia, serif;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: #000000;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .divider {
+    width: 82%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #000000;
+  }
+  .diamond {
+    width: 7px;
+    height: 7px;
+    background: #000000;
+    transform: rotate(45deg);
+    display: inline-block;
+  }
+  .tid-box {
+    width: 100%;
+    background: #000000;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 9px 10px;
+    margin-bottom: 12px;
+  }
+  .tid {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 1px;
+    color: #ffffff;
+  }
+  .tid.as { font-size: 23px; padding: 6px 0; }
+  .tid.parcel { font-size: 28px; padding: 4px 0; }
+  .qr-wrap {
+    background: #ffffff;
+    padding: 8px;
+    border: 2px solid #000000;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .qr-img {
+    width: 200px;
+    height: 200px;
+    display: block;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: -webkit-crisp-edges;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .scan-cta {
+    font-size: 12px;
+    font-weight: 900;
+    color: #000000;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #000000;
+    width: 84%;
+    margin-bottom: 6px;
+  }
+  .steps {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #000000;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #ffffff !important; padding: 0 !important; }
+    .grid { max-width: 100%; grid-template-columns: repeat(2, 1fr); gap: 10mm; }
+    .card { border: 3px solid #000000 !important; }
+    .tid-box { background: #000000 !important; color: #ffffff !important; }
+    .qr-img { width: 210px; height: 210px; }
+  }
 </style>
 </head>
 <body>
 <div class="top no-print">
   <div>
-    <h1>SHAN-E-ROHTAS - Table QR Codes (23 Total: T1-T21 + Arabic Seating + TW)</h1>
-    <div style="font-size:12px;color:#555;">Scan karke direct order.html?table=... khulega</div>
+    <h1>SHAN-E-ROHTAS - Table QR Codes (23 Total: T1-T21 + Arabic Seating + Parcel)</h1>
+    <div class="top-sub">High-contrast print-ready QR sheet (2 cards per row on A4).</div>
   </div>
   <button class="btn" onclick="window.print()">Print All QR Sheet</button>
 </div>
 <div class="grid" id="qr-grid"></div>
 <script>
-const TABLES = [{"id": "T1", "wing": "Left Wing", "label": "Table T1", "type": "table"}, {"id": "T2", "wing": "Left Wing", "label": "Table T2", "type": "table"}, {"id": "T3", "wing": "Left Wing", "label": "Table T3", "type": "table"}, {"id": "T4", "wing": "Left Wing", "label": "Table T4", "type": "table"}, {"id": "T5", "wing": "Left Wing", "label": "Table T5", "type": "table"}, {"id": "T6", "wing": "Left Wing", "label": "Single Table T6", "type": "single"}, {"id": "T7", "wing": "Left Side Row", "label": "Table T7", "type": "table"}, {"id": "T8", "wing": "Left Side Row", "label": "Table T8", "type": "table"}, {"id": "T9", "wing": "Left Side Row", "label": "Table T9", "type": "table"}, {"id": "T10", "wing": "Left Side Row", "label": "Single Table T10", "type": "single"}, {"id": "T11", "wing": "Center Hall", "label": "Table T11", "type": "table"}, {"id": "T12", "wing": "Center Hall", "label": "Table T12", "type": "table"}, {"id": "T13", "wing": "Center Hall", "label": "Table T13", "type": "table"}, {"id": "T14", "wing": "Center Hall", "label": "Table T14", "type": "table"}, {"id": "T15", "wing": "Center Side Row", "label": "Table T15", "type": "table"}, {"id": "T16", "wing": "Center Side Row", "label": "Table T16", "type": "table"}, {"id": "T17", "wing": "Center Side Row", "label": "Table T17", "type": "table"}, {"id": "T18", "wing": "Center Side Row", "label": "Single Table T18", "type": "single"}, {"id": "T19", "wing": "Last Row", "label": "Table T19", "type": "table"}, {"id": "T20", "wing": "Last Row", "label": "Table T20", "type": "table"}, {"id": "T21", "wing": "Last Row", "label": "Table T21", "type": "table"}, {"id": "AS", "wing": "Arabic Seating", "label": "Arabic Seating", "type": "lounge"}, {"id": "TW", "wing": "Counter / Parcel", "label": "Takeaway / Counter", "type": "counter"}];
+const TABLES = [
+  ...Array.from({ length: 21 }, (_, idx) => ({ id: "T" + (idx + 1), title: "TABLE T" + (idx + 1), cls: "" })),
+  { id: "AS", title: "ARABIC SEATING", cls: "as" },
+  { id: "TW", title: "PARCEL", cls: "parcel" }
+];
 const BASE = "https://shan-e-rohtas.com/order.html?table=";
 const grid = document.getElementById("qr-grid");
-TABLES.forEach((t, i) => {
+
+TABLES.forEach((t) => {
   const url = BASE + encodeURIComponent(t.id);
+  const qr = new QRious({
+    value: url,
+    size: 600,
+    level: "H",
+    background: "#ffffff",
+    foreground: "#000000"
+  });
+  const dataUrl = qr.toDataURL("image/png");
+
   const card = document.createElement("div");
   card.className = "card";
   card.innerHTML = `
-    <div class="wing">${t.wing}${t.type === "single" ? " (2-Seat)" : ""}</div>
-    <div class="tid">${t.id === "TW" ? "TW (Counter)" : (t.id === "AS" ? "Arabic Seating" : t.id)}</div>
-    <canvas id="qr-${i}" width="150" height="150"></canvas>
-    <div class="url">${url}</div>
+    <div class="card-inner">
+      <div class="brand">SHAN-E-ROHTAS</div>
+      <div class="divider"><span class="diamond"></span></div>
+      <div class="tid-box">
+        <div class="tid ${t.cls}">${t.title}</div>
+      </div>
+      <div class="qr-wrap">
+        <img class="qr-img" src="${dataUrl}" alt="QR ${t.title}">
+      </div>
+      <div class="scan-cta">Scan for Digital Menu &amp; Order</div>
+      <div class="steps">1. Scan QR &bull; 2. Choose Dishes &bull; 3. Place Order</div>
+    </div>
   `;
   grid.appendChild(card);
-  new QRious({ element: document.getElementById("qr-" + i), value: url, size: 150, level: "M" });
 });
 </script>
 </body>

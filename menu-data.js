@@ -2080,8 +2080,8 @@ window.SER_TABLES = [
   },
   {
     "id": "TW",
-    "wing": "Counter / Parcel",
-    "label": "Takeaway / Counter",
+    "wing": "Parcel",
+    "label": "Parcel",
     "type": "counter"
   }
 ];

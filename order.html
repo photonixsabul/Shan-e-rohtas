@@ -1097,7 +1097,7 @@ input, select, textarea, button { font-size: 16px !important; }
 <section class="controls">
   <div id="live-status-wrap" style="display:none;"></div>
   <div class="glass-search-wrap">
-    <input type="text" class="search-box" id="q-search" placeholder="Search 137 dishes (Butter Chicken, Paneer, Biryani, Roti...)" oninput="renderMenu()">
+    <input type="text" class="search-box" id="q-search" placeholder="Search 138 dishes (Butter Chicken, Paneer, Biryani, Roti...)" oninput="renderMenu()">
   </div>
   <div class="filter-row">
     <button class="f-pill active" id="flt-all" onclick="setFilter('all')">All Dishes</button>
@@ -1360,6 +1360,9 @@ function fallbackCallWA(lbl, type) {
 function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
+function escapeJsArg(s) {
+  return escapeHtml(String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " "));
+}
 
 function updateGreeting() {
   const hr = new Date().getHours();
@@ -1425,7 +1428,7 @@ function renderBestsellers() {
       ? '<span style="font-size:11px;font-weight:700;color:#991B1B;">Sold Out</span>'
       : (qty === 0
           ? `<button class="add-btn" onclick="addItem(${item.id}, 0)">ADD +</button>`
-          : `<div class="qty-ctrl"><button onclick="incItem('${escapeHtml(key)}', -1)">-</button><span>${qty}</span><button onclick="incItem('${escapeHtml(key)}', 1)">+</button></div>`);
+          : `<div class="qty-ctrl"><button onclick="incItem('${escapeJsArg(key)}', -1)">-</button><span>${qty}</span><button onclick="incItem('${escapeJsArg(key)}', 1)">+</button></div>`);
     return `
       <div class="bs-card">
         <div>
@@ -1456,7 +1459,7 @@ function setFilter(f) {
 function renderCats() {
   const cats = ["All", ...new Set(MENU.map(m => m.cat))];
   document.getElementById("cat-row").innerHTML = cats.map(c =>
-    `<button class="c-pill ${activeCat===c?'active':''}" onclick="setCat('${c.replace(/'/g,"\\'")}')">${escapeHtml(c)}</button>`
+    `<button class="c-pill ${activeCat===c?'active':''}" onclick="setCat('${escapeJsArg(c)}')">${escapeHtml(c)}</button>`
   ).join("");
 }
 
@@ -1522,10 +1525,12 @@ function observeCards(instant) {
 function renderMenu(instantReveal) {
   const q = (document.getElementById("q-search").value || "").trim().toLowerCase();
   const list = MENU.filter(item => {
-    if (activeCat !== "All" && item.cat !== activeCat) return false;
-    if (activeFilter === "veg" && !item.veg && !item.mixed) return false;
-    if (activeFilter === "nonveg" && item.veg && !item.mixed) return false;
-    if (activeFilter === "special" && !item.special) return false;
+    if (!q && activeCat !== "All" && item.cat !== activeCat) return false;
+    if (!q) {
+      if (activeFilter === "veg" && !item.veg && !item.mixed) return false;
+      if (activeFilter === "nonveg" && item.veg && !item.mixed) return false;
+      if (activeFilter === "special" && !item.special) return false;
+    }
     if (q && !(item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q))) return false;
     return true;
   });
@@ -1551,10 +1556,11 @@ function renderMenu(instantReveal) {
     const cardsHtml = items.map(item => {
       const oos = !!stockOut[item.id];
       const vars = item.variants.filter(v => {
-        if (activeFilter === "veg" && v.veg === false) return false;
-        if (activeFilter === "nonveg" && v.veg === true) return false;
+        if (!q && activeFilter === "veg" && v.veg === false) return false;
+        if (!q && activeFilter === "nonveg" && v.veg === true) return false;
         return true;
       });
+      if (!vars.length) return "";
       const showNV = item.mixed ? (vars.length > 0 && vars.every(v => v.veg === false)) : !item.veg;
       const varsHtml = vars.map(v => {
         const vIdx = item.variants.indexOf(v);
@@ -1564,7 +1570,7 @@ function renderMenu(instantReveal) {
           ? '<span style="font-size:11px;font-weight:700;color:#991B1B;">Sold Out</span>'
           : (qty === 0
               ? '<button class="add-btn" onclick="addItem(' + item.id + ', ' + vIdx + ')">ADD +</button>'
-              : '<div class="qty-ctrl"><button onclick="incItem(\'' + escapeHtml(key) + '\', -1)">-</button><span>' + qty + '</span><button onclick="incItem(\'' + escapeHtml(key) + '\', 1)">+</button></div>');
+              : '<div class="qty-ctrl"><button onclick="incItem(\'' + escapeJsArg(key) + '\', -1)">-</button><span>' + qty + '</span><button onclick="incItem(\'' + escapeJsArg(key) + '\', 1)">+</button></div>');
         return (
           '<div class="var-chip">' +
             '<div class="var-info">' + escapeHtml(v.label) + '<span class="var-price">₹' + v.price + '</span></div>' +
@@ -1639,19 +1645,36 @@ function renderCartDrawer() {
       <div class="cart-line-top">
         <div><div style="font-size:14px;font-weight:700;">${escapeHtml(it.name)}</div><div style="font-size:12px;color:var(--muted);">${escapeHtml(it.variant)} | ₹${it.price} each</div></div>
         <div style="display:flex;align-items:center;gap:10px;">
-          <div class="qty-ctrl"><button onclick="incItem('${escapeHtml(it.key)}', -1)">-</button><span>${it.qty}</span><button onclick="incItem('${escapeHtml(it.key)}', 1)">+</button></div>
+          <div class="qty-ctrl"><button onclick="incItem('${escapeJsArg(it.key)}', -1)">-</button><span>${it.qty}</span><button onclick="incItem('${escapeJsArg(it.key)}', 1)">+</button></div>
           <strong style="min-width:58px;text-align:right;font-size:13.5px;color:var(--maroon);">₹${it.price * it.qty}</strong>
         </div>
       </div>
-      <input type="text" class="cart-item-note" placeholder="Dish note (Optional: Leg piece, Less spicy, Boneless)" value="${escapeHtml(it.note || '')}" oninput="updateCartItemNote('${escapeHtml(it.key)}', this.value)">
+      <input type="text" class="cart-item-note" placeholder="Dish note (Optional: Leg piece, Less spicy, Boneless)" value="${escapeHtml(it.note || '')}" oninput="updateCartItemNote('${escapeJsArg(it.key)}', this.value)">
     </div>`).join("");
 }
 
+let isSubmittingOrder = false;
+let activeTrackRef = null;
+
 function submitOrder() {
+  if (isSubmittingOrder) return;
   const items = Object.values(cart).map(it => ({ ...it, note: String(it.note || "").trim() }));
   if (!items.length) return;
   unlockAudio();
   if (!fbDb) { sendWhatsAppOrder(); return; }
+  isSubmittingOrder = true;
+  const submitBtn = document.getElementById("btn-submit-live");
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending to Kitchen...";
+  }
+  const resetSubmitBtn = () => {
+    isSubmittingOrder = false;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Confirm & Send to Kitchen";
+    }
+  };
   let generalNote = document.getElementById("cust-note").value.trim();
   // If guest ordered 1 dish and typed preference in bottom box, attach directly to that dish
   if (items.length === 1 && generalNote && !items[0].note) {
@@ -1667,25 +1690,16 @@ function submitOrder() {
     time: new Date().toISOString(), status: "new", accepted: false
   };
   const ref = fbDb.ref("qr_orders").push();
-  const kotId = "QR-" + Date.now().toString().slice(-5) + "-" + Math.floor(Math.random() * 90 + 10);
-  const kdsPayload = {
-    id: kotId,
-    qrKey: ref.key,
-    table: currentTable,
-    source: "QR Menu",
-    customer: payload.customerName || "",
-    orderNote: payload.orderNote || "",
-    status: "new",
-    time: payload.time,
-    items: items
-  };
   ref.set(payload).then(() => {
-    fbDb.ref("kds_orders/" + kotId).set(kdsPayload).catch(()=>{});
     cart = {};
     document.getElementById("cust-note").value = "";
+    resetSubmitBtn();
     renderBestsellers(); renderMenu(true); updateCartBar(); closeCart();
     trackOrderStatus(ref.key, payload.total);
-  }).catch(() => sendWhatsAppOrder());
+  }).catch(() => {
+    resetSubmitBtn();
+    sendWhatsAppOrder();
+  });
 }
 
 function trackOrderStatus(orderKey, total) {
@@ -1735,10 +1749,17 @@ function trackOrderStatus(orderKey, total) {
   };
 
   renderCard("new");
-  if (fbDb) fbDb.ref("qr_orders/" + orderKey).on("value", s => {
-    const v = s.val();
-    if (v && v.status) renderCard(v.status, v.cancelReason);
-  });
+  if (activeTrackRef) {
+    try { activeTrackRef.off(); } catch (e) {}
+    activeTrackRef = null;
+  }
+  if (fbDb) {
+    activeTrackRef = fbDb.ref("qr_orders/" + orderKey);
+    activeTrackRef.on("value", s => {
+      const v = s.val();
+      if (v && v.status) renderCard(v.status, v.cancelReason);
+    });
+  }
   window.scrollTo({top: 0, behavior: "smooth"});
 }
 
@@ -1812,11 +1833,15 @@ function submitPrivateFeedback() {
 }
 
 function sendWhatsAppOrder() {
-  const items = Object.values(cart);
+  const items = Object.values(cart).map(it => ({ ...it, note: String(it.note || "").trim() }));
   if (!items.length) return;
   const total = items.reduce((s, i) => s + i.qty * i.price, 0);
   const name = document.getElementById("cust-name").value.trim();
-  const note = document.getElementById("cust-note").value.trim();
+  let note = document.getElementById("cust-note").value.trim();
+  if (items.length === 1 && note && !items[0].note) {
+    items[0].note = note;
+    note = "";
+  }
   const lbl = getTableLabel(currentTable);
   let msg = `*SHAN-E-ROHTAS TABLE ORDER*\n*${lbl}*\n`;
   if (name) msg += `Guest: ${name}\n`;

@@ -1,4 +1,4 @@
-// SHAN-E-ROHTAS MASTER MENU (137 ITEMS - 100% SYNCED WITH 7-PAGE PRINT MENU)
+// SHAN-E-ROHTAS MASTER MENU (138 ITEMS - 100% SYNCED WITH 7-PAGE PRINT MENU)
 // Edit prices or dish names here to update POS, QR Ordering, and Public Menu together.
 window.SER_MENU = [
   {

@@ -1381,7 +1381,6 @@ function doGet(e) {
   })).setMimeType(ContentService.MimeType.JSON);
 }</pre>
         </div>
-        </div>
         <div class="panel-card">
           <div class="panel-title">Client Handover &amp; Quick Guide</div>
           <p class="panel-desc">Client ko deliver karne se pehle <strong>Fresh Client Reset</strong> daba kar test records/leads saaf karein aur apni required settings save karein. Client ko sirf neeche diya gaya simple flow samjhana kaafi hai:</p>
@@ -1524,8 +1523,13 @@ function doGet(e) {
     refreshAllViews();
   }
 
+  function getLocalDateStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
   function setDefaultDates() {
-    var today = new Date().toISOString().slice(0, 10);
+    var today = getLocalDateStr();
     var leadDate = document.getElementById('lead-date');
     var docDate = document.getElementById('doc-date');
     if (leadDate && !leadDate.value) leadDate.value = today;
@@ -1550,6 +1554,44 @@ function doGet(e) {
   var wrongPinAttempts = 0;
   var pinCooldownUntil = 0;
 
+  function hashCrmPin(pin) {
+    var raw = 'SER_POS_PIN_V1_2026:' + String(pin || '').trim();
+    if (window.crypto && window.crypto.subtle) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)).then(function(buf) {
+        return Array.from(new Uint8Array(buf)).map(function(b) {
+          return b.toString(16).padStart(2, '0');
+        }).join('');
+      });
+    }
+    return Promise.resolve('');
+  }
+
+  function handlePinFailure(inputEl, errEl) {
+    wrongPinAttempts += 1;
+    if (inputEl) inputEl.value = '';
+    if (wrongPinAttempts >= 5) {
+      pinCooldownUntil = Date.now() + 30000;
+      wrongPinAttempts = 0;
+      var lockMsg = 'Wrong PIN 5 times. Locked for 30 seconds.';
+      if (errEl) errEl.textContent = lockMsg;
+      showToast(lockMsg);
+    } else {
+      var left = 5 - wrongPinAttempts;
+      var wrongMsg = 'Wrong PIN! Access denied (' + left + ' attempts left).';
+      if (errEl) errEl.textContent = wrongMsg;
+      showToast(wrongMsg);
+    }
+  }
+
+  function handlePinSuccess(inputEl, errEl) {
+    wrongPinAttempts = 0;
+    pinCooldownUntil = 0;
+    if (inputEl) inputEl.value = '';
+    if (errEl) errEl.textContent = '';
+    sessionStorage.setItem('ser_crm_unlocked', '1');
+    unlockWorkspace();
+  }
+
   function handlePinSubmit(e) {
     if (e && e.preventDefault) e.preventDefault();
     var inputEl = document.getElementById('pin-input');
@@ -1565,46 +1607,39 @@ function doGet(e) {
     }
 
     var entered = inputEl ? String(inputEl.value || '').trim() : '';
-    var expectedHash = (state.config && state.config.pinHash) || '3ee5f75bb5cc7a4e3130bead898933c567daf154a60f32fd29eb83bb59032eec';
+    if (!entered) {
+      handlePinFailure(inputEl, errEl);
+      return false;
+    }
+
     var rawPin = String((state.config && state.config.pin) || '').trim();
-    if (rawPin && entered === rawPin || (!rawPin && entered.length === 4)) {
-      var ok = rawPin ? (entered === rawPin) : false;
-      if (!ok && window.crypto && window.crypto.subtle) {
-        crypto.subtle.digest('SHA-256', new TextEncoder().encode('SER_POS_PIN_V1_2026:' + entered)).then(function(buf){
-          var h = Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-          if (h === expectedHash) {
-            sessionStorage.setItem('ser_crm_unlocked', '1');
-            var lock = document.getElementById('pin-lock'); if (lock) lock.style.display = 'none';
-          } else if (errEl) { errEl.textContent = 'Incorrect PIN. Please try again.'; }
-        });
-        return;
-      }
-    }
-    if (false) {
-      wrongPinAttempts = 0;
-      pinCooldownUntil = 0;
-      if (errEl) errEl.textContent = '';
-      unlockWorkspace();
-    } else {
-      wrongPinAttempts += 1;
-      if (inputEl) inputEl.value = '';
-      if (wrongPinAttempts >= 5) {
-        pinCooldownUntil = Date.now() + 30000;
-        wrongPinAttempts = 0;
-        var lockMsg = 'Wrong PIN 5 times. Locked for 30 seconds.';
-        if (errEl) errEl.textContent = lockMsg;
-        showToast(lockMsg);
+    if (rawPin) {
+      if (entered === rawPin) {
+        handlePinSuccess(inputEl, errEl);
       } else {
-        var left = 5 - wrongPinAttempts;
-        var wrongMsg = 'Wrong PIN! Access denied (' + left + ' attempts left).';
-        if (errEl) errEl.textContent = wrongMsg;
-        showToast(wrongMsg);
+        handlePinFailure(inputEl, errEl);
       }
+      return false;
     }
+
+    var expectedHash = (state.config && state.config.pinHash) || DEFAULT_CONFIG.pinHash;
+    hashCrmPin(entered).then(function(actualHash) {
+      if (actualHash && actualHash === expectedHash) {
+        handlePinSuccess(inputEl, errEl);
+      } else {
+        handlePinFailure(inputEl, errEl);
+      }
+    }).catch(function() {
+      handlePinFailure(inputEl, errEl);
+    });
     return false;
   }
 
   window.lockCrm = function() {
+    sessionStorage.removeItem('ser_crm_unlocked');
+    sessionStorage.removeItem('ser_admin_unlocked');
+    sessionStorage.removeItem('ser_pos_unlocked');
+    sessionStorage.removeItem('ser_pos_token');
     var inputEl = document.getElementById('pin-input');
     var errEl = document.getElementById('lock-error');
     var appEl = document.getElementById('crm-app');
@@ -1639,7 +1674,7 @@ function doGet(e) {
       phone: document.getElementById('lead-phone').value.trim(),
       service: document.getElementById('lead-service').value,
       seating: document.getElementById('lead-seating').value,
-      date: document.getElementById('lead-date').value || new Date().toISOString().slice(0, 10),
+      date: document.getElementById('lead-date').value || getLocalDateStr(),
       slot: document.getElementById('lead-slot').value,
       guests: 1,
       notes: document.getElementById('lead-notes').value.trim() || 'Walk-in / Call inquiry',
@@ -1670,9 +1705,16 @@ function doGet(e) {
     document.getElementById('cust-name').value = lead.name || '';
     document.getElementById('cust-phone').value = lead.phone || '';
     if (lead.date) document.getElementById('doc-date').value = lead.date;
-    if (lead.service && lead.service.indexOf('Complete') !== -1) {
+    var svc = String(lead.service || '');
+    if (svc.indexOf('Complete') !== -1) {
       document.getElementById('doc-mode').value = 'Book Complete Shan-E-Rohtas (Full Venue)';
       window.addCompleteVenuePreset(true);
+    } else if (svc.indexOf('Birthday') !== -1) {
+      document.getElementById('doc-mode').value = 'Birthday + Kids Zone';
+    } else if (svc.indexOf('Party Hall') !== -1) {
+      document.getElementById('doc-mode').value = 'AC Party Hall Event';
+    } else if (svc.indexOf('Table') !== -1 || svc.indexOf('Lunch') !== -1 || svc.indexOf('Dinner') !== -1) {
+      document.getElementById('doc-mode').value = 'Family Dining';
     }
     document.getElementById('doc-notes').value = (lead.service || '') + ' | ' + (lead.seating || '') + ' | ' + (lead.slot || '') + ' | ' + (lead.notes || '');
     window.switchTab('billing');
@@ -1802,7 +1844,12 @@ function doGet(e) {
     if (field === 'name') state.billItems[idx].name = val;
     if (field === 'qty') state.billItems[idx].qty = Math.max(1, Number(val) || 1);
     if (field === 'rate') state.billItems[idx].rate = Math.max(0, Number(val) || 0);
-    renderDocPreview();
+    var amtCell = document.getElementById('bill-item-amt-' + idx);
+    if (amtCell) {
+      var amt = (Number(state.billItems[idx].qty) || 0) * (Number(state.billItems[idx].rate) || 0);
+      amtCell.textContent = formatINR(amt);
+    }
+    renderDocPreview(true);
   };
 
   window.removeBillItem = function(idx) {
@@ -1849,16 +1896,16 @@ function doGet(e) {
     };
   }
 
-  window.renderDocPreview = function() {
+  window.renderDocPreview = function(skipItemsTable) {
     var tbody = document.getElementById('bill-items-tbody');
-    if (tbody) {
+    if (tbody && !skipItemsTable) {
       tbody.innerHTML = state.billItems.map(function(it, i) {
         var amt = (Number(it.qty) || 0) * (Number(it.rate) || 0);
         return '<tr>' +
           '<td><input type="text" value="' + escapeHtml(it.name) + '" oninput="updateBillItem(' + i + ', \'name\', this.value)" style="width:100%; padding:7px 10px; border-radius:8px; border:1px solid rgba(245,215,116,0.28); background:#03110b; color:#f8f5ee;" /></td>' +
           '<td><input type="number" min="1" value="' + it.qty + '" oninput="updateBillItem(' + i + ', \'qty\', this.value)" style="width:78px; padding:7px 8px; border-radius:8px; border:1px solid rgba(245,215,116,0.28); background:#03110b; color:#f8f5ee;" /></td>' +
           '<td><input type="number" min="0" value="' + it.rate + '" oninput="updateBillItem(' + i + ', \'rate\', this.value)" style="width:110px; padding:7px 8px; border-radius:8px; border:1px solid rgba(245,215,116,0.28); background:#03110b; color:#f5d774; font-weight:700;" /></td>' +
-          '<td><strong>' + formatINR(amt) + '</strong></td>' +
+          '<td><strong id="bill-item-amt-' + i + '">' + formatINR(amt) + '</strong></td>' +
           '<td><button type="button" class="btn btn-outline btn-sm" onclick="removeBillItem(' + i + ')">×</button></td>' +
         '</tr>';
       }).join('');
@@ -1903,7 +1950,7 @@ function doGet(e) {
 
     var docType = document.getElementById('doc-type').value;
     var docNo = document.getElementById('doc-number').value || 'SER-QT-001';
-    var docDate = document.getElementById('doc-date').value || new Date().toISOString().slice(0, 10);
+    var docDate = document.getElementById('doc-date').value || getLocalDateStr();
     var custName = document.getElementById('cust-name').value.trim() || 'Valued Guest';
     var custPhone = document.getElementById('cust-phone').value.trim();
     var mode = document.getElementById('doc-mode').value;
@@ -1995,7 +2042,7 @@ function doGet(e) {
       id: 'doc_' + Date.now(),
       type: document.getElementById('doc-type').value,
       number: document.getElementById('doc-number').value.trim() || 'SER-QT-001',
-      date: document.getElementById('doc-date').value || new Date().toISOString().slice(0, 10),
+      date: document.getElementById('doc-date').value || getLocalDateStr(),
       custName: document.getElementById('cust-name').value.trim() || 'Valued Guest',
       custPhone: document.getElementById('cust-phone').value.trim(),
       mode: document.getElementById('doc-mode').value,
@@ -2009,10 +2056,16 @@ function doGet(e) {
       items: cloneData(state.billItems),
       grand: t.grand
     };
-    state.records.unshift(rec);
+    var exIdx = state.records.findIndex(function(r) { return r && r.number === rec.number && r.type === rec.type; });
+    if (exIdx >= 0) {
+      rec.id = state.records[exIdx].id || rec.id;
+      state.records[exIdx] = rec;
+    } else {
+      state.records.unshift(rec);
+    }
     saveState();
     pushToWebhook('save_document', { document: rec });
-    showToast(rec.type + ' ' + rec.number + ' Saved');
+    showToast(rec.type + ' ' + rec.number + (exIdx >= 0 ? ' Updated' : ' Saved'));
   };
 
   window.startNewDocument = function() {
@@ -2051,13 +2104,14 @@ function doGet(e) {
     var mode = document.getElementById('doc-mode').value;
     var slot = document.getElementById('doc-slot').value;
     var phoneRaw = document.getElementById('cust-phone').value.replace(/\D/g, '');
+    if (phoneRaw.length === 11 && phoneRaw.charAt(0) === '0') phoneRaw = phoneRaw.slice(1);
     var waPhone = phoneRaw.length === 10 ? ('91' + phoneRaw) : phoneRaw;
 
     var lines = state.billItems.map(function(it) {
       return '• ' + it.name + ' x' + it.qty + ' = ₹' + ((Number(it.qty) || 0) * (Number(it.rate) || 0)).toLocaleString('en-IN');
     }).join('\n');
 
-    var text = '*' + state.config.bizName + '* (' + docType + ' #' + docNo + ')\n' +
+    var text = '*' + state.config.bizName + '* (' + docType + ' No. ' + docNo + ')\n' +
       'Guest: ' + custName + '\n' +
       'Booking: ' + mode + '\n' +
       'Slot: ' + slot + '\n\n' +
@@ -2150,17 +2204,32 @@ function doGet(e) {
 
   window.saveSettings = function(e) {
     if (e && e.preventDefault) e.preventDefault();
-    state.config = {
+    var newPin = document.getElementById('cfg-pin').value.trim();
+    var baseCfg = {
       bizName: document.getElementById('cfg-biz-name').value.trim() || 'Shan-E-Rohtas',
       bizPhone: document.getElementById('cfg-biz-phone').value.trim() || '+91 7042566700 / +91 9315119566',
       bizEmail: (document.getElementById('cfg-biz-email') ? document.getElementById('cfg-biz-email').value.trim() : '') || 'info@shan-e-rohtas.com',
       bizAddr: document.getElementById('cfg-biz-addr').value.trim(),
       fssai: document.getElementById('cfg-fssai').value.trim(),
       gstin: document.getElementById('cfg-gstin').value.trim(),
-      pin: document.getElementById('cfg-pin').value.trim() || (state.config && state.config.pin) || '',
+      pinHash: (state.config && state.config.pinHash) || DEFAULT_CONFIG.pinHash,
+      pin: newPin ? '' : ((state.config && state.config.pin) || ''),
       webhook: document.getElementById('cfg-webhook').value.trim(),
       token: document.getElementById('cfg-token').value.trim()
     };
+    if (newPin) {
+      hashCrmPin(newPin).then(function(h) {
+        if (h) { baseCfg.pinHash = h; baseCfg.pin = ''; }
+        else { baseCfg.pin = newPin; }
+        state.config = baseCfg;
+        document.getElementById('cfg-pin').value = '';
+        saveState();
+        renderDocPreview();
+        showToast('Settings & New PIN Saved');
+      });
+      return;
+    }
+    state.config = baseCfg;
     saveState();
     renderDocPreview();
     showToast('Settings Saved');
@@ -2224,14 +2293,33 @@ function doGet(e) {
     var box = document.getElementById('apps-script-box');
     if (!box) return;
     var code = box.textContent;
+    var fallbackCopy = function() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = code;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? 'Apps Script Copied' : 'Copy failed, please select manually');
+      } catch (e) {
+        showToast('Copy failed, please allow clipboard access');
+      }
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(code).then(function() {
         showToast('Apps Script Copied');
-      }).catch(function() {});
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
     }
   };
 
   window.resetForClientHandover = function() {
+    if (!confirm('Clear ALL saved CRM leads and invoices/quotations? This cannot be undone.')) return;
     state.leads = [];
     state.records = [];
     state.billItems = [
@@ -2258,7 +2346,7 @@ function doGet(e) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'shan-e-rohtas-crm-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.download = 'shan-e-rohtas-crm-backup-' + getLocalDateStr() + '.json';
     a.click();
     URL.revokeObjectURL(url);
     showToast('Backup Downloaded');
@@ -2297,6 +2385,9 @@ function doGet(e) {
     if (form && !form._serBound) {
       form._serBound = true;
       form.addEventListener('submit', handlePinSubmit);
+    }
+    if (sessionStorage.getItem('ser_crm_unlocked') === '1' || sessionStorage.getItem('ser_admin_unlocked') === '1' || sessionStorage.getItem('ser_pos_unlocked') === '1') {
+      unlockWorkspace();
     }
   }
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no">
 <title>Shan-E-Rohtas | Official Food Menu (Sasaram)</title>
-<meta name="description" content="Explore the official 137-dish food menu of Shan-E-Rohtas Family Restaurant & Cafe, Budhan Mor, Sasaram, Bihar. Mughlai, Tandoor, Mandi, Biryani & Asian Wok.">
+<meta name="description" content="Explore the official 138-dish food menu of Shan-E-Rohtas Family Restaurant & Cafe, Budhan Mor, Sasaram, Bihar. Mughlai, Tandoor, Mandi, Biryani & Asian Wok.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -354,7 +354,7 @@ footer {
 <div class="sticky-controls">
   <div class="controls-inner">
     <div class="bar">
-      <input class="search" id="q" placeholder="Search 137 dishes..." oninput="render()">
+      <input class="search" id="q" placeholder="Search 138 dishes..." oninput="render()">
       <button class="pill active" id="p-all" onclick="setF('all')">All</button>
       <button class="pill" id="p-veg" onclick="setF('veg')">Pure Veg</button>
       <button class="pill" id="p-nonveg" onclick="setF('nonveg')">Non-Veg</button>
@@ -378,6 +378,9 @@ let revealObserver = null;
 
 function esc(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escJsArg(s) {
+  return esc(String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " "));
 }
 
 function setupObserver() {
@@ -415,15 +418,17 @@ function setC(c) {
 function renderCats() {
   const cs = ["All", ...new Set(MENU.map(m => m.cat))];
   document.getElementById("cats").innerHTML = cs.map(c =>
-    `<button class="cat-btn ${cat===c?'active':''}" onclick="setC('${c.replace(/'/g,"\'")}')">${esc(c)}</button>`
+    `<button class="cat-btn ${cat===c?'active':''}" onclick="setC('${escJsArg(c)}')">${esc(c)}</button>`
   ).join("");
 }
 function render() {
   const q = (document.getElementById("q").value || "").trim().toLowerCase();
   const list = MENU.filter(m => {
-    if (cat !== "All" && m.cat !== cat) return false;
-    if (flt === "veg" && !m.veg && !m.mixed) return false;
-    if (flt === "nonveg" && m.veg && !m.mixed) return false;
+    if (!q && cat !== "All" && m.cat !== cat) return false;
+    if (!q) {
+      if (flt === "veg" && !m.veg && !m.mixed) return false;
+      if (flt === "nonveg" && m.veg && !m.mixed) return false;
+    }
     if (q && !(m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q))) return false;
     return true;
   });
@@ -436,10 +441,11 @@ function render() {
     <div class="grid">
       ${items.map(m => {
         const vars = m.variants.filter(v => {
-          if (flt === "veg" && v.veg === false) return false;
-          if (flt === "nonveg" && v.veg === true) return false;
+          if (!q && flt === "veg" && v.veg === false) return false;
+          if (!q && flt === "nonveg" && v.veg === true) return false;
           return true;
         });
+        if (!vars.length) return "";
         const showNV = m.mixed ? (vars.length > 0 && vars.every(v => v.veg === false)) : !m.veg;
         const pStr = vars.map(v => (vars.length > 1 || m.mixed) ? `${v.label}: ₹${v.price}` : `₹${v.price}`).join(" / ");
         const tags = (m.special ? `<span class="tag-special">Signature</span>` : "") +

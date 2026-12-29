@@ -299,6 +299,16 @@ button, input, select, textarea { font-family: inherit; }
 .btn-settle { grid-column: span 2; background: var(--green); color: #fff; font-size: 13px; padding: 9px 10px; }
 .btn-settle:hover { background: #15803d; }
 .btn-danger { background: rgba(220,38,38,0.2); color: #fca5a5; border: 1px solid rgba(220,38,38,0.4); padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+@media (max-height: 780px) and (min-width: 881px) {
+  .bill-footer { padding: 6px 10px; gap: 4px; }
+  .bill-controls-grid { gap: 4px; }
+  .mini-field input, .mini-field select { padding: 4px 7px; font-size: 11.5px; }
+  .totals-box { padding: 4px 0; gap: 2px; font-size: 11.5px; }
+  .tot-line.grand { font-size: 14.5px; }
+  .action-grid { gap: 5px; }
+  .btn { padding: 6px 8px; font-size: 11.5px; }
+  .btn-settle { padding: 7px 8px; font-size: 12.5px; }
+}
 
 .kds-wrap, .sales-wrap, .stock-wrap, .settings-wrap { width: 100%; padding: 16px; overflow-y: auto; }
 .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
@@ -639,7 +649,7 @@ button, input, select, textarea { font-family: inherit; }
     <main class="menu-pane">
       <div class="menu-toolbar">
         <div class="search-wrap"><input type="text" class="search-input" id="menu-search" placeholder="Type dish name (e.g. butter, roti, tikka, dal)..." autocomplete="off" oninput="onMenuSearchInput()"><button type="button" class="search-clear" id="menu-search-clear" title="Clear search (Esc)" onclick="clearMenuSearch()">&times;</button></div>
-        <button class="filter-btn active" id="f-all" onclick="setDietFilter('all')">All (137)</button>
+        <button class="filter-btn active" id="f-all" onclick="setDietFilter('all')">All (138)</button>
         <button class="filter-btn" id="f-veg" onclick="setDietFilter('veg')">Veg</button>
         <button class="filter-btn" id="f-nonveg" onclick="setDietFilter('nonveg')">Non-Veg</button>
       </div>
@@ -779,7 +789,7 @@ button, input, select, textarea { font-family: inherit; }
       <button class="icon-btn" onclick="exportCancelsCSV()">Export Cancel Log CSV</button>
     </div>
     <table class="data-table">
-      <thead><tr><th>KOT #</th><th>Cancelled At</th><th>Table</th><th>Items</th><th>Value</th><th>Reason</th><th>Action</th></tr></thead>
+      <thead><tr><th>KOT ID</th><th>Cancelled At</th><th>Table</th><th>Items</th><th>Value</th><th>Reason</th><th>Action</th></tr></thead>
       <tbody id="cancels-tbody"></tbody>
     </table>
   </div>
@@ -944,17 +954,23 @@ let state = {
 let fbDb = null;
 let enteredPin = "";
 
+let _posAudioCtx = null;
 function playChime() {
   if (!state.soundOn) return;
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!_posAudioCtx) _posAudioCtx = new AC();
+    if (_posAudioCtx.state === "suspended") _posAudioCtx.resume().catch(() => {});
+    const ctx = _posAudioCtx;
+    const now = ctx.currentTime;
     [660, 880].forEach((freq, idx) => {
       const osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.type = "sine"; osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.25);
+      gain.gain.setValueAtTime(0.18, now + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.25);
       osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + idx * 0.14); osc.stop(ctx.currentTime + idx * 0.14 + 0.26);
+      osc.start(now + idx * 0.14); osc.stop(now + idx * 0.14 + 0.26);
     });
   } catch (e) {}
 }
@@ -974,6 +990,14 @@ function toast(msg) {
 
 function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escapeJsArg(s) {
+  return escapeHtml(String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " "));
+}
+function toItemsArray(val) {
+  if (Array.isArray(val)) return val.filter(Boolean);
+  if (val && typeof val === "object") return Object.values(val).filter(Boolean);
+  return [];
 }
 
 function getTableMeta(tid) {
@@ -1068,6 +1092,7 @@ async function firebaseEmailLogin() {
     sessionStorage.setItem("ser_pos_token", createSessionToken());
     document.getElementById("pin-overlay").style.display = "none";
     errEl.textContent = "";
+    window._permToastShown = false;
     initFirebase();
     toast("Signed in securely with Firebase!");
   } catch (e) {
@@ -1076,11 +1101,17 @@ async function firebaseEmailLogin() {
 }
 
 async function firebaseSignOut() {
+  unbindFirebaseListeners();
   try {
     if (typeof firebase !== "undefined" && firebase.auth && firebase.apps.length) {
       await firebase.auth().signOut();
     }
   } catch (e) {}
+  state.pendingQR = {};
+  state.serviceCalls = {};
+  renderServiceCalls();
+  renderTables();
+  renderBill();
   lockPOS();
   toast("Signed out");
 }
@@ -1130,6 +1161,8 @@ async function pinSubmit() {
 function lockPOS() {
   sessionStorage.removeItem("ser_pos_unlocked");
   sessionStorage.removeItem("ser_pos_token");
+  sessionStorage.removeItem("ser_admin_unlocked");
+  sessionStorage.removeItem("ser_crm_unlocked");
   enteredPin = ""; updatePinDots();
   document.getElementById("pin-overlay").style.display = "flex";
 }
@@ -1189,6 +1222,8 @@ function persistLocal(immediate) {
   clearTimeout(_persistTimer);
   _persistTimer = setTimeout(writeNow, 180);
 }
+window.addEventListener("beforeunload", () => persistLocal(true));
+document.addEventListener("visibilitychange", () => { if (document.hidden) persistLocal(true); });
 
 function switchView(viewId, btn) {
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -1234,7 +1269,7 @@ function renderTables() {
             const isSel = state.activeTable === t.id;
             const cls = "t-btn" + ((t.id === "TW" || t.id === "AS") ? " takeaway-btn" : "") + (isSel ? " selected" : "") + (items.length ? " occupied" : "") + (hasQR ? " has-qr" : "");
             const meta = hasQR ? `NEW QR (${qrList.length})` : (items.length ? `Rs ${total}` : (t.type === "single" ? "2-Seat" : (t.id === "TW" ? "Available" : "Free")));
-            return `<button class="${cls}" onclick="selectTable('${t.id}')"><div class="t-name">${t.id === "TW" ? "Parcel" : (t.id === "AS" ? "Arabic Seating" : t.id)}</div><div class="t-meta">${meta}</div></button>`;
+            return `<button class="${cls}" onclick="selectTable('${escapeJsArg(t.id)}')"><div class="t-name">${t.id === "TW" ? "Parcel" : (t.id === "AS" ? "Arabic Seating" : t.id)}</div><div class="t-meta">${meta}</div></button>`;
           }).join("")}
         </div>
       </div>`;
@@ -1261,48 +1296,73 @@ function transferTablePrompt() {
   }
   if (!state.carts[target]) state.carts[target] = [];
   state.carts[from].forEach(it => {
-    const ex = state.carts[target].find(c => c.key === it.key);
+    const cloned = Object.assign({}, it);
+    const ex = state.carts[target].find(c => c.key === cloned.key);
     if (ex) {
-      ex.qty += it.qty;
-      ex.sentQty = (Number(ex.sentQty) || 0) + (Number(it.sentQty) || 0);
+      ex.qty += cloned.qty;
+      ex.sentQty = (Number(ex.sentQty) || 0) + (Number(cloned.sentQty) || 0);
+      if (cloned.note) {
+        ex.note = ex.note ? (ex.note.includes(cloned.note) ? ex.note : ex.note + ", " + cloned.note) : cloned.note;
+      }
     } else {
-      state.carts[target].push(it);
+      state.carts[target].push(cloned);
     }
   });
-  if (state.tableMeta[from]) {
-    const tgtMeta = getTableMeta(target);
-    const fromMeta = state.tableMeta[from];
-    const tgtHist = Array.isArray(tgtMeta.kotHistory) ? tgtMeta.kotHistory : [];
-    const fromHist = Array.isArray(fromMeta.kotHistory) ? fromMeta.kotHistory : [];
-    const baseSeq = tgtHist.length ? Math.max(...tgtHist.map(k => Number(k.kotSeq) || 0)) : (Number(tgtMeta.kotCount) || 0);
-    const shiftedHist = fromHist.map((k, i) => Object.assign({}, k, {
-      table: target,
-      kotSeq: baseSeq + i + 1,
-      isAddon: (baseSeq + i + 1) > 1
-    }));
-    const mergedHist = tgtHist.concat(shiftedHist);
-    const mergedKotCount = Math.max(
-      (Number(tgtMeta.kotCount) || 0) + (Number(fromMeta.kotCount) || 0),
-      mergedHist.length
-    );
-    const mergedStart = tgtMeta.sessionStart || fromMeta.sessionStart || null;
-    state.tableMeta[target] = Object.assign({}, tgtMeta, fromMeta, {
-      kotCount: mergedKotCount,
-      kotHistory: mergedHist,
-      sessionStart: mergedStart
-    });
-    delete state.tableMeta[from];
-  }
+  const hadTgtMeta = !!state.tableMeta[target];
+  const tgtMeta = getTableMeta(target);
+  const fromMeta = state.tableMeta[from] || {};
+  const tgtHist = Array.isArray(tgtMeta.kotHistory) ? tgtMeta.kotHistory : [];
+  const fromHist = Array.isArray(fromMeta.kotHistory) ? fromMeta.kotHistory : [];
+  const baseSeq = tgtHist.length ? Math.max(...tgtHist.map(k => Number(k.kotSeq) || 0)) : (Number(tgtMeta.kotCount) || 0);
+  const shiftedHist = fromHist.map((k, i) => Object.assign({}, k, {
+    table: target,
+    kotSeq: baseSeq + i + 1,
+    isAddon: (baseSeq + i + 1) > 1
+  }));
+  const mergedHist = tgtHist.concat(shiftedHist);
+  const mergedKotCount = Math.max(
+    (Number(tgtMeta.kotCount) || 0) + (Number(fromMeta.kotCount) || 0),
+    mergedHist.length
+  );
+  const mergedStart = (tgtMeta.sessionStart && fromMeta.sessionStart)
+    ? (tgtMeta.sessionStart < fromMeta.sessionStart ? tgtMeta.sessionStart : fromMeta.sessionStart)
+    : (tgtMeta.sessionStart || fromMeta.sessionStart || null);
+  const mergedNote = [tgtMeta.note, fromMeta.note].filter(Boolean).join(" | ");
+  const mergedQrNote = [tgtMeta.lastQrNote, fromMeta.lastQrNote].filter(Boolean).join(" | ");
+  // Also shift active unserved KDS orders to target table so kitchen display stays synced
+  state.kdsOrders.forEach(o => {
+    if (o && o.table === from && o.status !== "served" && o.status !== "cancelled"
+      && (!fromMeta.sessionStart || (o.time || "") >= fromMeta.sessionStart)) {
+      o.table = target;
+      if (fbDb) {
+        fbDb.ref("kds_orders/" + o.id + "/table").set(target).catch(() => toast("Warning: KDS shift sync failed"));
+      }
+    }
+  });
+  state.tableMeta[target] = {
+    discount: hadTgtMeta ? (Number(tgtMeta.discount) || 0) : (Number(fromMeta.discount) || 0),
+    gst: hadTgtMeta ? ((tgtMeta.gst !== undefined && tgtMeta.gst !== "") ? tgtMeta.gst : "5") : ((fromMeta.gst !== undefined && fromMeta.gst !== "") ? fromMeta.gst : "5"),
+    payment: hadTgtMeta ? (tgtMeta.payment || "Cash") : (fromMeta.payment || "Cash"),
+    phone: tgtMeta.phone || fromMeta.phone || "",
+    note: mergedNote,
+    lastQrNote: mergedQrNote,
+    kotCount: mergedKotCount,
+    kotHistory: mergedHist,
+    sessionStart: mergedStart
+  };
+  delete state.tableMeta[from];
   delete state.carts[from];
-  persistLocal();
+  persistLocal(true);
+  updateKDSBadge();
   selectTable(target);
+  if (document.getElementById("view-kds").classList.contains("active")) renderKDS();
   toast(`Shifted ${from} to ${target}`);
 }
 
 function renderCategories() {
   const cats = ["All", ...new Set(MENU.map(m => m.cat))];
   document.getElementById("cat-bar").innerHTML = cats.map(c =>
-    `<button class="cat-pill ${state.activeCat === c ? 'active' : ''}" onclick="setCat('${c.replace(/'/g, "\\'")}')">${c}</button>`
+    `<button class="cat-pill ${state.activeCat === c ? 'active' : ''}" onclick="setCat('${escapeJsArg(c)}')">${escapeHtml(c)}</button>`
   ).join("");
 }
 function setCat(c) { state.activeCat = c; renderCategories(); renderMenu(); }
@@ -1401,7 +1461,7 @@ function renderMenu() {
         <div class="variant-row">
           ${vars.map(v => {
             const realIdx = item.variants.indexOf(v);
-            return `<button class="v-add-btn" onclick="addToCart(${item.id}, ${realIdx})"><span>${v.label}</span><span class="v-price">Rs ${v.price}</span></button>`;
+            return `<button class="v-add-btn" onclick="addToCart(${item.id}, ${realIdx})"><span>${escapeHtml(v.label)}</span><span class="v-price">Rs ${v.price}</span></button>`;
           }).join("")}
         </div>
       </div>`;
@@ -1428,16 +1488,149 @@ function addToCart(itemId, varIdx) {
   persistLocal(); renderTables(); renderBill();
 }
 
+function syncRemovedSentItemFromKOT(tid, itemKey, qtyToRemove) {
+  let remaining = Math.max(0, Number(qtyToRemove) || 0);
+  if (!remaining) return;
+  const meta = getTableMeta(tid);
+  const touchedIds = new Set();
+  const keyOf = (x) => x.key || `${x.itemId}_${x.variant}`;
+
+  // 1. Update per-table KOT round history (newest round first) so Reprint never prints removed items
+  if (Array.isArray(meta.kotHistory) && meta.kotHistory.length > 0) {
+    for (let i = meta.kotHistory.length - 1; i >= 0 && remaining > 0; i--) {
+      const k = meta.kotHistory[i];
+      if (!k || k.cancelled || !Array.isArray(k.items)) continue;
+      let changed = false;
+      k.items.forEach(it => {
+        if (remaining > 0 && keyOf(it) === itemKey) {
+          const cur = Number(it.qty) || 0;
+          const take = Math.min(cur, remaining);
+          if (take > 0) {
+            it.qty = cur - take;
+            remaining -= take;
+            changed = true;
+          }
+        }
+      });
+      if (changed) {
+        k.items = k.items.filter(it => (Number(it.qty) || 0) > 0);
+        if (k.items.length === 0) k.cancelled = true;
+        touchedIds.add(k.id);
+
+        // Sync matching KDS order locally & in Firebase
+        const kdsObj = state.kdsOrders.find(o => o && o.id === k.id);
+        if (kdsObj) {
+          if (k.items.length === 0) {
+            kdsObj.status = "cancelled";
+            kdsObj.cancelReason = "Removed from bill";
+            kdsObj.cancelledAt = new Date().toISOString();
+            kdsObj.cancelDismissed = false;
+            const cVal = toItemsArray(kdsObj.items).reduce((s, x) => s + ((Number(x.price) || 0) * (Number(x.qty) || 0)), 0);
+            const cRec = { id: kdsObj.id, table: kdsObj.table, time: kdsObj.cancelledAt, reason: kdsObj.cancelReason, value: cVal, items: JSON.parse(JSON.stringify(toItemsArray(kdsObj.items))) };
+            if (!state.cancelLog.some(x => x && x.id === kdsObj.id)) state.cancelLog.unshift(cRec);
+            if (fbDb) {
+              fbDb.ref("kds_orders/" + kdsObj.id).update({
+                status: "cancelled",
+                cancelReason: kdsObj.cancelReason,
+                cancelledAt: kdsObj.cancelledAt,
+                cancelDismissed: false
+              }).catch(() => toast("Warning: KDS cancel sync failed"));
+              fbDb.ref("cancel_log/" + kdsObj.id).set(cRec).catch(() => {});
+              if (kdsObj.qrKey) {
+                fbDb.ref("qr_orders/" + kdsObj.qrKey).update({
+                  status: "cancelled",
+                  cancelReason: kdsObj.cancelReason
+                }).catch(() => {});
+              }
+            }
+          } else {
+            kdsObj.items = JSON.parse(JSON.stringify(k.items));
+            if (fbDb) {
+              fbDb.ref("kds_orders/" + kdsObj.id + "/items").set(kdsObj.items).catch(() => toast("Warning: KDS update sync failed"));
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Fallback: also sync any remaining qty against active KDS orders for this table
+  if (remaining > 0) {
+    const activeKds = state.kdsOrders
+      .filter(o => o && o.table === tid && o.status !== "cancelled" && o.status !== "served"
+        && !touchedIds.has(o.id)
+        && (!meta.sessionStart || (o.time || "") >= meta.sessionStart))
+      .sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+    for (let i = 0; i < activeKds.length && remaining > 0; i++) {
+      const o = activeKds[i];
+      if (!Array.isArray(o.items)) continue;
+      let changed = false;
+      o.items.forEach(it => {
+        if (remaining > 0 && keyOf(it) === itemKey) {
+          const cur = Number(it.qty) || 0;
+          const take = Math.min(cur, remaining);
+          if (take > 0) {
+            it.qty = cur - take;
+            remaining -= take;
+            changed = true;
+          }
+        }
+      });
+      if (changed) {
+        o.items = o.items.filter(it => (Number(it.qty) || 0) > 0);
+        if (o.items.length === 0) {
+          o.status = "cancelled";
+          o.cancelReason = "Removed from bill";
+          o.cancelledAt = new Date().toISOString();
+          o.cancelDismissed = false;
+          const cVal2 = toItemsArray(o.items).reduce((s, x) => s + ((Number(x.price) || 0) * (Number(x.qty) || 0)), 0);
+          const cRec2 = { id: o.id, table: o.table, time: o.cancelledAt, reason: o.cancelReason, value: cVal2, items: JSON.parse(JSON.stringify(toItemsArray(o.items))) };
+          if (!state.cancelLog.some(x => x && x.id === o.id)) state.cancelLog.unshift(cRec2);
+          if (fbDb) {
+            fbDb.ref("kds_orders/" + o.id).update({
+              status: "cancelled",
+              cancelReason: o.cancelReason,
+              cancelledAt: o.cancelledAt,
+              cancelDismissed: false
+            }).catch(() => toast("Warning: KDS cancel sync failed"));
+            fbDb.ref("cancel_log/" + o.id).set(cRec2).catch(() => {});
+            if (o.qrKey) {
+              fbDb.ref("qr_orders/" + o.qrKey).update({
+                status: "cancelled",
+                cancelReason: o.cancelReason
+              }).catch(() => {});
+            }
+          }
+        } else if (fbDb) {
+          fbDb.ref("kds_orders/" + o.id + "/items").set(o.items).catch(() => {});
+        }
+      }
+    }
+  }
+}
+
 function changeQty(idx, delta) {
   const tid = state.activeTable;
   const cart = state.carts[tid] || [];
   if (!cart[idx]) return;
-  cart[idx].qty += delta;
-  if (cart[idx].qty <= 0) {
+  const it = cart[idx];
+  const oldSent = Math.max(0, Number(it.sentQty) || 0);
+  const itemKey = it.key || `${it.itemId}_${it.variant}`;
+  it.qty += delta;
+  const newQty = Math.max(0, it.qty);
+  const removedSent = delta < 0 ? Math.max(0, oldSent - newQty) : 0;
+
+  if (it.qty <= 0) {
     cart.splice(idx, 1);
   } else {
-    cart[idx].sentQty = Math.min(Number(cart[idx].sentQty) || 0, cart[idx].qty);
+    it.sentQty = Math.min(oldSent, it.qty);
   }
+
+  if (removedSent > 0) {
+    syncRemovedSentItemFromKOT(tid, itemKey, removedSent);
+    toast(newQty <= 0 ? "Item bill aur KOT dono se hat gaya" : "Quantity bill aur KOT dono mein update ho gayi");
+  }
+
   if (cart.length === 0) {
     delete state.carts[tid];
     if (state.tableMeta[tid]) {
@@ -1446,7 +1639,11 @@ function changeQty(idx, delta) {
       state.tableMeta[tid].sessionStart = null;
     }
   }
-  persistLocal(); renderTables(); renderBill();
+  persistLocal(removedSent > 0);
+  updateKDSBadge();
+  renderTables();
+  renderBill();
+  if (removedSent > 0 && document.getElementById("view-kds").classList.contains("active")) renderKDS();
 }
 
 function getPendingKOTItems(tid) {
@@ -1477,14 +1674,21 @@ function getPendingKOTItems(tid) {
 function getTableKotHistory(tid) {
   const meta = getTableMeta(tid);
   if (Array.isArray(meta.kotHistory) && meta.kotHistory.length > 0) {
+    const cancelledIds = new Set(state.kdsOrders.filter(o => o && o.status === "cancelled").map(o => o.id));
     return meta.kotHistory
-      .filter(k => k && !k.cancelled && Array.isArray(k.items) && k.items.length > 0)
+      .filter(k => k && !k.cancelled && !cancelledIds.has(k.id) && Array.isArray(k.items) && k.items.length > 0)
       .slice()
       .sort((a, b) => (Number(a.kotSeq) || 0) - (Number(b.kotSeq) || 0) || (a.time || "").localeCompare(b.time || ""));
   }
-  // Fallback for active table orders started before v30 update
+  // Fallback ONLY if this table actually has items already sent to kitchen in current session
+  const hasSentInCart = (state.carts[tid] || []).some(i => (Number(i.sentQty) || 0) > 0);
+  if ((Number(meta.kotCount) || 0) === 0 && !hasSentInCart) {
+    return [];
+  }
   return state.kdsOrders
-    .filter(o => o && o.table === tid && o.status !== "cancelled" && o.status !== "served" && Array.isArray(o.items) && o.items.length > 0)
+    .filter(o => o && o.table === tid && o.status !== "cancelled" && o.status !== "served"
+      && Array.isArray(o.items) && o.items.length > 0
+      && (!meta.sessionStart || (o.time || "") >= meta.sessionStart))
     .slice()
     .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
 }
@@ -1495,7 +1699,7 @@ function reprintLastKOT(tid) {
   if (hist.length > 0) {
     const last = hist[hist.length - 1];
     printKOT(Object.assign({}, last, { isReprint: true }));
-    toast(last.isAddon ? `Reprinting Add-on KOT #${last.kotSeq || hist.length} only` : `Reprinting KOT #${last.kotSeq || 1} only`);
+    toast(last.isAddon ? `Reprinting Add-on KOT ${last.kotSeq || hist.length} only` : `Reprinting KOT ${last.kotSeq || 1} only`);
     return;
   }
   reprintAllRoundsSeparated(t);
@@ -1506,7 +1710,7 @@ function reprintKotRoundByIndex(tid, idx) {
   const kot = hist[idx];
   if (!kot) { toast("KOT round not found"); return; }
   printKOT(Object.assign({}, kot, { isReprint: true }));
-  toast(kot.isAddon ? `Reprinting Add-on KOT #${kot.kotSeq || idx + 1} only` : `Reprinting KOT #${kot.kotSeq || 1} only`);
+  toast(kot.isAddon ? `Reprinting Add-on KOT ${kot.kotSeq || idx + 1} only` : `Reprinting KOT ${kot.kotSeq || 1} only`);
 }
 
 function reprintAllRoundsSeparated(tid) {
@@ -1527,9 +1731,44 @@ function reprintAllRoundsSeparated(tid) {
   toast("Printing all KOT rounds separately (not mixed)");
 }
 
+let _noteSyncTimer = null;
 function updateNote(idx, val) {
   const tid = state.activeTable;
-  if (state.carts[tid] && state.carts[tid][idx]) { state.carts[tid][idx].note = val; persistLocal(); }
+  if (!state.carts[tid] || !state.carts[tid][idx]) return;
+  const it = state.carts[tid][idx];
+  it.note = val;
+  if ((Number(it.sentQty) || 0) > 0) {
+    const itemKey = it.key || `${it.itemId}_${it.variant}`;
+    const meta = getTableMeta(tid);
+    const keyOf = (x) => x.key || `${x.itemId}_${x.variant}`;
+    let matchedKotId = null;
+    if (Array.isArray(meta.kotHistory)) {
+      for (let i = meta.kotHistory.length - 1; i >= 0; i--) {
+        const k = meta.kotHistory[i];
+        if (!k || k.cancelled || !Array.isArray(k.items)) continue;
+        const found = k.items.find(x => keyOf(x) === itemKey);
+        if (found) {
+          found.note = val;
+          matchedKotId = k.id;
+          break;
+        }
+      }
+    }
+    if (matchedKotId) {
+      const kdsObj = state.kdsOrders.find(o => o && o.id === matchedKotId);
+      if (kdsObj && Array.isArray(kdsObj.items)) {
+        const kf = kdsObj.items.find(x => keyOf(x) === itemKey);
+        if (kf) {
+          kf.note = val;
+          clearTimeout(_noteSyncTimer);
+          _noteSyncTimer = setTimeout(() => {
+            if (fbDb) fbDb.ref("kds_orders/" + kdsObj.id + "/items").set(kdsObj.items).catch(() => {});
+          }, 400);
+        }
+      }
+    }
+  }
+  persistLocal();
 }
 
 function clearTableNote() {
@@ -1545,10 +1784,43 @@ function clearCurrentTable() {
   const tid = state.activeTable;
   if (!state.carts[tid] || !state.carts[tid].length) return;
   if (!confirm(`Clear all items for ${getTableInfo(tid).label}?`)) return;
+  const meta = getTableMeta(tid);
+  state.kdsOrders.forEach(o => {
+    if (o && o.table === tid && o.status !== "served" && o.status !== "cancelled"
+      && (!meta.sessionStart || (o.time || "") >= meta.sessionStart)) {
+      o.status = "cancelled";
+      o.cancelReason = "Table Cleared";
+      o.cancelledAt = new Date().toISOString();
+      o.cancelDismissed = false;
+      const cItems = toItemsArray(o.items);
+      const cVal = cItems.reduce((s, it) => s + ((Number(it.price) || 0) * (Number(it.qty) || 0)), 0);
+      const cRec = { id: o.id, table: o.table, time: o.cancelledAt, reason: o.cancelReason, value: cVal, items: JSON.parse(JSON.stringify(cItems)) };
+      if (!state.cancelLog.some(x => x && x.id === o.id)) state.cancelLog.unshift(cRec);
+      if (fbDb) {
+        fbDb.ref("kds_orders/" + o.id).update({
+          status: "cancelled",
+          cancelReason: o.cancelReason,
+          cancelledAt: o.cancelledAt,
+          cancelDismissed: false
+        }).catch(() => toast("Warning: KDS cancel sync failed"));
+        fbDb.ref("cancel_log/" + o.id).set(cRec).catch(() => {});
+        if (o.qrKey) {
+          fbDb.ref("qr_orders/" + o.qrKey).update({
+            status: "cancelled",
+            cancelReason: o.cancelReason
+          }).catch(() => {});
+        }
+      }
+    }
+  });
   delete state.carts[tid];
   delete state.tableMeta[tid];
   syncMetaInputsFromTable(tid);
-  persistLocal(); renderTables(); renderBill();
+  persistLocal(true);
+  updateKDSBadge();
+  renderTables();
+  renderBill();
+  if (document.getElementById("view-kds").classList.contains("active")) renderKDS();
 }
 
 function calculateTotals(items, tid) {
@@ -1562,12 +1834,15 @@ function calculateTotals(items, tid) {
   return { subtotal, discPct, disc, gstPct, gst, grand: Math.round(taxable + gst) };
 }
 
-function renderBill() {
+function renderBill(fromBgSync) {
   const tid = state.activeTable;
   const items = state.carts[tid] || [];
   const meta = getTableMeta(tid);
   const container = document.getElementById("bill-items");
-  const activeTableKOTs = state.kdsOrders.filter(o => o.table === tid && o.status !== "served" && o.status !== "cancelled");
+  const activeEl = document.activeElement;
+  const isTypingNote = !!(fromBgSync && activeEl && container && container.contains(activeEl) && activeEl.classList.contains("note-input"));
+  const activeTableKOTs = state.kdsOrders.filter(o => o.table === tid && o.status !== "served" && o.status !== "cancelled"
+    && (!meta.sessionStart || (o.time || "") >= meta.sessionStart));
   const tblKotBtn = document.getElementById("tbl-kot-btn");
   if (activeTableKOTs.length > 0) {
     tblKotBtn.style.display = "inline-block";
@@ -1595,18 +1870,19 @@ function renderBill() {
     noteBar.innerHTML = "";
   }
 
-  if (!items.length) {
-    container.innerHTML = `<div class="empty-cart">No items added to ${getTableInfo(tid).label}.<br>Tap any dish from the menu to start billing.</div>`;
-  } else {
-    container.innerHTML = items.map((it, idx) => {
-      const sent = Math.max(0, Number(it.sentQty) || 0);
-      const addQty = Math.max(0, it.qty - sent);
-      const statusBadge = sent === 0
-        ? `<span class="kot-tag new">NEW</span>`
-        : (addQty > 0
-          ? `<span class="kot-tag partial">Sent ${sent} | +${addQty} NEW</span>`
-          : `<span class="kot-tag sent">Sent &#10003;</span>`);
-      return `
+  if (!isTypingNote) {
+    if (!items.length) {
+      container.innerHTML = `<div class="empty-cart">No items added to ${getTableInfo(tid).label}.<br>Tap any dish from the menu to start billing.</div>`;
+    } else {
+      container.innerHTML = items.map((it, idx) => {
+        const sent = Math.max(0, Number(it.sentQty) || 0);
+        const addQty = Math.max(0, it.qty - sent);
+        const statusBadge = sent === 0
+          ? `<span class="kot-tag new">NEW</span>`
+          : (addQty > 0
+            ? `<span class="kot-tag partial">Sent ${sent} | +${addQty} NEW</span>`
+            : `<span class="kot-tag sent">Sent &#10003;</span>`);
+        return `
       <div class="cart-row">
         <div class="cart-row-top">
           <div>
@@ -1624,7 +1900,8 @@ function renderBill() {
           <input type="text" class="note-input" placeholder="Note (Boneless / Sizzler / Mild)" value="${escapeHtml(it.note || '')}" oninput="updateNote(${idx}, this.value)">
         </div>
       </div>`;
-    }).join("");
+      }).join("");
+    }
   }
 
   const t = calculateTotals(items, tid);
@@ -1667,11 +1944,11 @@ function renderBill() {
     } else {
       const lastKot = hist.length ? hist[hist.length - 1] : null;
       const lastSeq = lastKot ? (lastKot.kotSeq || hist.length) : (Number(meta.kotCount) || 1);
-      btnSend.textContent = `All Sent (KOT #${lastSeq})`;
+      btnSend.textContent = `All Sent (KOT ${lastSeq})`;
       if (lastKot && lastKot.isAddon) {
-        btnPrint.textContent = `Reprint Add-on #${lastSeq}`;
+        btnPrint.textContent = `Reprint Add-on ${lastSeq}`;
       } else {
-        btnPrint.textContent = `Reprint KOT #${lastSeq}`;
+        btnPrint.textContent = `Reprint KOT ${lastSeq}`;
       }
     }
   }
@@ -1682,16 +1959,16 @@ function renderBill() {
       reprintBar.classList.add("show");
       const chips = hist.map((k, idx) => {
         const seq = k.kotSeq || (idx + 1);
-        const lbl = k.isAddon ? `Add-on #${seq}` : `KOT #${seq}`;
-        return `<button type="button" class="kr-chip ${k.isAddon ? 'addon' : ''}" onclick="reprintKotRoundByIndex('${escapeHtml(tid)}', ${idx})">${lbl}</button>`;
+        const lbl = k.isAddon ? `Add-on ${seq}` : `KOT ${seq}`;
+        return `<button type="button" class="kr-chip ${k.isAddon ? 'addon' : ''}" onclick="reprintKotRoundByIndex('${escapeJsArg(tid)}', ${idx})">${lbl}</button>`;
       }).join("");
       const allBtn = hist.length > 1
-        ? `<button type="button" class="kr-chip all" onclick="reprintAllRoundsSeparated('${escapeHtml(tid)}')">All (Separate)</button>`
+        ? `<button type="button" class="kr-chip all" onclick="reprintAllRoundsSeparated('${escapeJsArg(tid)}')">All (Separate)</button>`
         : "";
       reprintBar.innerHTML = `<span class="kr-lbl">Reprint:</span>${chips}${allBtn}`;
     } else if (totalSentQty > 0) {
       reprintBar.classList.add("show");
-      reprintBar.innerHTML = `<span class="kr-lbl">Reprint:</span><button type="button" class="kr-chip all" onclick="reprintAllRoundsSeparated('${escapeHtml(tid)}')">Sent / New (Separate)</button>`;
+      reprintBar.innerHTML = `<span class="kr-lbl">Reprint:</span><button type="button" class="kr-chip all" onclick="reprintAllRoundsSeparated('${escapeJsArg(tid)}')">Sent / New (Separate)</button>`;
     } else {
       reprintBar.classList.remove("show");
       reprintBar.innerHTML = "";
@@ -1716,7 +1993,11 @@ window.addEventListener("popstate", () => {
   }
 });
 
+let _lastKotClickTs = 0;
 function sendKOT(shouldPrint) {
+  const nowTs = Date.now();
+  if (nowTs - _lastKotClickTs < 550) return;
+  _lastKotClickTs = nowTs;
   const tid = state.activeTable;
   const items = state.carts[tid] || [];
   if (!items.length) { toast("Add items first!"); return; }
@@ -1767,11 +2048,11 @@ function sendKOT(shouldPrint) {
 
   state.kdsOrders.unshift(kot);
   persistLocal(true); updateKDSBadge();
-  if (fbDb) fbDb.ref("kds_orders/" + kot.id).set(kot).catch(()=>{});
+  if (fbDb) fbDb.ref("kds_orders/" + kot.id).set(kot).catch(() => toast("Cloud sync failed: Check login/internet"));
   renderBill();
   toast(isAddon
-    ? `Add-on KOT #${meta.kotCount} sent for ${tid} (${totalPendingQty} extra item${totalPendingQty > 1 ? "s" : ""})`
-    : `KOT #${meta.kotCount} sent to Kitchen for ${tid}`
+    ? `Add-on KOT ${meta.kotCount} sent for ${tid} (${totalPendingQty} extra item${totalPendingQty > 1 ? "s" : ""})`
+    : `KOT ${meta.kotCount} sent to Kitchen for ${tid}`
   );
   if (shouldPrint) printKOT(kot);
 }
@@ -1788,7 +2069,9 @@ function updateKDSBadge() {
 
 function openTableActiveKOT() {
   const tid = state.activeTable;
-  const active = state.kdsOrders.filter(o => o.table === tid && o.status !== "served" && o.status !== "cancelled");
+  const meta = getTableMeta(tid);
+  const active = state.kdsOrders.filter(o => o.table === tid && o.status !== "served" && o.status !== "cancelled"
+    && (!meta.sessionStart || (o.time || "") >= meta.sessionStart));
   if (!active.length) { toast("No active KOT for " + tid); return; }
   if (active.length === 1) {
     openCancelModal(active[0].id);
@@ -1805,7 +2088,7 @@ function openCancelModal(kotId) {
   cancelTargetId = kotId;
   selectedCancelReason = "Customer Cancelled";
   document.getElementById("cm-title").textContent = `Cancel ${o.id} (${getTableInfo(o.table).label})`;
-  const itemText = (o.items || []).map(it => `${it.qty}x ${it.name} (${it.variant})`).join(", ");
+  const itemText = toItemsArray(o.items).map(it => `${it.qty}x ${it.name} (${it.variant})`).join(", ");
   document.getElementById("cm-summary").textContent = itemText;
   document.getElementById("cm-custom-reason").value = "";
   document.getElementById("cm-remove-bill").checked = true;
@@ -1880,7 +2163,7 @@ function confirmCancelKOT() {
       cancelReason: reason,
       cancelledAt: o.cancelledAt,
       cancelDismissed: false
-    }).catch(()=>{});
+    }).catch(() => toast("Warning: Cancel cloud sync failed"));
     fbDb.ref("cancel_log/" + o.id).set({
       id: o.id,
       table: o.table,
@@ -1911,7 +2194,7 @@ function dismissCancelledKOT(id) {
   o.cancelDismissed = true;
   persistLocal();
   if (fbDb) {
-    fbDb.ref("kds_orders/" + id + "/cancelDismissed").set(true).catch(()=>{});
+    fbDb.ref("kds_orders/" + id + "/cancelDismissed").set(true).catch(() => toast("Cloud sync failed"));
   }
   renderKDS();
 }
@@ -1931,7 +2214,7 @@ function printCancelKOT(kot) {
     <table class="rc-table">
       <thead><tr><th>QTY</th><th>CANCELLED ITEM</th></tr></thead>
       <tbody>
-        ${(kot.items || []).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">-${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(formatItemVariant(it.name, it.variant))}</td></tr>`).join("")}
+        ${toItemsArray(kot.items).map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">-${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(formatItemVariant(it.name, it.variant))}</td></tr>`).join("")}
       </tbody>
     </table>
     <div class="rc-hr"></div>
@@ -1954,7 +2237,8 @@ function renderKDS() {
     return;
   }
   grid.innerHTML = list.map(o => {
-    const mins = Math.max(0, Math.floor((Date.now() - new Date(o.time).getTime()) / 60000));
+    const tsMs = new Date(o.time).getTime();
+    const mins = isNaN(tsMs) ? 0 : Math.max(0, Math.floor((Date.now() - tsMs) / 60000));
     if (o.status === "cancelled") {
       return `
         <div class="kds-card status-cancelled">
@@ -1967,11 +2251,11 @@ function renderKDS() {
           </div>
           <div class="kds-body">
             <div class="kds-cancel-banner">STOP COOKING | Reason: ${escapeHtml(o.cancelReason || 'Cancelled')}</div>
-            ${(o.items || []).map(it => `<div class="kds-item cancelled-txt"><div><strong>${it.qty}x ${escapeHtml(formatItemVariant(it.name, it.variant))}</strong></div></div>`).join("")}
+            ${toItemsArray(o.items).map(it => `<div class="kds-item cancelled-txt"><div><strong>${it.qty}x ${escapeHtml(formatItemVariant(it.name, it.variant))}</strong></div></div>`).join("")}
           </div>
           <div class="kds-foot">
-            <button class="btn btn-print" style="flex:1;" onclick="printCancelById('${escapeHtml(o.id)}')">Print Cancel Slip</button>
-            <button class="btn" style="flex:1.2;background:#dc2626;color:#fff;" onclick="dismissCancelledKOT('${escapeHtml(o.id)}')">Dismiss</button>
+            <button class="btn btn-print" style="flex:1;" onclick="printCancelById('${escapeJsArg(o.id)}')">Print Cancel Slip</button>
+            <button class="btn" style="flex:1.2;background:#dc2626;color:#fff;" onclick="dismissCancelledKOT('${escapeJsArg(o.id)}')">Dismiss</button>
           </div>
         </div>`;
     }
@@ -1981,7 +2265,7 @@ function renderKDS() {
       <div class="kds-card status-${o.status}">
         <div class="kds-head">
           <div>
-            <div class="kds-table">${escapeHtml(getTableInfo(o.table).label)}${o.isAddon ? `<span class="kds-addon-pill">ADD-ON #${o.kotSeq || 2}</span>` : ''}</div>
+            <div class="kds-table">${escapeHtml(getTableInfo(o.table).label)}${o.isAddon ? `<span class="kds-addon-pill">ADD-ON ${o.kotSeq || 2}</span>` : ''}</div>
             <div style="font-size:11px;color:var(--muted);">${escapeHtml(o.id)} | ${escapeHtml(o.source || 'POS')} | ${mins}m ago${o.customer ? ' | ' + escapeHtml(o.customer) : ''}</div>
           </div>
           <span class="kds-badge ${o.status}">${o.status}</span>
@@ -1990,9 +2274,9 @@ function renderKDS() {
           ${(() => { const n = normalizeKotForDisplay(o); return n.items.map(it => `<div class="kds-item"><div><strong>${it.qty}x ${escapeHtml(formatItemVariant(it.name, it.variant))}</strong>${it.note ? `<div class="kds-note">* Note: ${escapeHtml(it.note)}</div>` : ''}</div></div>`).join("") + (n.orderNote ? `<div class="kds-note">ORDER NOTE: ${escapeHtml(n.orderNote)}</div>` : ''); })()}
         </div>
         <div class="kds-foot">
-          <button class="btn-cancel-kot" onclick="openCancelModal('${escapeHtml(o.id)}')">Cancel</button>
-          <button class="btn btn-print" style="flex:0.9;" onclick="printKOTById('${escapeHtml(o.id)}')">Print KOT</button>
-          <button class="btn btn-settle" style="flex:1.3;grid-column:auto;padding:9px;" onclick="advanceKDS('${escapeHtml(o.id)}', '${nextMap[o.status]}')">${nextLbl[o.status]}</button>
+          <button class="btn-cancel-kot" onclick="openCancelModal('${escapeJsArg(o.id)}')">Cancel</button>
+          <button class="btn btn-print" style="flex:0.9;" onclick="printKOTById('${escapeJsArg(o.id)}')">Print KOT</button>
+          <button class="btn btn-settle" style="flex:1.3;grid-column:auto;padding:9px;" onclick="advanceKDS('${escapeJsArg(o.id)}', '${escapeJsArg(nextMap[o.status])}')">${nextLbl[o.status]}</button>
         </div>
       </div>`;
   }).join("");
@@ -2004,7 +2288,7 @@ function advanceKDS(id, nextStatus) {
   o.status = nextStatus;
   persistLocal();
   if (fbDb) {
-    fbDb.ref("kds_orders/" + id + "/status").set(nextStatus).catch(()=>{});
+    fbDb.ref("kds_orders/" + id + "/status").set(nextStatus).catch(() => toast("Cloud status update failed"));
     if (o.qrKey) fbDb.ref("qr_orders/" + o.qrKey + "/status").set(nextStatus).catch(()=>{});
   }
   renderBill();
@@ -2025,8 +2309,32 @@ function printKOTById(id) {
   if (o) printKOT(Object.assign({}, o, { isReprint: true }));
 }
 
+let _printQueued = false;
 function triggerThermalPrint() {
-  setTimeout(() => window.print(), 150);
+  if (_printQueued) return;
+  _printQueued = true;
+  const area = document.getElementById("print-area");
+  const imgs = area ? Array.from(area.querySelectorAll("img")) : [];
+  let fired = false;
+  const runPrint = () => {
+    if (fired) return;
+    fired = true;
+    setTimeout(() => {
+      _printQueued = false;
+      window.print();
+    }, 80);
+  };
+  if (!imgs.length || imgs.every(im => im.complete && im.naturalWidth > 0)) {
+    setTimeout(runPrint, 70);
+    return;
+  }
+  let left = imgs.length;
+  const doneOne = () => { if (--left <= 0) runPrint(); };
+  imgs.forEach(im => {
+    if (im.complete) doneOne();
+    else { im.onload = doneOne; im.onerror = doneOne; }
+  });
+  setTimeout(runPrint, 350);
 }
 
 function formatItemVariant(name, variant) {
@@ -2041,7 +2349,7 @@ function formatItemVariant(name, variant) {
 }
 
 function normalizeKotForDisplay(kot) {
-  const rawItems = (kot && Array.isArray(kot.items)) ? kot.items : [];
+  const rawItems = toItemsArray(kot && kot.items);
   const items = rawItems.map(it => ({ ...it, note: String(it.note || "").trim() }));
   let orderNote = String((kot && kot.orderNote) || "").trim();
   if (items.length === 1 && orderNote && !items[0].note) {
@@ -2053,14 +2361,14 @@ function normalizeKotForDisplay(kot) {
 
 function buildSingleKOTHtml(kot, copyLabel) {
   const dt = new Date(kot.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-  const seqLabel = kot.kotSeq ? ` #${kot.kotSeq}` : "";
+  const seqLabel = kot.kotSeq ? ` ${kot.kotSeq}` : "";
   let headerHtml = "";
   if (kot.isReprint && kot.isAddon) {
     headerHtml = `<div class="rc-addon-banner">*** ADD-ON KOT${seqLabel} (REPRINT) ***</div><div class="rc-center rc-bold" style="font-size:10px;">DUPLICATE SLIP - EXTRA ITEMS ONLY</div>`;
   } else if (kot.isReprint && !kot.isAddon) {
     headerHtml = `<div class="rc-addon-banner">KOT${seqLabel} (REPRINT)</div><div class="rc-center rc-bold" style="font-size:10px;">DUPLICATE SLIP - DO NOT RE-COOK</div>`;
   } else if (kot.isAddon) {
-    headerHtml = `<div class="rc-addon-banner">*** ADD-ON KOT${seqLabel || " #2"} ***</div><div class="rc-center rc-bold" style="font-size:10.5px;">EXTRA ITEMS ONLY (DO NOT REPEAT OLD)</div>`;
+    headerHtml = `<div class="rc-addon-banner">*** ADD-ON KOT${seqLabel || " 2"} ***</div><div class="rc-center rc-bold" style="font-size:10.5px;">EXTRA ITEMS ONLY (DO NOT REPEAT OLD)</div>`;
   } else {
     headerHtml = `<div class="rc-center rc-title">KITCHEN ORDER (KOT${seqLabel})</div>`;
   }
@@ -2094,7 +2402,7 @@ function buildSeparatedRoundsHtml(tid, hist, cartItems, copyLabel) {
     bodyHtml = hist.map((k, idx) => {
       const seq = k.kotSeq || (idx + 1);
       const tStr = new Date(k.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-      const title = k.isAddon ? `ADD-ON KOT #${seq} (EXTRA)` : `FIRST ORDER (KOT #${seq})`;
+      const title = k.isAddon ? `ADD-ON KOT ${seq} (EXTRA)` : `FIRST ORDER (KOT ${seq})`;
       const n = normalizeKotForDisplay(k);
       return `
         <div class="rc-round-head ${k.isAddon ? 'addon' : ''}"><span>${title}</span><span>${tStr}</span></div>
@@ -2180,7 +2488,7 @@ function buildReceiptHtml(bill) {
     <table class="rc-table">
       <thead><tr><th style="width:48%;">Item</th><th class="num" style="width:14%;">Qty</th><th class="num" style="width:18%;">Rate</th><th class="num" style="width:20%;">Amt</th></tr></thead>
       <tbody>
-        ${bill.items.map(it => `<tr><td>${escapeHtml(formatItemVariant(it.name, it.variant))}</td><td class="num">${it.qty}</td><td class="num">${it.price}</td><td class="num">${it.price * it.qty}</td></tr>`).join("")}
+        ${toItemsArray(bill.items).map(it => `<tr><td>${escapeHtml(formatItemVariant(it.name, it.variant))}</td><td class="num">${it.qty}</td><td class="num">${it.price}</td><td class="num">${it.price * it.qty}</td></tr>`).join("")}
       </tbody>
     </table>
     <div class="rc-hr"></div>
@@ -2213,10 +2521,14 @@ function printBill(isSettledObj) {
   triggerThermalPrint();
 }
 
+let _lastSettleTs = 0;
 function settleBill() {
+  const nowTs = Date.now();
+  if (nowTs - _lastSettleTs < 700) return;
   const tid = state.activeTable;
   const items = state.carts[tid] || [];
   if (!items.length) { toast("Add items before settling!"); return; }
+  _lastSettleTs = nowTs;
   const m = getTableMeta(tid);
   const bill = {
     billNo: "SER-" + state.billCounter++, time: new Date().toISOString(), table: tid,
@@ -2224,11 +2536,30 @@ function settleBill() {
     items: JSON.parse(JSON.stringify(items)), ...calculateTotals(items, tid)
   };
   state.sales.unshift(bill);
+  // Auto-mark active KDS orders for this table as served so next customer starts fresh
+  state.kdsOrders.forEach(o => {
+    if (o && o.table === tid && o.status !== "served" && o.status !== "cancelled") {
+      o.status = "served";
+      if (fbDb) {
+        fbDb.ref("kds_orders/" + o.id + "/status").set("served").catch(()=>{});
+        if (o.qrKey) fbDb.ref("qr_orders/" + o.qrKey + "/status").set("served").catch(()=>{});
+      }
+    }
+  });
+  // Auto-dismiss any pending service calls (e.g. Request Bill) for this table
+  Object.entries(state.serviceCalls || {}).forEach(([k, c]) => {
+    if (c && c.table === tid) {
+      delete state.serviceCalls[k];
+      if (fbDb) fbDb.ref("service_calls/" + k).remove().catch(()=>{});
+    }
+  });
+  renderServiceCalls();
   delete state.carts[tid];
   delete state.tableMeta[tid];
   syncMetaInputsFromTable(tid);
   persistLocal(true);
-  if (fbDb) fbDb.ref("sales/" + bill.billNo).set(bill).catch(()=>{});
+  if (fbDb) fbDb.ref("sales/" + bill.billNo).set(bill).catch(() => toast("Warning: Bill saved locally only (cloud sync failed)"));
+  updateKDSBadge();
   renderTables(); renderBill();
   toast(`Bill ${bill.billNo} settled (Rs ${bill.grand})`);
   printBill(bill);
@@ -2270,12 +2601,16 @@ function getVisibleSales() {
   if (state.salesRange === "month") {
     return state.sales.filter(b => {
       const d = new Date(b.time);
+      if (isNaN(d.getTime())) return false;
       const mk = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
       return mk === selMonth;
     });
   }
   if (state.salesRange === "year") {
-    return state.sales.filter(b => new Date(b.time).getFullYear() === curYear);
+    return state.sales.filter(b => {
+      const d = new Date(b.time);
+      return !isNaN(d.getTime()) && d.getFullYear() === curYear;
+    });
   }
   return state.sales;
 }
@@ -2301,6 +2636,7 @@ function buildChartSeries(list) {
   const mode = state.salesRange;
   list.forEach(b => {
     const d = new Date(b.time);
+    if (isNaN(d.getTime())) return;
     let key = "", label = "";
     if (mode === "today") {
       const hr = d.getHours();
@@ -2383,7 +2719,7 @@ function generateMonthlyInvoice() {
   const mk = getSelectedMonthKey();
   const list = state.sales.filter(b => {
     const d = new Date(b.time);
-    return (d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")) === mk;
+    return !isNaN(d.getTime()) && (d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")) === mk;
   });
   if (!list.length) {
     toast("No settled bills found for " + mk);
@@ -2467,10 +2803,10 @@ function renderSales() {
         <td><b>${b.billNo}</b></td>
         <td>${dtStr}</td>
         <td>${escapeHtml(getTableInfo(b.table).label)}</td>
-        <td>${b.items.reduce((s, i) => s + i.qty, 0)} items</td>
+        <td>${toItemsArray(b.items).reduce((s, i) => s + (Number(i.qty) || 0), 0)} items</td>
         <td>${escapeHtml(b.payment)}</td>
         <td style="color:var(--gold);font-weight:800;">Rs ${b.grand}</td>
-        <td><button class="icon-btn" onclick="reprintByBillNo('${escapeHtml(b.billNo)}')">Reprint</button></td>
+        <td><button class="icon-btn" onclick="reprintByBillNo('${escapeJsArg(b.billNo)}')">Reprint</button></td>
       </tr>`;
   }).join("");
   renderCancelAudit();
@@ -2484,11 +2820,14 @@ function getVisibleCancels() {
   if (state.salesRange === "month") {
     return state.cancelLog.filter(c => {
       const d = new Date(c.time);
-      return (d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")) === selMonth;
+      return !isNaN(d.getTime()) && (d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")) === selMonth;
     });
   }
   if (state.salesRange === "year") {
-    return state.cancelLog.filter(c => new Date(c.time).getFullYear() === curYear);
+    return state.cancelLog.filter(c => {
+      const d = new Date(c.time);
+      return !isNaN(d.getTime()) && d.getFullYear() === curYear;
+    });
   }
   return state.cancelLog;
 }
@@ -2504,7 +2843,7 @@ function renderCancelAudit() {
   tbody.innerHTML = list.map(c => {
     const dt = new Date(c.time);
     const dtStr = dt.toLocaleDateString('en-IN') + " " + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-    const itemsStr = (c.items || []).map(i => `${i.qty}x ${i.name}`).join(", ");
+    const itemsStr = toItemsArray(c.items).map(i => `${i.qty}x ${i.name}`).join(", ");
     return `
       <tr>
         <td><b>${escapeHtml(c.id)}</b></td>
@@ -2513,7 +2852,7 @@ function renderCancelAudit() {
         <td>${escapeHtml(itemsStr)}</td>
         <td style="color:#fca5a5;font-weight:700;">Rs ${c.value || 0}</td>
         <td>${escapeHtml(c.reason || '')}</td>
-        <td><button class="icon-btn" onclick="printCancelById('${escapeHtml(c.id)}')">Reprint Slip</button></td>
+        <td><button class="icon-btn" onclick="printCancelById('${escapeJsArg(c.id)}')">Reprint Slip</button></td>
       </tr>`;
   }).join("");
 }
@@ -2523,13 +2862,13 @@ function exportCancelsCSV() {
   if (!list.length) { toast("No cancelled KOTs to export"); return; }
   const rows = [["KOT_ID","CancelledAt","Table","Reason","Value","Items"]];
   list.forEach(c => {
-    const itemsStr = (c.items || []).map(i => `${i.qty}x ${i.name} (${i.variant})`).join("; ");
+    const itemsStr = toItemsArray(c.items).map(i => `${i.qty}x ${i.name} (${i.variant})`).join("; ");
     rows.push([c.id, c.time, c.table, c.reason || "", c.value || 0, itemsStr]);
   });
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
-  a.download = `Shan-E-Rohtas-Cancelled-KOTs-${state.salesRange}-${new Date().toISOString().slice(0,10)}.csv`;
+  a.download = `Shan-E-Rohtas-Cancelled-KOTs-${state.salesRange}-${toLocalDateKey(new Date())}.csv`;
   a.click();
 }
 
@@ -2546,19 +2885,20 @@ function exportSalesCSV() {
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
-  a.download = `Shan-E-Rohtas-Sales-${state.salesRange}-${new Date().toISOString().slice(0,10)}.csv`;
+  a.download = `Shan-E-Rohtas-Sales-${state.salesRange}-${toLocalDateKey(new Date())}.csv`;
   a.click();
 }
 
 function clearSalesHistory() {
-  const msg = state.salesRange === "today" ? "Clear only today's bills on this device?" : "Clear ALL saved sales history on this device?";
-  if (!confirm(msg)) return;
-  if (state.salesRange === "today") {
-    state.sales = state.sales.filter(b => !isSameLocalDay(b.time));
-  } else {
-    state.sales = [];
-  }
-  persistLocal(); renderSales(); toast("Sales cleared");
+  const visible = getVisibleSales();
+  if (!visible.length) { toast("No visible bills to clear"); return; }
+  const rangeLabel = state.salesRange === "today"
+    ? getSelectedDateKey()
+    : (state.salesRange === "month" ? getSelectedMonthKey() : (state.salesRange === "year" ? String(new Date().getFullYear()) : "ALL TIME"));
+  if (!confirm(`Clear ${visible.length} visible bill(s) for ${rangeLabel} on this device?`)) return;
+  const visibleNos = new Set(visible.map(b => b.billNo));
+  state.sales = state.sales.filter(b => !visibleNos.has(b.billNo));
+  persistLocal(true); renderSales(); toast(`Cleared ${visible.length} bill(s) locally (cloud bills re-sync on reload)`);
 }
 
 function renderStock() {
@@ -2609,7 +2949,7 @@ function renderServiceCalls() {
   if (!entries.length) { bar.classList.remove("show"); return; }
   bar.classList.add("show");
   chips.innerHTML = entries.map(([key, c]) =>
-    `<span class="call-chip">${escapeHtml(getTableInfo(c.table).label)}: ${escapeHtml(c.type)} <button onclick="dismissCall('${key}')">Done</button></span>`
+    `<span class="call-chip">${escapeHtml(getTableInfo(c.table).label)}: ${escapeHtml(c.type)} <button onclick="dismissCall('${escapeJsArg(key)}')">Done</button></span>`
   ).join("");
 }
 
@@ -2628,6 +2968,140 @@ function getFirebaseConfig() {
   } catch (e) { return null; }
 }
 
+let fbListenersBound = false;
+let fbAuthBound = false;
+
+function unbindFirebaseListeners() {
+  if (!fbDb) return;
+  ["qr_orders", "service_calls", "kds_orders", "stock_out", "sales", "cancel_log"].forEach(p => {
+    try { fbDb.ref(p).off(); } catch (e) {}
+  });
+  fbListenersBound = false;
+}
+
+function bindFirebaseListeners() {
+  if (!fbDb) return;
+  unbindFirebaseListeners();
+  fbListenersBound = true;
+  const pill = document.getElementById("sync-pill");
+  pill.textContent = "Firebase Live Sync"; pill.classList.add("live");
+
+  const handleAuthErr = (err) => {
+    if (err && err.code === "PERMISSION_DENIED") {
+      fbListenersBound = false;
+      pill.textContent = "Cloud Login Needed"; pill.classList.remove("live");
+      if (!window._permToastShown) {
+        window._permToastShown = true;
+        toast("Cloud sync locked: Sign in with Cloud Email Login");
+      }
+    }
+  };
+
+  fbDb.ref("qr_orders").on("value", snap => {
+    const val = snap.val() || {};
+    const nextPending = {};
+    let newAlert = false;
+    Object.entries(val).forEach(([key, ord]) => {
+      if (!ord || ord.accepted) return;
+      const tid = ord.table || "T1";
+      if (!nextPending[tid]) nextPending[tid] = [];
+      nextPending[tid].push({ ...ord, qrKey: key });
+      if (!window._seenQRKeys) window._seenQRKeys = new Set();
+      if (!window._seenQRKeys.has(key)) { window._seenQRKeys.add(key); newAlert = true; }
+    });
+    state.pendingQR = nextPending;
+    renderTables(); renderBill(true);
+    if (newAlert) { playChime(); toast("New Table QR Order Received!"); }
+  }, handleAuthErr);
+
+  fbDb.ref("service_calls").on("value", snap => {
+    const val = snap.val() || {};
+    const had = Object.keys(state.serviceCalls).length;
+    state.serviceCalls = val;
+    renderServiceCalls();
+    if (Object.keys(val).length > had) { playChime(); toast("Table Call / Bill Request!"); }
+  }, handleAuthErr);
+
+  fbDb.ref("kds_orders").on("value", snap => {
+    const rawVal = snap.val() || {};
+    const byQrKey = new Map();
+    const list = [];
+    Object.entries(rawVal).forEach(([k, v]) => {
+      if (!v) return;
+      v.items = toItemsArray(v.items);
+      if (v.qrKey) {
+        const prev = byQrKey.get(v.qrKey);
+        if (!prev || (!prev.kotSeq && v.kotSeq)) {
+          byQrKey.set(v.qrKey, v);
+        }
+      } else {
+        list.push(v);
+      }
+    });
+    byQrKey.forEach(v => list.push(v));
+    state.kdsOrders = list.sort((a,b) => (b.time || "").localeCompare(a.time || ""));
+    persistLocal();
+    updateKDSBadge();
+    renderBill(true);
+    if (document.getElementById("view-kds").classList.contains("active")) renderKDS();
+  }, handleAuthErr);
+
+  fbDb.ref("stock_out").on("value", snap => {
+    state.stockOut = snap.val() || {};
+    persistLocal();
+    renderMenu();
+    if (document.getElementById("view-stock").classList.contains("active")) renderStock();
+  });
+
+  fbDb.ref("sales").on("value", snap => {
+    const val = snap.val() || {};
+    const remoteKeys = new Set(Object.keys(val));
+    const map = new Map();
+    (state.sales || []).forEach(b => { if (b && b.billNo) map.set(b.billNo, b); });
+    Object.values(val).forEach(b => { if (b && b.billNo) map.set(b.billNo, b); });
+    state.sales = Array.from(map.values()).sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+    let maxNo = state.billCounter;
+    state.sales.forEach(b => {
+      const m = String(b.billNo || "").match(/^SER-(\d+)$/);
+      if (m) maxNo = Math.max(maxNo, parseInt(m[1], 10) + 1);
+    });
+    state.billCounter = maxNo;
+    persistLocal(true);
+    if (document.getElementById("view-sales").classList.contains("active")) renderSales();
+    if (!window._salesBackfilled) {
+      window._salesBackfilled = true;
+      const missing = (state.sales || []).filter(b => b && b.billNo && !remoteKeys.has(b.billNo));
+      if (missing.length) {
+        const updates = {};
+        missing.forEach(b => { updates["sales/" + b.billNo] = b; });
+        fbDb.ref().update(updates).then(() => {
+          toast(`Synced ${missing.length} local bill(s) to cloud!`);
+        }).catch(() => {});
+      }
+    }
+  }, handleAuthErr);
+
+  fbDb.ref("cancel_log").on("value", snap => {
+    const val = snap.val() || {};
+    const remoteKeys = new Set(Object.keys(val));
+    const map = new Map();
+    (state.cancelLog || []).forEach(c => { if (c && c.id) map.set(c.id, c); });
+    Object.values(val).forEach(c => { if (c && c.id) map.set(c.id, c); });
+    state.cancelLog = Array.from(map.values()).sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+    persistLocal(true);
+    if (document.getElementById("view-sales").classList.contains("active")) renderCancelAudit();
+    if (!window._cancelsBackfilled) {
+      window._cancelsBackfilled = true;
+      const missing = (state.cancelLog || []).filter(c => c && c.id && !remoteKeys.has(c.id));
+      if (missing.length) {
+        const updates = {};
+        missing.forEach(c => { updates["cancel_log/" + c.id] = c; });
+        fbDb.ref().update(updates).catch(() => {});
+      }
+    }
+  }, handleAuthErr);
+}
+
 function initFirebase() {
   const cfg = getFirebaseConfig();
   const pill = document.getElementById("sync-pill");
@@ -2635,120 +3109,22 @@ function initFirebase() {
   try {
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     fbDb = firebase.database();
-    pill.textContent = "Firebase Live Sync"; pill.classList.add("live");
+    bindFirebaseListeners();
 
-    fbDb.ref("qr_orders").on("value", snap => {
-      const val = snap.val() || {};
-      const nextPending = {};
-      let newAlert = false;
-      Object.entries(val).forEach(([key, ord]) => {
-        if (!ord || ord.accepted) return;
-        const tid = ord.table || "T1";
-        if (!nextPending[tid]) nextPending[tid] = [];
-        nextPending[tid].push({ ...ord, qrKey: key });
-        if (!window._seenQRKeys) window._seenQRKeys = new Set();
-        if (!window._seenQRKeys.has(key)) { window._seenQRKeys.add(key); newAlert = true; }
-      });
-      state.pendingQR = nextPending;
-      renderTables(); renderBill();
-      if (newAlert) { playChime(); toast("New Table QR Order Received!"); }
-    });
-
-    fbDb.ref("service_calls").on("value", snap => {
-      const val = snap.val() || {};
-      const had = Object.keys(state.serviceCalls).length;
-      state.serviceCalls = val;
-      renderServiceCalls();
-      if (Object.keys(val).length > had) { playChime(); toast("Table Call / Bill Request!"); }
-    });
-
-    fbDb.ref("kds_orders").on("value", snap => {
-      const rawVal = snap.val() || {};
-      const seenQrKeys = new Set();
-      const val = {};
-      Object.entries(rawVal).forEach(([k, v]) => {
-        if (!v) return;
-        if (v.qrKey) {
-          if (seenQrKeys.has(v.qrKey)) return;
-          seenQrKeys.add(v.qrKey);
-        }
-        val[k] = v;
-      });
-      state.kdsOrders = Object.values(val).sort((a,b) => (b.time || "").localeCompare(a.time || ""));
-      persistLocal();
-      updateKDSBadge();
-      renderBill();
-      if (document.getElementById("view-kds").classList.contains("active")) renderKDS();
-    });
-
-    fbDb.ref("stock_out").on("value", snap => {
-      state.stockOut = snap.val() || {};
-      persistLocal();
-      renderMenu();
-      if (document.getElementById("view-stock").classList.contains("active")) renderStock();
-    });
-
-    fbDb.ref("sales").on("value", snap => {
-      const val = snap.val() || {};
-      const remoteKeys = new Set(Object.keys(val));
-      const map = new Map();
-      (state.sales || []).forEach(b => { if (b && b.billNo) map.set(b.billNo, b); });
-      Object.values(val).forEach(b => { if (b && b.billNo) map.set(b.billNo, b); });
-      state.sales = Array.from(map.values()).sort((a, b) => (b.time || "").localeCompare(a.time || ""));
-      let maxNo = state.billCounter;
-      state.sales.forEach(b => {
-        const m = String(b.billNo || "").match(/^SER-(\d+)$/);
-        if (m) maxNo = Math.max(maxNo, parseInt(m[1], 10) + 1);
-      });
-      state.billCounter = maxNo;
-      persistLocal(true);
-      if (document.getElementById("view-sales").classList.contains("active")) renderSales();
-      // Auto-backfill any local-only bills (e.g. opening day sales) up to Firebase without deleting anything
-      if (!window._salesBackfilled) {
-        window._salesBackfilled = true;
-        const missing = (state.sales || []).filter(b => b && b.billNo && !remoteKeys.has(b.billNo));
-        if (missing.length) {
-          const updates = {};
-          missing.forEach(b => { updates["sales/" + b.billNo] = b; });
-          fbDb.ref().update(updates).then(() => {
-            toast(`Synced ${missing.length} local bill(s) to cloud!`);
-          }).catch(() => {});
-        }
-      }
-    }, err => {
-      if (err && err.code === "PERMISSION_DENIED") {
-        toast("Cloud read locked: Sign in with Cloud Email Login");
-      }
-    });
-
-    fbDb.ref("cancel_log").on("value", snap => {
-      const val = snap.val() || {};
-      const remoteKeys = new Set(Object.keys(val));
-      const map = new Map();
-      (state.cancelLog || []).forEach(c => { if (c && c.id) map.set(c.id, c); });
-      Object.values(val).forEach(c => { if (c && c.id) map.set(c.id, c); });
-      state.cancelLog = Array.from(map.values()).sort((a, b) => (b.time || "").localeCompare(a.time || ""));
-      persistLocal(true);
-      if (document.getElementById("view-sales").classList.contains("active")) renderCancelAudit();
-      if (!window._cancelsBackfilled) {
-        window._cancelsBackfilled = true;
-        const missing = (state.cancelLog || []).filter(c => c && c.id && !remoteKeys.has(c.id));
-        if (missing.length) {
-          const updates = {};
-          missing.forEach(c => { updates["cancel_log/" + c.id] = c; });
-          fbDb.ref().update(updates).catch(() => {});
-        }
-      }
-    });
-
-    if (firebase.auth) {
+    if (firebase.auth && !fbAuthBound) {
+      fbAuthBound = true;
       firebase.auth().onAuthStateChanged(user => {
         const el = document.getElementById("fb-auth-status");
-        if (!el) return;
-        if (user) {
-          el.innerHTML = `Cloud Auth: <b style="color:#4ade80;">${escapeHtml(user.email)}</b> <button class="btn-danger" style="margin-left:8px;" onclick="firebaseSignOut()">Sign Out</button>`;
-        } else {
-          el.textContent = "Cloud Auth: Not signed in (Using PIN mode)";
+        if (el) {
+          if (user) {
+            el.innerHTML = `Cloud Auth: <b style="color:#4ade80;">${escapeHtml(user.email)}</b> <button class="btn-danger" style="margin-left:8px;" onclick="firebaseSignOut()">Sign Out</button>`;
+          } else {
+            el.textContent = "Cloud Auth: Not signed in (Using PIN mode)";
+          }
+        }
+        if (user && !fbListenersBound) {
+          window._permToastShown = false;
+          bindFirebaseListeners();
         }
       });
     }
@@ -2793,19 +3169,34 @@ function acceptTableQROrders() {
 
     meta.kotCount = (Number(meta.kotCount) || 0) + 1;
     const isAddon = meta.kotCount > 1;
+    const existingKdsIdx = ord.qrKey ? state.kdsOrders.findIndex(k => k && k.qrKey === ord.qrKey) : -1;
+    const kotId = existingKdsIdx >= 0
+      ? state.kdsOrders[existingKdsIdx].id
+      : ("QR-" + Date.now().toString().slice(-5) + "-" + idx + "-" + Math.floor(Math.random() * 90 + 10));
+    const existingStatus = existingKdsIdx >= 0 ? state.kdsOrders[existingKdsIdx].status : "new";
     const kot = {
-      id: "QR-" + Date.now().toString().slice(-5) + "-" + idx + "-" + Math.floor(Math.random() * 90 + 10),
+      id: kotId,
       qrKey: ord.qrKey, table: tid,
       isAddon: isAddon, kotSeq: meta.kotCount,
       source: "QR Menu", customer: ord.customerName || "", orderNote: normOrd.orderNote,
-      status: "new", time: ord.time || new Date().toISOString(), items: normOrd.items
+      status: (existingStatus && existingStatus !== "cancelled") ? existingStatus : "new",
+      time: ord.time || new Date().toISOString(), items: normOrd.items
     };
     if (!Array.isArray(meta.kotHistory)) meta.kotHistory = [];
     meta.kotHistory.push(JSON.parse(JSON.stringify(kot)));
-    state.kdsOrders.unshift(kot);
+    if (existingKdsIdx >= 0) {
+      state.kdsOrders[existingKdsIdx] = kot;
+    } else {
+      state.kdsOrders.unshift(kot);
+    }
     if (fbDb) {
-      fbDb.ref("kds_orders/" + kot.id).set(kot).catch(()=>{});
-      if (ord.qrKey) fbDb.ref("qr_orders/" + ord.qrKey).update({ accepted: true, status: "preparing" }).catch(()=>{});
+      fbDb.ref("kds_orders/" + kot.id).set(kot).catch(() => toast("Warning: QR KOT sync failed"));
+      if (ord.qrKey) {
+        const nextQrStatus = (existingStatus === "ready" || existingStatus === "served" || existingStatus === "cancelled")
+          ? existingStatus
+          : "preparing";
+        fbDb.ref("qr_orders/" + ord.qrKey).update({ accepted: true, status: nextQrStatus }).catch(() => {});
+      }
     }
   });
 
@@ -2856,7 +3247,7 @@ function downloadSalesBackup() {
   };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-  a.download = `Shan-E-Rohtas-Sales-Backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = `Shan-E-Rohtas-Sales-Backup-${toLocalDateKey(new Date())}.json`;
   a.click();
   toast(`Backup downloaded (${payload.sales.length} bills)`);
 }

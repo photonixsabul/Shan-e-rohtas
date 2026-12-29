@@ -61,20 +61,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 4. Scroll Reveal & Curtain Unfold
   const revealEls = document.querySelectorAll('.reveal, .reveal-curtain');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.08, rootMargin: '0px 0px -28px 0px' });
-
-  revealEls.forEach((el) => observer.observe(el));
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -28px 0px' });
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('visible'));
+  }
 
   // 5. Ambient Gold Dust Particles Canvas
   const canvas = document.getElementById('gold-particles');
-  if (canvas) {
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (canvas && !reduceMotion) {
     const ctx = canvas.getContext('2d');
     let particles = [];
     const resize = () => {
@@ -97,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const animateParticles = () => {
+      if (document.hidden) { requestAnimationFrame(animateParticles); return; }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       particles.forEach((p) => {
         p.x += p.vx;
@@ -178,6 +183,12 @@ document.addEventListener('DOMContentLoaded', () => {
   if (lightboxClose && lightbox) {
     lightboxClose.addEventListener('click', () => lightbox.classList.remove('open'));
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+    window.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+      else if (e.key === 'ArrowLeft') openLightbox(currentIdx - 1);
+      else if (e.key === 'ArrowRight') openLightbox(currentIdx + 1);
+    });
   }
 
   // 10. WhatsApp Direct Booking Form + GA4 Lead Tracking

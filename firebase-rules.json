@@ -28,6 +28,12 @@
     "cancel_log": {
       ".read": "auth != null",
       ".write": "auth != null"
+    },
+    "feedback": {
+      ".read": "auth != null",
+      "$fbId": {
+        ".write": "auth != null || !data.exists()"
+      }
     }
   }
 }

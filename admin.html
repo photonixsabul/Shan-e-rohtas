@@ -167,7 +167,7 @@ footer {
       <div>
         <span class="card-tag">Counter Billing</span>
         <div class="card-title">POS & Table Billing</div>
-        <div class="card-desc">Live table map, 114-dish billing, 80mm thermal KOT & Bill print, Cancel KOT, Stock control, and Daily Sales.</div>
+        <div class="card-desc">Live table map, 138-dish billing, 80mm thermal KOT & Bill print, Cancel KOT, Stock control, and Daily Sales.</div>
       </div>
       <div class="card-cta"><span>Open POS</span><span>&rarr;</span></div>
     </a>
@@ -206,7 +206,7 @@ footer {
       <div>
         <span class="card-tag">Public Menu</span>
         <div class="card-title">Digital Food Menu</div>
-        <div class="card-desc">Full searchable 114-dish menu page for Instagram bio, WhatsApp sharing, and reception QR.</div>
+        <div class="card-desc">Full searchable 138-dish menu page for Instagram bio, WhatsApp sharing, and reception QR.</div>
       </div>
       <div class="card-cta"><span>View Public Menu</span><span>&rarr;</span></div>
     </a>
@@ -284,11 +284,46 @@ async function pinSubmit() {
 
 function lockAdmin() {
   sessionStorage.removeItem("ser_pos_unlocked");
+  sessionStorage.removeItem("ser_pos_token");
   sessionStorage.removeItem("ser_admin_unlocked");
+  sessionStorage.removeItem("ser_crm_unlocked");
   enteredPin = "";
   updatePinDots();
   document.getElementById("pin-overlay").style.display = "flex";
 }
+
+window.addEventListener("keydown", (e) => {
+  const ov = document.getElementById("pin-overlay");
+  if (!ov || ov.style.display === "none") return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[0-9]$/.test(e.key)) {
+    e.preventDefault();
+    pinKey(e.key);
+  } else if (e.key === "Backspace") {
+    e.preventDefault();
+    enteredPin = enteredPin.slice(0, -1);
+    document.getElementById("pin-err").textContent = "";
+    updatePinDots();
+  } else if (e.key === "Escape" || e.key.toLowerCase() === "c") {
+    e.preventDefault();
+    pinClear();
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    pinSubmit();
+  }
+});
+
+window.addEventListener("paste", (e) => {
+  const ov = document.getElementById("pin-overlay");
+  if (!ov || ov.style.display === "none") return;
+  const digits = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "").slice(0, 4);
+  if (digits) {
+    e.preventDefault();
+    enteredPin = digits;
+    updatePinDots();
+    if (enteredPin.length === 4) setTimeout(pinSubmit, 100);
+  }
+});
 
 window.addEventListener("DOMContentLoaded", () => {
   if (sessionStorage.getItem("ser_admin_unlocked") === "1" || sessionStorage.getItem("ser_pos_unlocked") === "1") {

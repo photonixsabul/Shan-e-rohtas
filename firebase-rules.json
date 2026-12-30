@@ -38,6 +38,10 @@
     "wing_duties": {
       ".read": "auth != null",
       ".write": "auth != null"
+    },
+    "table_duties": {
+      ".read": "auth != null",
+      ".write": "auth != null"
     }
   }
 }

@@ -323,6 +323,19 @@ button, input, select, textarea { font-family: inherit; }
   width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
   background: var(--card); color: var(--text); font-size: 12.5px;
 }
+.duty-tabs { display: flex; gap: 6px; margin-bottom: 4px; }
+.duty-tab {
+  flex: 1; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--card); color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.duty-tab.active { background: var(--maroon); border-color: var(--gold); color: var(--gold); }
+.duty-tbl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.duty-tbl-cell { display: flex; flex-direction: column; gap: 3px; }
+.duty-tbl-cell label { font-size: 11px; font-weight: 800; color: var(--gold); }
+.duty-tbl-cell input {
+  width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 12px;
+}
 .kds-sec-head { font-size: 10.5px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; color: var(--gold); background: rgba(212,175,55,0.12); border-left: 3px solid var(--gold); padding: 3px 7px; margin: 4px 0 2px; border-radius: 4px; }
 #wa-after-bar {
   position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%);
@@ -960,7 +973,11 @@ button, input, select, textarea { font-family: inherit; }
       <h3 style="color:var(--gold);font-size:17px;">Row / Wing Waiter Duty</h3>
       <button class="icon-btn" onclick="closeDutyModal()">Close</button>
     </div>
-    <p style="font-size:12px;color:var(--muted);">Har row/wing ka waiter naam daalein. Naye KOT aur KDS par apne aap naam aayega.</p>
+    <p style="font-size:12px;color:var(--muted);">Assign waiters by row/wing, or switch to Table No. to override specific tables. New KOT slips and KDS cards will automatically show their name.</p>
+    <div class="duty-tabs">
+      <button type="button" class="duty-tab active" id="duty-tab-wing" onclick="setDutyMode('wing')">By Row / Wing</button>
+      <button type="button" class="duty-tab" id="duty-tab-table" onclick="setDutyMode('table')">By Table No.</button>
+    </div>
     <div id="duty-fields" style="display:flex;flex-direction:column;gap:8px;"></div>
     <div style="display:flex;gap:8px;margin-top:6px;">
       <button type="button" class="btn btn-print" style="flex:1;" onclick="clearAllDuties()">Clear All</button>
@@ -1075,7 +1092,8 @@ let state = {
   }, JSON.parse(localStorage.getItem("ser_pos_settings") || "{}")),
   pendingQR: {},
   serviceCalls: {},
-  wingDuties: JSON.parse(localStorage.getItem("ser_pos_duties") || "{}")
+  wingDuties: JSON.parse(localStorage.getItem("ser_pos_duties") || "{}"),
+  tableDuties: JSON.parse(localStorage.getItem("ser_pos_table_duties") || "{}")
 };
 
 const WING_DUTY_LIST = [
@@ -1088,6 +1106,8 @@ const WING_DUTY_LIST = [
   "Parcel"
 ];
 
+let dutyEditMode = "wing";
+
 function getWingDuty(wing) {
   const w = String(wing || "").trim();
   if (!w) return "";
@@ -1095,20 +1115,81 @@ function getWingDuty(wing) {
   return String(map[w] || "").trim();
 }
 
+function getTableDuty(tid) {
+  const key = String(tid || "").trim().toUpperCase();
+  if (!key) return "";
+  const map = state.tableDuties || {};
+  return String(map[key] || "").trim();
+}
+
 function getTableWaiter(tid) {
+  const direct = getTableDuty(tid);
+  if (direct) return direct;
   const info = getTableInfo(tid);
   return getWingDuty(info.wing);
 }
 
-function openDutyModal() {
+function renderDutyFields() {
   const box = document.getElementById("duty-fields");
   if (!box) return;
-  box.innerHTML = WING_DUTY_LIST.map((w, i) => {
-    const val = getWingDuty(w);
-    return `<div class="duty-row"><label for="duty-inp-${i}">${escapeHtml(w)}</label><input type="text" id="duty-inp-${i}" data-wing="${escapeHtml(w)}" value="${escapeHtml(val)}" placeholder="Waiter name (optional)"></div>`;
-  }).join("");
+  if (dutyEditMode === "table") {
+    const list = TABLE_LIST.length ? TABLE_LIST : Array.from({ length: 21 }, (_, i) => ({ id: "T" + (i + 1), label: "Table T" + (i + 1) }));
+    box.innerHTML = `<div class="duty-tbl-grid">${list.map((t, i) => {
+      const lbl = t.id === "TW" ? "Parcel (TW)" : (t.id === "AS" ? "Arabic (AS)" : t.id);
+      const val = getTableDuty(t.id);
+      const fallback = getWingDuty(t.wing);
+      const ph = fallback ? `Row: ${fallback}` : "Waiter name";
+      return `<div class="duty-tbl-cell"><label for="tduty-inp-${i}">${escapeHtml(lbl)}</label><input type="text" id="tduty-inp-${i}" data-tid="${escapeHtml(t.id)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(ph)}"></div>`;
+    }).join("")}</div>`;
+  } else {
+    box.innerHTML = WING_DUTY_LIST.map((w, i) => {
+      const val = getWingDuty(w);
+      return `<div class="duty-row"><label for="duty-inp-${i}">${escapeHtml(w)}</label><input type="text" id="duty-inp-${i}" data-wing="${escapeHtml(w)}" value="${escapeHtml(val)}" placeholder="Waiter name (optional)"></div>`;
+    }).join("");
+  }
+}
+
+function setDutyMode(mode) {
+  collectDutyDraft();
+  dutyEditMode = mode === "table" ? "table" : "wing";
+  const tWing = document.getElementById("duty-tab-wing");
+  const tTbl = document.getElementById("duty-tab-table");
+  if (tWing) tWing.classList.toggle("active", dutyEditMode === "wing");
+  if (tTbl) tTbl.classList.toggle("active", dutyEditMode === "table");
+  renderDutyFields();
+}
+
+function collectDutyDraft() {
+  const box = document.getElementById("duty-fields");
+  if (!box) return;
+  box.querySelectorAll("input[data-wing]").forEach(el => {
+    const w = el.getAttribute("data-wing");
+    const v = el.value.trim();
+    if (w) {
+      if (v) state.wingDuties[w] = v;
+      else delete state.wingDuties[w];
+    }
+  });
+  box.querySelectorAll("input[data-tid]").forEach(el => {
+    const tid = el.getAttribute("data-tid");
+    const v = el.value.trim();
+    if (tid) {
+      if (v) state.tableDuties[tid] = v;
+      else delete state.tableDuties[tid];
+    }
+  });
+}
+
+function openDutyModal() {
+  dutyEditMode = "wing";
+  const tWing = document.getElementById("duty-tab-wing");
+  const tTbl = document.getElementById("duty-tab-table");
+  if (tWing) tWing.classList.add("active");
+  if (tTbl) tTbl.classList.remove("active");
+  renderDutyFields();
   document.getElementById("duty-modal").classList.add("open");
-  const first = box.querySelector("input");
+  const box = document.getElementById("duty-fields");
+  const first = box && box.querySelector("input");
   if (first) first.focus();
 }
 
@@ -1120,26 +1201,36 @@ function closeDutyModal() {
 function clearAllDuties() {
   const box = document.getElementById("duty-fields");
   if (!box) return;
+  if (dutyEditMode === "table") state.tableDuties = {};
+  else state.wingDuties = {};
   box.querySelectorAll("input").forEach(el => { el.value = ""; });
 }
 
 function saveDutyRoster() {
-  const box = document.getElementById("duty-fields");
-  if (!box) return;
-  const next = {};
-  box.querySelectorAll("input").forEach(el => {
-    const w = el.getAttribute("data-wing");
-    const v = el.value.trim();
-    if (w && v) next[w] = v;
-  });
-  state.wingDuties = next;
-  try { localStorage.setItem("ser_pos_duties", JSON.stringify(next)); } catch (e) {}
+  collectDutyDraft();
+  const nextWing = Object.assign({}, state.wingDuties || {});
+  const nextTbl = Object.assign({}, state.tableDuties || {});
+  state.wingDuties = nextWing;
+  state.tableDuties = nextTbl;
+  try {
+    localStorage.setItem("ser_pos_duties", JSON.stringify(nextWing));
+    localStorage.setItem("ser_pos_table_duties", JSON.stringify(nextTbl));
+  } catch (e) {}
   if (fbDb) {
-    fbDb.ref("wing_duties").set(next).catch(() => toast("Warning: Duty saved locally only (cloud sync failed)"));
+    fbDb.ref("wing_duties").set(nextWing).catch(() => toast("Warning: Wing duty saved locally only"));
+    fbDb.ref("table_duties").set(nextTbl).catch(() => toast("Warning: Table duty saved locally only"));
   }
   closeDutyModal();
+  updateActiveTableSub();
   renderBill();
-  toast("Row / Wing waiter duty saved");
+  toast("Waiter duty saved");
+}
+
+function updateActiveTableSub() {
+  const info = getTableInfo(state.activeTable);
+  const wDuty = getTableWaiter(state.activeTable);
+  const subEl = document.getElementById("active-table-sub");
+  if (subEl) subEl.textContent = info.wing + (wDuty ? " | Waiter: " + wDuty : " | Active Order");
 }
 
 let fbDb = null;
@@ -1471,8 +1562,7 @@ function selectTable(tid) {
   state.activeTable = tid;
   const info = getTableInfo(tid);
   document.getElementById("active-table-label").textContent = info.label;
-  const wDuty = getWingDuty(info.wing);
-  document.getElementById("active-table-sub").textContent = info.wing + (wDuty ? " | Waiter: " + wDuty : " | Active Order");
+  updateActiveTableSub();
   syncMetaInputsFromTable(tid);
   renderTables();
   renderBill();
@@ -3335,7 +3425,7 @@ let fbAuthBound = false;
 
 function unbindFirebaseListeners() {
   if (!fbDb) return;
-  ["qr_orders", "service_calls", "kds_orders", "stock_out", "sales", "cancel_log", "wing_duties"].forEach(p => {
+  ["qr_orders", "service_calls", "kds_orders", "stock_out", "sales", "cancel_log", "wing_duties", "table_duties"].forEach(p => {
     try { fbDb.ref(p).off(); } catch (e) {}
   });
   fbListenersBound = false;
@@ -3419,9 +3509,14 @@ function bindFirebaseListeners() {
     const val = snap.val() || {};
     state.wingDuties = val;
     try { localStorage.setItem("ser_pos_duties", JSON.stringify(val)); } catch (e) {}
-    const info = getTableInfo(state.activeTable);
-    const wDuty = getWingDuty(info.wing);
-    document.getElementById("active-table-sub").textContent = info.wing + (wDuty ? " | Waiter: " + wDuty : " | Active Order");
+    updateActiveTableSub();
+  }, handleAuthErr);
+
+  fbDb.ref("table_duties").on("value", snap => {
+    const val = snap.val() || {};
+    state.tableDuties = val;
+    try { localStorage.setItem("ser_pos_table_duties", JSON.stringify(val)); } catch (e) {}
+    updateActiveTableSub();
   }, handleAuthErr);
 
   fbDb.ref("sales").on("value", snap => {

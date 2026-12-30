@@ -302,6 +302,27 @@ button, input, select, textarea { font-family: inherit; }
 .btn-wa:hover { background: #0f766e; }
 .btn-wa-sm { background: rgba(37,211,102,0.18); color: #86efac; border: 1px solid rgba(37,211,102,0.5); }
 .btn-wa-sm:hover { background: #128c7e; color: #fff; }
+.kds-waiter-pill {
+  display: inline-block; background: rgba(56,189,248,0.16); color: #7dd3fc;
+  border: 1px solid rgba(56,189,248,0.4); font-size: 10.5px; font-weight: 800;
+  padding: 2px 7px; border-radius: 999px; margin-left: 6px; vertical-align: middle;
+}
+#duty-modal {
+  position: fixed; inset: 0; z-index: 9600;
+  background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px;
+}
+#duty-modal.open { display: flex; }
+.duty-card {
+  width: 100%; max-width: 440px; background: var(--panel);
+  border: 1.5px solid var(--gold); border-radius: 16px; padding: 20px;
+  display: flex; flex-direction: column; gap: 10px; max-height: 88vh; overflow-y: auto;
+}
+.duty-row { display: grid; grid-template-columns: 135px 1fr; gap: 8px; align-items: center; }
+.duty-row label { font-size: 12px; font-weight: 700; color: var(--gold); }
+.duty-row input {
+  width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 12.5px;
+}
 .kds-sec-head { font-size: 10.5px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; color: var(--gold); background: rgba(212,175,55,0.12); border-left: 3px solid var(--gold); padding: 3px 7px; margin: 4px 0 2px; border-radius: 4px; }
 #wa-after-bar {
   position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%);
@@ -650,6 +671,7 @@ button, input, select, textarea { font-family: inherit; }
   <div class="top-actions">
     <a class="icon-btn" href="admin.html">Admin Hub</a>
     <a class="icon-btn" href="kds.html" target="_blank">Open KDS Screen</a>
+    <button class="icon-btn" onclick="openDutyModal()">Waiters</button>
     <button class="icon-btn" id="sound-btn" onclick="toggleSound()">Sound: ON</button>
     <button class="icon-btn" onclick="lockPOS()">Lock</button>
   </div>
@@ -932,6 +954,21 @@ button, input, select, textarea { font-family: inherit; }
   </div>
 </div>
 
+<div id="duty-modal" onclick="if(event.target===this) closeDutyModal()">
+  <div class="duty-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="color:var(--gold);font-size:17px;">Row / Wing Waiter Duty</h3>
+      <button class="icon-btn" onclick="closeDutyModal()">Close</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);">Har row/wing ka waiter naam daalein. Naye KOT aur KDS par apne aap naam aayega.</p>
+    <div id="duty-fields" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <button type="button" class="btn btn-print" style="flex:1;" onclick="clearAllDuties()">Clear All</button>
+      <button type="button" class="btn btn-settle" style="flex:1.5;grid-column:auto;" onclick="saveDutyRoster()">Save Duty</button>
+    </div>
+  </div>
+</div>
+
 <div id="wa-after-bar">
   <span class="wa-ab-txt" id="wa-after-txt">Bill Settled</span>
   <button type="button" class="wa-ab-btn" onclick="sendLastSettledWhatsApp()">Send WhatsApp E-Bill</button>
@@ -1037,8 +1074,73 @@ let state = {
     ownerPinToken: SHOP_DEF.defaultOwnerPinHash || DEFAULT_OWNER_HASH
   }, JSON.parse(localStorage.getItem("ser_pos_settings") || "{}")),
   pendingQR: {},
-  serviceCalls: {}
+  serviceCalls: {},
+  wingDuties: JSON.parse(localStorage.getItem("ser_pos_duties") || "{}")
 };
+
+const WING_DUTY_LIST = [
+  "Left Wing",
+  "Left Side Row",
+  "Center Hall",
+  "Center Side Row",
+  "Last Row",
+  "Arabic Seating",
+  "Parcel"
+];
+
+function getWingDuty(wing) {
+  const w = String(wing || "").trim();
+  if (!w) return "";
+  const map = state.wingDuties || {};
+  return String(map[w] || "").trim();
+}
+
+function getTableWaiter(tid) {
+  const info = getTableInfo(tid);
+  return getWingDuty(info.wing);
+}
+
+function openDutyModal() {
+  const box = document.getElementById("duty-fields");
+  if (!box) return;
+  box.innerHTML = WING_DUTY_LIST.map((w, i) => {
+    const val = getWingDuty(w);
+    return `<div class="duty-row"><label for="duty-inp-${i}">${escapeHtml(w)}</label><input type="text" id="duty-inp-${i}" data-wing="${escapeHtml(w)}" value="${escapeHtml(val)}" placeholder="Waiter name (optional)"></div>`;
+  }).join("");
+  document.getElementById("duty-modal").classList.add("open");
+  const first = box.querySelector("input");
+  if (first) first.focus();
+}
+
+function closeDutyModal() {
+  const m = document.getElementById("duty-modal");
+  if (m) m.classList.remove("open");
+}
+
+function clearAllDuties() {
+  const box = document.getElementById("duty-fields");
+  if (!box) return;
+  box.querySelectorAll("input").forEach(el => { el.value = ""; });
+}
+
+function saveDutyRoster() {
+  const box = document.getElementById("duty-fields");
+  if (!box) return;
+  const next = {};
+  box.querySelectorAll("input").forEach(el => {
+    const w = el.getAttribute("data-wing");
+    const v = el.value.trim();
+    if (w && v) next[w] = v;
+  });
+  state.wingDuties = next;
+  try { localStorage.setItem("ser_pos_duties", JSON.stringify(next)); } catch (e) {}
+  if (fbDb) {
+    fbDb.ref("wing_duties").set(next).catch(() => toast("Warning: Duty saved locally only (cloud sync failed)"));
+  }
+  closeDutyModal();
+  renderBill();
+  toast("Row / Wing waiter duty saved");
+}
 
 let fbDb = null;
 let enteredPin = "";
@@ -1369,7 +1471,8 @@ function selectTable(tid) {
   state.activeTable = tid;
   const info = getTableInfo(tid);
   document.getElementById("active-table-label").textContent = info.label;
-  document.getElementById("active-table-sub").textContent = info.wing + " | Active Order";
+  const wDuty = getWingDuty(info.wing);
+  document.getElementById("active-table-sub").textContent = info.wing + (wDuty ? " | Waiter: " + wDuty : " | Active Order");
   syncMetaInputsFromTable(tid);
   renderTables();
   renderBill();
@@ -2113,9 +2216,10 @@ function sendKOT(shouldPrint) {
   meta.kotCount = prevCount + 1;
   const isAddon = meta.kotCount > 1;
 
+  const waiterName = getTableWaiter(tid);
   const kot = {
     id: "KOT-" + Date.now().toString().slice(-5) + "-" + Math.floor(Math.random() * 90 + 10),
-    table: tid, source: "POS", status: "new",
+    table: tid, waiter: waiterName, source: "POS", status: "new",
     isAddon: isAddon, kotSeq: meta.kotCount,
     orderNote: meta.note || "",
     time: new Date().toISOString(),
@@ -2357,7 +2461,7 @@ function renderKDS() {
         <div class="kds-head">
           <div>
             <div class="kds-table">${escapeHtml(getTableInfo(o.table).label)}${o.isAddon ? `<span class="kds-addon-pill">ADD-ON ${o.kotSeq || 2}</span>` : ''}</div>
-            <div style="font-size:11px;color:var(--muted);">${escapeHtml(o.id)} | ${escapeHtml(o.source || 'POS')} | ${mins}m ago${o.customer ? ' | ' + escapeHtml(o.customer) : ''}</div>
+            <div style="font-size:11px;color:var(--muted);">${escapeHtml(o.id)} | ${escapeHtml(o.source || 'POS')} | ${mins}m ago${o.waiter ? ' | Waiter: ' + escapeHtml(o.waiter) : ''}${o.customer ? ' | ' + escapeHtml(o.customer) : ''}</div>
           </div>
           <span class="kds-badge ${o.status}">${o.status}</span>
         </div>
@@ -2478,6 +2582,7 @@ function buildSingleKOTHtml(kot, copyLabel) {
     <div class="rc-hr"></div>
     <div class="rc-row rc-bold" style="font-size:16px;"><span>${escapeHtml(getTableInfo(kot.table).label)}</span><span>${dt}</span></div>
     <div class="rc-row"><span>ID: ${escapeHtml(kot.id)}</span><span>Src: ${escapeHtml(kot.source || 'POS')}</span></div>
+    ${kot.waiter ? `<div class="rc-row rc-bold"><span>Waiter: ${escapeHtml(kot.waiter)}</span><span>${escapeHtml(getTableInfo(kot.table).wing || '')}</span></div>` : ''}
     <div class="rc-hr"></div>
     ${(() => {
       const n = normalizeKotForDisplay(kot);
@@ -3230,7 +3335,7 @@ let fbAuthBound = false;
 
 function unbindFirebaseListeners() {
   if (!fbDb) return;
-  ["qr_orders", "service_calls", "kds_orders", "stock_out", "sales", "cancel_log"].forEach(p => {
+  ["qr_orders", "service_calls", "kds_orders", "stock_out", "sales", "cancel_log", "wing_duties"].forEach(p => {
     try { fbDb.ref(p).off(); } catch (e) {}
   });
   fbListenersBound = false;
@@ -3309,6 +3414,15 @@ function bindFirebaseListeners() {
     renderMenu();
     if (document.getElementById("view-stock").classList.contains("active")) renderStock();
   });
+
+  fbDb.ref("wing_duties").on("value", snap => {
+    const val = snap.val() || {};
+    state.wingDuties = val;
+    try { localStorage.setItem("ser_pos_duties", JSON.stringify(val)); } catch (e) {}
+    const info = getTableInfo(state.activeTable);
+    const wDuty = getWingDuty(info.wing);
+    document.getElementById("active-table-sub").textContent = info.wing + (wDuty ? " | Waiter: " + wDuty : " | Active Order");
+  }, handleAuthErr);
 
   fbDb.ref("sales").on("value", snap => {
     const val = snap.val() || {};
@@ -3432,9 +3546,10 @@ function acceptTableQROrders() {
       ? state.kdsOrders[existingKdsIdx].id
       : ("QR-" + Date.now().toString().slice(-5) + "-" + idx + "-" + Math.floor(Math.random() * 90 + 10));
     const existingStatus = existingKdsIdx >= 0 ? state.kdsOrders[existingKdsIdx].status : "new";
+    const waiterName = getTableWaiter(tid);
     const kot = {
       id: kotId,
-      qrKey: ord.qrKey, table: tid,
+      qrKey: ord.qrKey, table: tid, waiter: waiterName,
       isAddon: isAddon, kotSeq: meta.kotCount,
       source: "QR Menu", customer: ord.customerName || "", orderNote: normOrd.orderNote,
       status: (existingStatus && existingStatus !== "cancelled") ? existingStatus : "new",

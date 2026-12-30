@@ -298,6 +298,22 @@ button, input, select, textarea { font-family: inherit; }
 .btn-print:hover { background: var(--gold-soft); }
 .btn-settle { grid-column: span 2; background: var(--green); color: #fff; font-size: 13px; padding: 9px 10px; }
 .btn-settle:hover { background: #15803d; }
+.btn-wa { background: #128c7e; color: #fff; border: 1px solid #25d366; }
+.btn-wa:hover { background: #0f766e; }
+.btn-wa-sm { background: rgba(37,211,102,0.18); color: #86efac; border: 1px solid rgba(37,211,102,0.5); }
+.btn-wa-sm:hover { background: #128c7e; color: #fff; }
+.kds-sec-head { font-size: 10.5px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; color: var(--gold); background: rgba(212,175,55,0.12); border-left: 3px solid var(--gold); padding: 3px 7px; margin: 4px 0 2px; border-radius: 4px; }
+#wa-after-bar {
+  position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%);
+  z-index: 99998; display: none; align-items: center; gap: 10px;
+  background: #0d2a22; border: 1.5px solid #25d366; border-radius: 12px;
+  padding: 9px 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.6); max-width: calc(100vw - 24px);
+}
+#wa-after-bar.show { display: flex; }
+.wa-ab-txt { font-size: 12.5px; font-weight: 700; color: #ecfdf5; white-space: nowrap; }
+.wa-ab-btn { background: #25d366; color: #052e16; border: none; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.wa-ab-x { background: transparent; border: 1px solid rgba(255,255,255,0.28); color: #d1fae5; border-radius: 7px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+@media (max-width: 880px) { #wa-after-bar { bottom: 78px; width: calc(100vw - 20px); justify-content: space-between; } }
 .btn-danger { background: rgba(220,38,38,0.2); color: #fca5a5; border: 1px solid rgba(220,38,38,0.4); padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
 @media (max-height: 780px) and (min-width: 881px) {
   .bill-footer { padding: 6px 10px; gap: 4px; }
@@ -576,6 +592,8 @@ button, input, select, textarea { font-family: inherit; }
   .rc-addon-banner { border: 2px solid #000; background: #000; color: #fff; font-size: 13.5px; font-weight: 900; text-align: center; padding: 3px 4px; margin: 3px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .rc-round-head { border: 1px solid #000; font-size: 11.5px; font-weight: 800; padding: 2px 5px; margin: 6px 0 3px; display: flex; justify-content: space-between; }
   .rc-round-head.addon { background: #000; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rc-sec-row td { border-top: 1.5px solid #000; border-bottom: 1px dashed #000; font-size: 10.5px; font-weight: 900; letter-spacing: 0.6px; padding: 3px 0 2px; text-transform: uppercase; }
+  .rc-sec-spacer td { height: 3px; padding: 0; }
 }
 </style>
 </head>
@@ -719,7 +737,8 @@ button, input, select, textarea { font-family: inherit; }
         <div class="action-grid">
           <button class="btn btn-kot" id="btn-send-kds" onclick="sendKOT(false)">Send to KDS</button>
           <button class="btn btn-print" id="btn-print-kot" onclick="sendKOT(true)">Print KOT (80mm)</button>
-          <button class="btn btn-print" style="grid-column:span 2;" onclick="printBill(false)">Print Check / Bill (Without Clearing)</button>
+          <button class="btn btn-print" onclick="printBill(false)">Print Check / Bill</button>
+          <button class="btn btn-wa" onclick="sendWhatsAppBill(false)">WhatsApp Bill</button>
           <button class="btn btn-settle" onclick="settleBill()">Settle, Print & Clear Table</button>
         </div>
       </div>
@@ -913,11 +932,81 @@ button, input, select, textarea { font-family: inherit; }
   </div>
 </div>
 
+<div id="wa-after-bar">
+  <span class="wa-ab-txt" id="wa-after-txt">Bill Settled</span>
+  <button type="button" class="wa-ab-btn" onclick="sendLastSettledWhatsApp()">Send WhatsApp E-Bill</button>
+  <button type="button" class="wa-ab-x" onclick="hideWaAfterBar()">&times;</button>
+</div>
 <div id="toast"></div>
 <div id="print-area"></div>
 
 <script>
 const MENU = window.SER_MENU || [];
+const GOOGLE_REVIEW_URL = "https://share.google/d9lkeogfmAMfyLb8k";
+const KOT_SECTION_ORDER = [
+  "TANDOOR",
+  "CHINESE",
+  "SOUTH INDIAN",
+  "MAIN COURSE",
+  "BIRYANI & RICE",
+  "MANDI & SPECIAL",
+  "SALAD & RAITA",
+  "DESSERTS",
+  "BEVERAGES",
+  "OTHER"
+];
+const CAT_TO_KITCHEN_SECTION = {
+  "Tandoor Non-Veg": "TANDOOR",
+  "Tandoor Veg": "TANDOOR",
+  "Tandoori Breads": "TANDOOR",
+  "Asian Soups": "CHINESE",
+  "Asian Veg Appetizers": "CHINESE",
+  "Asian Non-Veg Appetizers": "CHINESE",
+  "Asian Mains": "CHINESE",
+  "Asian Rice & Noodles": "CHINESE",
+  "South Indian Special": "SOUTH INDIAN",
+  "Dal Specials": "MAIN COURSE",
+  "Veg Main Course": "MAIN COURSE",
+  "Non-Veg": "MAIN COURSE",
+  "Mutton Lovers": "MAIN COURSE",
+  "Rice & Biryani": "BIRYANI & RICE",
+  "Mandi & Family Special": "MANDI & SPECIAL",
+  "Salad, Raita & Papad": "SALAD & RAITA",
+  "Desserts": "DESSERTS",
+  "Beverages": "BEVERAGES"
+};
+
+function getKitchenSection(it) {
+  if (!it) return "OTHER";
+  if (it.section && KOT_SECTION_ORDER.includes(it.section)) return it.section;
+  let cat = it.cat || "";
+  if (!cat && MENU.length) {
+    const found = MENU.find(m => String(m.id) === String(it.itemId))
+      || MENU.find(m => String(m.name || "").toLowerCase() === String(it.name || "").toLowerCase());
+    if (found) cat = found.cat || "";
+  }
+  return CAT_TO_KITCHEN_SECTION[cat] || (cat ? cat.toUpperCase() : "OTHER");
+}
+
+function groupKotItemsBySection(items) {
+  const buckets = new Map();
+  toItemsArray(items).forEach(it => {
+    const sec = getKitchenSection(it);
+    if (!buckets.has(sec)) buckets.set(sec, []);
+    buckets.get(sec).push(it);
+  });
+  const rank = (sec) => {
+    const i = KOT_SECTION_ORDER.indexOf(sec);
+    return i >= 0 ? i : KOT_SECTION_ORDER.length;
+  };
+  return Array.from(buckets.entries())
+    .sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]))
+    .map(([section, secItems]) => ({
+      section,
+      items: secItems,
+      totalQty: secItems.reduce((s, x) => s + (Number(x.qty) || 0), 0)
+    }));
+}
 const TABLE_LIST = window.SER_TABLES || [];
 const DEFAULT_STAFF_HASH = "3ee5f75bb5cc7a4e3130bead898933c567daf154a60f32fd29eb83bb59032eec";
 const DEFAULT_OWNER_HASH = "06084d85d1df0629854a57ec45da929c1081a0654e446e03d91e14d5f0aea8cc";
@@ -1484,7 +1573,7 @@ function addToCart(itemId, varIdx) {
   const key = `${itemId}_${v.label}`;
   const existing = state.carts[tid].find(c => c.key === key);
   if (existing) existing.qty += 1;
-  else state.carts[tid].push({ key, itemId, name: item.name, variant: v.label, price: v.price, qty: 1, sentQty: 0, note: "" });
+  else state.carts[tid].push({ key, itemId, name: item.name, cat: item.cat || "", section: getKitchenSection(item), variant: v.label, price: v.price, qty: 1, sentQty: 0, note: "" });
   persistLocal(); renderTables(); renderBill();
 }
 
@@ -1663,6 +1752,8 @@ function getPendingKOTItems(tid) {
         variant: it.variant,
         price: it.price,
         qty: diff,
+        cat: it.cat || "",
+        section: getKitchenSection(it),
         note: it.note || ""
       });
       totalPendingQty += diff;
@@ -2271,7 +2362,15 @@ function renderKDS() {
           <span class="kds-badge ${o.status}">${o.status}</span>
         </div>
         <div class="kds-body">
-          ${(() => { const n = normalizeKotForDisplay(o); return n.items.map(it => `<div class="kds-item"><div><strong>${it.qty}x ${escapeHtml(formatItemVariant(it.name, it.variant))}</strong>${it.note ? `<div class="kds-note">* Note: ${escapeHtml(it.note)}</div>` : ''}</div></div>`).join("") + (n.orderNote ? `<div class="kds-note">ORDER NOTE: ${escapeHtml(n.orderNote)}</div>` : ''); })()}
+          ${(() => {
+            const n = normalizeKotForDisplay(o);
+            const groups = groupKotItemsBySection(n.items);
+            const itemsHtml = groups.map(g =>
+              `<div class="kds-sec-head">${escapeHtml(g.section)} (${g.totalQty})</div>` +
+              g.items.map(it => `<div class="kds-item"><div><strong>${o.isAddon ? '+' : ''}${it.qty}x ${escapeHtml(formatItemVariant(it.name, it.variant))}</strong>${it.note ? `<div class="kds-note">* Note: ${escapeHtml(it.note)}</div>` : ''}</div></div>`).join("")
+            ).join("");
+            return itemsHtml + (n.orderNote ? `<div class="kds-note">ORDER NOTE: ${escapeHtml(n.orderNote)}</div>` : '');
+          })()}
         </div>
         <div class="kds-foot">
           <button class="btn-cancel-kot" onclick="openCancelModal('${escapeJsArg(o.id)}')">Cancel</button>
@@ -2382,11 +2481,15 @@ function buildSingleKOTHtml(kot, copyLabel) {
     <div class="rc-hr"></div>
     ${(() => {
       const n = normalizeKotForDisplay(kot);
+      const groups = groupKotItemsBySection(n.items);
+      const rowsHtml = groups.map((g, gi) =>
+        (gi > 0 ? `<tr class="rc-sec-spacer"><td colspan="2"></td></tr>` : "") +
+        `<tr class="rc-sec-row"><td colspan="2">${escapeHtml(g.section)} (${g.totalQty})</td></tr>` +
+        g.items.map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">${kot.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11.5px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")
+      ).join("");
       return `<table class="rc-table">
       <thead><tr><th>QTY</th><th>${kot.isAddon ? "NEW / EXTRA ITEM" : "ITEM"}</th></tr></thead>
-      <tbody>
-        ${n.items.map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">${kot.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11.5px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
-      </tbody>
+      <tbody>${rowsHtml}</tbody>
     </table>
     ${n.orderNote ? `<div class="rc-hr"></div><div class="rc-bold">ORDER NOTE: ${escapeHtml(n.orderNote)}</div>` : ''}`;
     })()}
@@ -2404,13 +2507,15 @@ function buildSeparatedRoundsHtml(tid, hist, cartItems, copyLabel) {
       const tStr = new Date(k.time).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
       const title = k.isAddon ? `ADD-ON KOT ${seq} (EXTRA)` : `FIRST ORDER (KOT ${seq})`;
       const n = normalizeKotForDisplay(k);
+      const groups = groupKotItemsBySection(n.items);
+      const rowsHtml = groups.map((g, gi) =>
+        (gi > 0 ? `<tr class="rc-sec-spacer"><td colspan="2"></td></tr>` : "") +
+        `<tr class="rc-sec-row"><td colspan="2">${escapeHtml(g.section)} (${g.totalQty})</td></tr>` +
+        g.items.map(it => `<tr><td class="rc-bold" style="width:18%;font-size:12.5px;">${k.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")
+      ).join("");
       return `
         <div class="rc-round-head ${k.isAddon ? 'addon' : ''}"><span>${title}</span><span>${tStr}</span></div>
-        <table class="rc-table">
-          <tbody>
-            ${n.items.map(it => `<tr><td class="rc-bold" style="width:18%;font-size:12.5px;">${k.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}
-          </tbody>
-        </table>
+        <table class="rc-table"><tbody>${rowsHtml}</tbody></table>
         ${n.orderNote ? `<div class="rc-bold" style="font-size:11px;margin:2px 0;">ORDER NOTE: ${escapeHtml(n.orderNote)}</div>` : ''}`;
     }).join("");
   } else {
@@ -2422,11 +2527,16 @@ function buildSeparatedRoundsHtml(tid, hist, cartItems, copyLabel) {
       if (sent > 0) sentRows.push(Object.assign({}, it, { qty: sent }));
       if (diff > 0) newRows.push(Object.assign({}, it, { qty: diff }));
     });
+    const buildFallbackRows = (rows, prefix) => groupKotItemsBySection(rows).map((g, gi) =>
+      (gi > 0 ? `<tr class="rc-sec-spacer"><td colspan="2"></td></tr>` : "") +
+      `<tr class="rc-sec-row"><td colspan="2">${escapeHtml(g.section)} (${g.totalQty})</td></tr>` +
+      g.items.map(it => `<tr><td class="rc-bold" style="width:18%;">${prefix}${it.qty}x</td><td class="rc-bold">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")
+    ).join("");
     if (sentRows.length) {
-      bodyHtml += `<div class="rc-round-head"><span>ALREADY SENT (OLD)</span><span>CHECK</span></div><table class="rc-table"><tbody>${sentRows.map(it => `<tr><td class="rc-bold" style="width:18%;">${it.qty}x</td><td class="rc-bold">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}</tbody></table>`;
+      bodyHtml += `<div class="rc-round-head"><span>ALREADY SENT (OLD)</span><span>CHECK</span></div><table class="rc-table"><tbody>${buildFallbackRows(sentRows, "")}</tbody></table>`;
     }
     if (newRows.length) {
-      bodyHtml += `<div class="rc-round-head addon"><span>NEW / ADD-ON ITEMS</span><span>EXTRA</span></div><table class="rc-table"><tbody>${newRows.map(it => `<tr><td class="rc-bold" style="width:18%;">+${it.qty}x</td><td class="rc-bold">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")}</tbody></table>`;
+      bodyHtml += `<div class="rc-round-head addon"><span>NEW / ADD-ON ITEMS</span><span>EXTRA</span></div><table class="rc-table"><tbody>${buildFallbackRows(newRows, "+")}</tbody></table>`;
     }
   }
   return `
@@ -2504,6 +2614,135 @@ function buildReceiptHtml(bill) {
   `;
 }
 
+let lastSettledBill = null;
+let _waBarTimer = null;
+
+function formatWhatsAppPhone(raw) {
+  let digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 11 && digits.charAt(0) === "0") digits = digits.slice(1);
+  if (digits.length === 10) return "91" + digits;
+  return digits;
+}
+
+function buildWhatsAppBillText(bill) {
+  const s = state.settings;
+  const dt = new Date(bill.time);
+  const dateStr = isNaN(dt.getTime())
+    ? ""
+    : (dt.toLocaleDateString("en-IN") + " " + dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+  const line = "------------------------";
+  const items = toItemsArray(bill.items);
+  const itemLines = items.map(it => {
+    const qty = Number(it.qty) || 0;
+    const price = Number(it.price) || 0;
+    return `${qty}x ${formatItemVariant(it.name, it.variant)} = Rs ${qty * price}`;
+  }).join("\n");
+  const phones = s.phone + (s.phone2 ? " / " + s.phone2 : "");
+  const parts = [
+    `*${s.name}*`,
+    "Family Restaurant | Cafe",
+    s.addr,
+    `Ph: ${phones}`
+  ];
+  if (s.gstin) parts.push(`GSTIN/FSSAI: ${s.gstin}`);
+  parts.push(line);
+  parts.push(`Bill No: ${bill.billNo} | ${getTableInfo(bill.table).label}`);
+  if (dateStr) parts.push(`Date: ${dateStr}`);
+  parts.push(`Payment: ${bill.payment || "Cash"}`);
+  parts.push(line);
+  parts.push(itemLines);
+  parts.push(line);
+  parts.push(`Subtotal: Rs ${bill.subtotal}`);
+  if (bill.disc > 0) parts.push(`Discount${bill.discPct ? " (" + bill.discPct + "%)" : ""}: - Rs ${bill.disc}`);
+  if (bill.gst > 0) {
+    parts.push(`CGST (${bill.gstPct / 2}%): Rs ${(bill.gst / 2).toFixed(2)}`);
+    parts.push(`SGST (${bill.gstPct / 2}%): Rs ${(bill.gst / 2).toFixed(2)}`);
+  }
+  parts.push(`*GRAND TOTAL: Rs ${bill.grand}*`);
+  parts.push(line);
+  parts.push("Thank you for dining with us!");
+  parts.push("Share your review on Google:");
+  parts.push(GOOGLE_REVIEW_URL);
+  parts.push("shan-e-rohtas.com");
+  return parts.join("\n");
+}
+
+function openWhatsAppForBill(bill) {
+  if (!bill) return;
+  let phone = formatWhatsAppPhone(bill.phone || "");
+  if (!phone) {
+    const entered = prompt("Enter customer 10-digit WhatsApp number (leave blank to choose contact in WhatsApp):", "");
+    if (entered === null) return;
+    phone = formatWhatsAppPhone(entered);
+    if (phone && bill.billNo === "CHECK" && bill.table) {
+      const m = getTableMeta(bill.table);
+      m.phone = entered.trim();
+      if (state.activeTable === bill.table) {
+        const phEl = document.getElementById("bill-phone");
+        if (phEl) phEl.value = m.phone;
+      }
+      persistLocal(true);
+    } else if (phone && bill.billNo && bill.billNo !== "CHECK") {
+      const saved = state.sales.find(x => x && x.billNo === bill.billNo);
+      if (saved && !saved.phone) {
+        saved.phone = entered.trim();
+        persistLocal(true);
+        if (fbDb) fbDb.ref("sales/" + saved.billNo + "/phone").set(saved.phone).catch(() => {});
+      }
+    }
+  }
+  const text = buildWhatsAppBillText(bill);
+  const url = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function sendWhatsAppBill(isSettledObj) {
+  let billObj = isSettledObj;
+  if (!billObj) {
+    const tid = state.activeTable;
+    const items = state.carts[tid] || [];
+    if (!items.length) { toast("Add items first!"); return; }
+    const m = getTableMeta(tid);
+    billObj = {
+      billNo: "CHECK", time: new Date().toISOString(), table: tid,
+      payment: m.payment || "Cash", phone: m.phone || "",
+      items: JSON.parse(JSON.stringify(items)), ...calculateTotals(items, tid)
+    };
+  }
+  openWhatsAppForBill(billObj);
+}
+
+function sendWhatsAppByBillNo(billNo) {
+  const b = state.sales.find(x => x && x.billNo === billNo);
+  if (!b) { toast("Bill not found"); return; }
+  openWhatsAppForBill(b);
+}
+
+function showWaAfterBar(bill) {
+  lastSettledBill = bill;
+  const bar = document.getElementById("wa-after-bar");
+  const txt = document.getElementById("wa-after-txt");
+  if (!bar || !txt) return;
+  txt.textContent = `${bill.billNo} Settled (Rs ${bill.grand})`;
+  bar.classList.add("show");
+  clearTimeout(_waBarTimer);
+  _waBarTimer = setTimeout(hideWaAfterBar, 45000);
+}
+
+function hideWaAfterBar() {
+  const bar = document.getElementById("wa-after-bar");
+  if (bar) bar.classList.remove("show");
+  clearTimeout(_waBarTimer);
+}
+
+function sendLastSettledWhatsApp() {
+  if (!lastSettledBill) return;
+  openWhatsAppForBill(lastSettledBill);
+  hideWaAfterBar();
+}
+
 function printBill(isSettledObj) {
   let billObj = isSettledObj;
   if (!billObj) {
@@ -2562,6 +2801,7 @@ function settleBill() {
   updateKDSBadge();
   renderTables(); renderBill();
   toast(`Bill ${bill.billNo} settled (Rs ${bill.grand})`);
+  showWaAfterBar(bill);
   printBill(bill);
 }
 
@@ -2806,7 +3046,7 @@ function renderSales() {
         <td>${toItemsArray(b.items).reduce((s, i) => s + (Number(i.qty) || 0), 0)} items</td>
         <td>${escapeHtml(b.payment)}</td>
         <td style="color:var(--gold);font-weight:800;">Rs ${b.grand}</td>
-        <td><button class="icon-btn" onclick="reprintByBillNo('${escapeJsArg(b.billNo)}')">Reprint</button></td>
+        <td style="white-space:nowrap;"><button class="icon-btn" onclick="reprintByBillNo('${escapeJsArg(b.billNo)}')">Reprint</button> <button class="icon-btn btn-wa-sm" onclick="sendWhatsAppByBillNo('${escapeJsArg(b.billNo)}')">WhatsApp</button></td>
       </tr>`;
   }).join("");
   renderCancelAudit();
@@ -3145,6 +3385,7 @@ function acceptTableQROrders() {
   list.forEach((ord, idx) => {
     const normOrd = normalizeKotForDisplay(ord);
     normOrd.items.forEach(it => {
+      it.section = getKitchenSection(it);
       const key = `${it.itemId}_${it.variant}`;
       const cleanItemNote = String(it.note || "").trim();
       const existing = state.carts[tid].find(c => c.key === key);

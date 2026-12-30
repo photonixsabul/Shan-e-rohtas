@@ -9,6 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="menu-data.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0d0f13; color: #f3f4f6; min-height: 100vh; }
@@ -46,6 +47,7 @@ main { padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, mi
 .c-note { font-size: 13px; color: #fcd34d; margin-top: 4px; font-weight: 600; }
 .addon-badge { display: inline-block; background: #f59e0b; color: #111; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
 .addon-strip { background: rgba(245,158,11,0.18); border: 1px solid #f59e0b; color: #fde68a; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; text-align: center; letter-spacing: 0.4px; }
+.sec-head { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #f5d77f; background: rgba(212,175,55,0.13); border-left: 4px solid #d4af37; padding: 4px 9px; border-radius: 5px; margin-top: 4px; }
 .cancel-banner {
   background: #dc2626; color: #fff; padding: 9px 12px; border-radius: 9px;
   font-size: 14px; font-weight: 800; text-align: center; letter-spacing: 0.4px;
@@ -155,6 +157,53 @@ function toItemsArray(val) {
   if (val && typeof val === "object") return Object.values(val).filter(Boolean);
   return [];
 }
+const KDS_MENU = window.SER_MENU || [];
+const KDS_SECTION_ORDER = [
+  "TANDOOR", "CHINESE", "SOUTH INDIAN", "MAIN COURSE",
+  "BIRYANI & RICE", "MANDI & SPECIAL", "SALAD & RAITA", "DESSERTS", "BEVERAGES", "OTHER"
+];
+const KDS_CAT_TO_SECTION = {
+  "Tandoor Non-Veg": "TANDOOR", "Tandoor Veg": "TANDOOR", "Tandoori Breads": "TANDOOR",
+  "Asian Soups": "CHINESE", "Asian Veg Appetizers": "CHINESE", "Asian Non-Veg Appetizers": "CHINESE",
+  "Asian Mains": "CHINESE", "Asian Rice & Noodles": "CHINESE",
+  "South Indian Special": "SOUTH INDIAN",
+  "Dal Specials": "MAIN COURSE", "Veg Main Course": "MAIN COURSE", "Non-Veg": "MAIN COURSE", "Mutton Lovers": "MAIN COURSE",
+  "Rice & Biryani": "BIRYANI & RICE",
+  "Mandi & Family Special": "MANDI & SPECIAL",
+  "Salad, Raita & Papad": "SALAD & RAITA",
+  "Desserts": "DESSERTS",
+  "Beverages": "BEVERAGES"
+};
+function getKdsSection(it) {
+  if (!it) return "OTHER";
+  if (it.section && KDS_SECTION_ORDER.includes(it.section)) return it.section;
+  let cat = it.cat || "";
+  if (!cat && KDS_MENU.length) {
+    const found = KDS_MENU.find(m => String(m.id) === String(it.itemId))
+      || KDS_MENU.find(m => String(m.name || "").toLowerCase() === String(it.name || "").toLowerCase());
+    if (found) cat = found.cat || "";
+  }
+  return KDS_CAT_TO_SECTION[cat] || (cat ? cat.toUpperCase() : "OTHER");
+}
+function groupKdsItemsBySection(items) {
+  const buckets = new Map();
+  toItemsArray(items).forEach(it => {
+    const sec = getKdsSection(it);
+    if (!buckets.has(sec)) buckets.set(sec, []);
+    buckets.get(sec).push(it);
+  });
+  const rank = sec => {
+    const i = KDS_SECTION_ORDER.indexOf(sec);
+    return i >= 0 ? i : KDS_SECTION_ORDER.length;
+  };
+  return Array.from(buckets.entries())
+    .sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]))
+    .map(([section, secItems]) => ({
+      section,
+      items: secItems,
+      totalQty: secItems.reduce((s, x) => s + (Number(x.qty) || 0), 0)
+    }));
+}
 function formatItemVariant(name, variant) {
   const n = String(name || "").trim();
   const v = String(variant || "").trim();
@@ -216,7 +265,15 @@ function render() {
         </div>
         <div class="c-body">
           ${o.isAddon ? `<div class="addon-strip">ADD-ON / EXTRA ORDER (ONLY PREPARE THESE ITEMS)</div>` : ''}
-          ${(() => { const n = normalizeKotForDisplay(o); return n.items.map(it => `<div class="c-item"><span class="c-qty">${o.isAddon ? '+' : ''}${it.qty}x</span>${esc(formatItemVariant(it.name, it.variant))}${it.note ? `<div class="c-note">* Note: ${esc(it.note)}</div>` : ''}</div>`).join("") + (n.orderNote ? `<div class="c-note" style="font-size:14px;">ORDER NOTE: ${esc(n.orderNote)}</div>` : ''); })()}
+          ${(() => {
+            const n = normalizeKotForDisplay(o);
+            const groups = groupKdsItemsBySection(n.items);
+            const html = groups.map(g =>
+              `<div class="sec-head">${esc(g.section)} (${g.totalQty})</div>` +
+              g.items.map(it => `<div class="c-item"><span class="c-qty">${o.isAddon ? '+' : ''}${it.qty}x</span>${esc(formatItemVariant(it.name, it.variant))}${it.note ? `<div class="c-note">* Note: ${esc(it.note)}</div>` : ''}</div>`).join("")
+            ).join("");
+            return html + (n.orderNote ? `<div class="c-note" style="font-size:14px;">ORDER NOTE: ${esc(n.orderNote)}</div>` : '');
+          })()}
         </div>
         <div class="c-foot">
           <button class="act-btn act-${o.status}" onclick="advance('${escJsArg(o.id)}', '${escJsArg(nextMap[o.status])}')">${btnTxt[o.status]}</button>

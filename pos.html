@@ -2624,6 +2624,17 @@ function formatWhatsAppPhone(raw) {
   return digits;
 }
 
+function buildUpiPayUri(upiId, amount, billNo) {
+  const cleanPa = String(upiId || "").trim().replace(/\s+/g, "");
+  if (!cleanPa) return "";
+  const pn = encodeURIComponent((state.settings.upiName || state.settings.name || "Shan-E-Rohtas").trim());
+  const tn = encodeURIComponent("Bill " + (billNo || "SER"));
+  const includeAmt = state.settings.upiIncludeAmt !== false;
+  const amtNum = Number(amount) || 0;
+  const amPart = (includeAmt && amtNum > 0) ? `&am=${amtNum.toFixed(2)}` : "";
+  return `upi://pay?pa=${cleanPa}&pn=${pn}${amPart}&cu=INR&tn=${tn}`;
+}
+
 function buildWhatsAppBillText(bill) {
   const s = state.settings;
   const dt = new Date(bill.time);
@@ -2659,6 +2670,12 @@ function buildWhatsAppBillText(bill) {
     parts.push(`SGST (${bill.gstPct / 2}%): Rs ${(bill.gst / 2).toFixed(2)}`);
   }
   parts.push(`*GRAND TOTAL: Rs ${bill.grand}*`);
+  const upiUri = buildUpiPayUri(s.upiId, bill.grand, bill.billNo);
+  if (upiUri) {
+    parts.push(line);
+    parts.push(`Pay via UPI: ${upiUri}`);
+    parts.push(`UPI ID: ${String(s.upiId || "").trim()}`);
+  }
   parts.push(line);
   parts.push("Thank you for dining with us!");
   parts.push("Share your review on Google:");

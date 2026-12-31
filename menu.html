@@ -383,7 +383,12 @@ footer {
 <footer>SHAN-E-ROHTAS | Budhan Mor, Sasaram, Bihar | info@shan-e-rohtas.com | 9315119566</footer>
 
 <script>
-const MENU = window.SER_MENU || [];
+const _nyNow = new Date();
+const _nyY = _nyNow.getFullYear(), _nyM = _nyNow.getMonth() + 1, _nyD = _nyNow.getDate();
+const IS_NY_SPECIAL_DAY = (_nyY === 2026 && _nyM === 12 && _nyD === 31) || (_nyY === 2027 && _nyM === 1 && _nyD === 1);
+const MENU = (IS_NY_SPECIAL_DAY && Array.isArray(window.SER_NEW_YEAR_2027_MENU) && window.SER_NEW_YEAR_2027_MENU.length)
+  ? window.SER_NEW_YEAR_2027_MENU
+  : (window.SER_MENU || []);
 let flt = "all", cat = "All";
 let revealObserver = null;
 
@@ -488,6 +493,7 @@ renderCats();
 const qInp = document.getElementById("q");
 if (qInp && MENU.length) qInp.placeholder = `Search ${MENU.length} dishes...`;
 render();
+document.querySelectorAll(".sec-title, .card").forEach(el => el.classList.add("in-view"));
 </script>
 
 <div id="ny2027-modal">
@@ -525,6 +531,13 @@ render();
     sessionStorage.setItem("ser_ny2027_seen", "1");
     const modal = document.getElementById("ny2027-modal");
     if (modal) modal.classList.remove("open");
+    if (typeof cat !== "undefined") cat = "All";
+    if (typeof flt !== "undefined") flt = "all";
+    if (typeof renderCats === "function") renderCats();
+    if (typeof render === "function") render();
+    document.querySelectorAll(".item-card, .card, .sec-title").forEach(el => el.classList.add("in-view"));
+    const target = document.getElementById("content") || document.querySelector(".sticky-controls");
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   window.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById("ny2027-modal");

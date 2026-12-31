@@ -1218,7 +1218,12 @@ window.addEventListener("error", function(e) {
 </script>
 
 <script>
-const MENU = window.SER_MENU || [];
+const _nyNow = new Date();
+const _nyY = _nyNow.getFullYear(), _nyM = _nyNow.getMonth() + 1, _nyD = _nyNow.getDate();
+const IS_NY_SPECIAL_DAY = (_nyY === 2026 && _nyM === 12 && _nyD === 31) || (_nyY === 2027 && _nyM === 1 && _nyD === 1);
+const MENU = (IS_NY_SPECIAL_DAY && Array.isArray(window.SER_NEW_YEAR_2027_MENU) && window.SER_NEW_YEAR_2027_MENU.length)
+  ? window.SER_NEW_YEAR_2027_MENU
+  : (window.SER_MENU || []);
 const SHOP = window.SER_SHOP || { whatsapp: "919315119566" };
 const ALL_TABLES = (window.SER_TABLES || []).map(t => t.id);
 const GOOGLE_REVIEW_URL = "https://share.google/d9lkeogfmAMfyLb8k";
@@ -1875,7 +1880,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
   renderBestsellers();
   renderCats();
-  renderMenu(false);
+  renderMenu(true);
 });
 </script>
 
@@ -1914,6 +1919,14 @@ window.addEventListener("DOMContentLoaded", () => {
     sessionStorage.setItem("ser_ny2027_seen", "1");
     const modal = document.getElementById("ny2027-modal");
     if (modal) modal.classList.remove("open");
+    if (typeof activeCat !== "undefined") activeCat = "All";
+    if (typeof activeFilter !== "undefined") activeFilter = "all";
+    if (typeof renderCats === "function") renderCats();
+    if (typeof renderBestsellers === "function") renderBestsellers();
+    if (typeof renderMenu === "function") renderMenu(true);
+    document.querySelectorAll(".item-card, .card, .sec-title").forEach(el => el.classList.add("in-view"));
+    const target = document.getElementById("menu-list") || document.querySelector(".controls");
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   window.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById("ny2027-modal");

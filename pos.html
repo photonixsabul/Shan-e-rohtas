@@ -1008,9 +1008,17 @@ button, input, select, textarea { font-family: inherit; }
       <button class="icon-btn" onclick="closeAdjModal()">Close</button>
     </div>
     <div id="adj-summary" style="font-size:12px;color:var(--muted);background:var(--card);padding:9px 11px;border-radius:9px;border:1px solid var(--border);"></div>
-    <div class="field-grp">
+    <div class="duty-tabs" style="margin-bottom:2px;">
+      <button type="button" class="duty-tab active" id="adj-mode-pct" onclick="setAdjMode('pct')">Percent (%)</button>
+      <button type="button" class="duty-tab" id="adj-mode-amt" onclick="setAdjMode('amt')">Flat Amount (Rs)</button>
+    </div>
+    <div class="field-grp" id="adj-pct-wrap">
       <label>New Discount (%)</label>
       <input type="number" id="adj-disc-pct" min="0" max="100" step="1" oninput="previewAdjTotals()">
+    </div>
+    <div class="field-grp" id="adj-amt-wrap" style="display:none;">
+      <label>Discount Amount (Rs)</label>
+      <input type="number" id="adj-disc-amt" min="0" step="1" oninput="previewAdjTotals()">
     </div>
     <div class="field-grp">
       <label>Reason (Optional)</label>
@@ -3473,15 +3481,59 @@ function renderSalesAdj() {
   }).join("");
 }
 
+let adjMode = "pct";
+
+function setAdjMode(mode) {
+  adjMode = mode === "amt" ? "amt" : "pct";
+  const pctBtn = document.getElementById("adj-mode-pct");
+  const amtBtn = document.getElementById("adj-mode-amt");
+  const pctWrap = document.getElementById("adj-pct-wrap");
+  const amtWrap = document.getElementById("adj-amt-wrap");
+  if (pctBtn) pctBtn.classList.toggle("active", adjMode === "pct");
+  if (amtBtn) amtBtn.classList.toggle("active", adjMode === "amt");
+  if (pctWrap) pctWrap.style.display = adjMode === "pct" ? "block" : "none";
+  if (amtWrap) amtWrap.style.display = adjMode === "amt" ? "block" : "none";
+  previewAdjTotals();
+}
+
+function computeAdjCalculation(b) {
+  const items = toItemsArray(b.items);
+  const subtotal = Number(b.subtotal) || items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const exemptSub = items.filter(i => i.taxExempt || /mineral water|paani/i.test(i.name || ""))
+    .reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const taxableSub = Math.max(0, subtotal - exemptSub);
+  const gstPct = Number(b.gstPct) || 0;
+  const oldGrand = Number(b.grand) || 0;
+
+  let disc = 0;
+  let pct = 0;
+  if (adjMode === "amt") {
+    disc = Math.max(0, Math.min(subtotal, parseFloat(document.getElementById("adj-disc-amt").value) || 0));
+    disc = Math.round(disc);
+    pct = subtotal > 0 ? Math.round((disc / subtotal) * 1000) / 10 : 0;
+  } else {
+    pct = Math.max(0, Math.min(100, parseFloat(document.getElementById("adj-disc-pct").value) || 0));
+    disc = Math.round((subtotal * pct) / 100);
+  }
+  const taxableDisc = Math.min(taxableSub, Math.round((taxableSub * (subtotal > 0 ? (disc / subtotal) : 0))));
+  const taxable = Math.max(0, taxableSub - taxableDisc);
+  const gst = Math.round((taxable * gstPct) / 100);
+  const newGrand = Math.round(taxable + gst);
+  const diff = oldGrand - newGrand;
+  return { subtotal, pct, disc, gst, newGrand, oldGrand, diff };
+}
+
 function openAdjModal(billNo) {
   const b = (state.sales || []).find(x => x && x.billNo === billNo);
   if (!b) return;
   adjTargetBillNo = billNo;
+  adjMode = "pct";
   document.getElementById("adj-title").textContent = `Adjust Discount (${billNo})`;
   document.getElementById("adj-summary").textContent = `Subtotal: Rs ${b.subtotal || 0} | Current Grand: Rs ${b.grand || 0} | Pay: ${b.payment || "Cash"}`;
   document.getElementById("adj-disc-pct").value = Number(b.discPct) || 0;
+  document.getElementById("adj-disc-amt").value = Number(b.disc) || 0;
   document.getElementById("adj-reason").value = "";
-  previewAdjTotals();
+  setAdjMode("pct");
   document.getElementById("adj-modal").classList.add("open");
 }
 
@@ -3495,40 +3547,23 @@ function previewAdjTotals() {
   const b = (state.sales || []).find(x => x && x.billNo === adjTargetBillNo);
   const prev = document.getElementById("adj-preview");
   if (!b || !prev) return;
-  let pct = parseFloat(document.getElementById("adj-disc-pct").value) || 0;
-  if (pct < 0) pct = 0;
-  if (pct > 100) pct = 100;
-  const subtotal = Number(b.subtotal) || 0;
-  const gstPct = Number(b.gstPct) || 0;
-  const disc = Math.round((subtotal * pct) / 100);
-  const taxable = Math.max(0, subtotal - disc);
-  const gst = Math.round((taxable * gstPct) / 100);
-  const newGrand = Math.round(taxable + gst);
-  const diff = (Number(b.grand) || 0) - newGrand;
-  prev.textContent = `New Grand: Rs ${newGrand} (Diff: Rs ${diff})`;
+  const c = computeAdjCalculation(b);
+  prev.textContent = `Discount: Rs ${c.disc} | New Grand: Rs ${c.newGrand} (Diff: Rs ${c.diff})`;
 }
 
 function confirmAdjDiscount() {
   const b = (state.sales || []).find(x => x && x.billNo === adjTargetBillNo);
   if (!b) { closeAdjModal(); return; }
-  let pct = parseFloat(document.getElementById("adj-disc-pct").value) || 0;
-  if (pct < 0) pct = 0;
-  if (pct > 100) pct = 100;
-  const reason = (document.getElementById("adj-reason").value || "").trim() || "Post-settlement discount";
-  const subtotal = Number(b.subtotal) || 0;
-  const gstPct = Number(b.gstPct) || 0;
-  const oldGrand = Number(b.grand) || 0;
-  const disc = Math.round((subtotal * pct) / 100);
-  const taxable = Math.max(0, subtotal - disc);
-  const gst = Math.round((taxable * gstPct) / 100);
-  const newGrand = Math.round(taxable + gst);
-  const diff = oldGrand - newGrand;
+  const c = computeAdjCalculation(b);
+  const rawReason = (document.getElementById("adj-reason").value || "").trim();
+  const modeTag = adjMode === "amt" ? `[Rs ${c.disc} off]` : `[${c.pct}% off]`;
+  const reason = rawReason ? `${rawReason} ${modeTag}` : `Post-settlement discount ${modeTag}`;
   const nowIso = new Date().toISOString();
 
-  b.discPct = pct;
-  b.disc = disc;
-  b.gst = gst;
-  b.grand = newGrand;
+  b.discPct = c.pct;
+  b.disc = c.disc;
+  b.gst = c.gst;
+  b.grand = c.newGrand;
   b.adjusted = true;
   b.adjustedAt = nowIso;
 
@@ -3536,22 +3571,22 @@ function confirmAdjDiscount() {
     id: "ADJ-" + Date.now().toString().slice(-6),
     billNo: b.billNo,
     time: nowIso,
-    oldGrand,
-    newGrand,
-    diff,
+    oldGrand: c.oldGrand,
+    newGrand: c.newGrand,
+    diff: c.diff,
     reason
   };
   state.discountAdjustments.unshift(rec);
   persistLocal(true);
   if (fbDb) {
     fbDb.ref("sales/" + b.billNo).update({
-      discPct: pct, disc, gst, grand: newGrand, adjusted: true, adjustedAt: nowIso
+      discPct: c.pct, disc: c.disc, gst: c.gst, grand: c.newGrand, adjusted: true, adjustedAt: nowIso
     }).catch(() => toast("Warning: Bill update not synced to cloud"));
     fbDb.ref("discount_adjustments/" + rec.id).set(rec).catch(() => {});
   }
   closeAdjModal();
   renderSales();
-  toast(`${b.billNo} updated to Rs ${newGrand}`);
+  toast(`${b.billNo} updated to Rs ${c.newGrand}`);
 }
 
 function exportCancelsCSV() {

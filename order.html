@@ -1048,6 +1048,17 @@ input, select, textarea, button { font-size: 16px !important; }
   }
   .item-card { opacity: 1 !important; transform: none !important; }
 }
+
+#ny2027-modal { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 18px; }
+#ny2027-modal.open { display: flex; }
+.ny-card { width: 100%; max-width: 400px; background: linear-gradient(160deg, #2d0911, #14171f); border: 2px solid #d4af37; border-radius: 20px; padding: 26px 22px; text-align: center; color: #f3f4f6; box-shadow: 0 24px 60px rgba(0,0,0,0.7); }
+.ny-title { font-family: 'Cinzel Decorative', Georgia, serif; color: #f5d77f; font-size: 23px; margin-bottom: 8px; }
+.ny-sub { font-size: 13px; color: #e5e7eb; margin-bottom: 18px; line-height: 1.5; }
+.ny-btn { width: 100%; padding: 12px 14px; border-radius: 12px; border: none; background: #d4af37; color: #140f05; font-size: 14px; font-weight: 800; cursor: pointer; }
+.ny-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 99998; overflow: hidden; }
+.ny-piece { position: absolute; top: -16px; width: 10px; height: 14px; border-radius: 2px; animation: nyFall 2.4s linear forwards; }
+@keyframes nyFall { to { transform: translateY(105vh) rotate(540deg); opacity: 0; } }
+
 </style>
 </head>
 <body>
@@ -1867,5 +1878,58 @@ window.addEventListener("DOMContentLoaded", () => {
   renderMenu(false);
 });
 </script>
+
+<div id="ny2027-modal">
+  <div class="ny-card">
+    <div style="font-size:38px;margin-bottom:6px;">🎉</div>
+    <div class="ny-title">Happy New Year 2027!</div>
+    <div class="ny-sub" id="ny2027-msg">Wishing you a blessed &amp; prosperous New Year from Shan-E-Rohtas.</div>
+    <button type="button" class="ny-btn" id="ny2027-cta" onclick="closeNy2027Popup()">Explore Menu</button>
+  </div>
+</div>
+<script>
+(function initNy2027Popup() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+  const isSpecialDays = (y === 2026 && m === 12 && d === 31) || (y === 2027 && m === 1 && d === 1);
+  const isWishDays = (y === 2027 && m === 1 && (d === 2 || d === 3));
+  if (!isSpecialDays && !isWishDays) return;
+  if (sessionStorage.getItem("ser_ny2027_seen") === "1") return;
+  function launchPopper() {
+    const layer = document.createElement("div");
+    layer.className = "ny-confetti";
+    const colors = ["#f5d77f", "#ef4444", "#22c55e", "#38bdf8", "#f97316", "#fff"];
+    for (let i = 0; i < 42; i++) {
+      const p = document.createElement("div");
+      p.className = "ny-piece";
+      p.style.left = (Math.random() * 100) + "%";
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = (Math.random() * 0.6) + "s";
+      layer.appendChild(p);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 3200);
+  }
+  window.closeNy2027Popup = function() {
+    sessionStorage.setItem("ser_ny2027_seen", "1");
+    const modal = document.getElementById("ny2027-modal");
+    if (modal) modal.classList.remove("open");
+  };
+  window.addEventListener("DOMContentLoaded", () => {
+    const modal = document.getElementById("ny2027-modal");
+    const msg = document.getElementById("ny2027-msg");
+    const cta = document.getElementById("ny2027-cta");
+    if (msg) {
+      msg.textContent = isSpecialDays
+        ? "New Year's Special 2027 Menu is LIVE for today! Tap below to view our royal celebration menu."
+        : "Wishing you a joyful 2027 from Shan-E-Rohtas! Our regular Main Menu is back.";
+    }
+    if (cta) cta.textContent = isSpecialDays ? "View New Year Special Menu" : "Continue to Main Menu";
+    if (modal) modal.classList.add("open");
+    launchPopper();
+  });
+})();
+</script>
+
 </body>
 </html>

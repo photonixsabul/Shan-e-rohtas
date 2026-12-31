@@ -2085,3 +2085,430 @@ window.SER_TABLES = [
     "type": "counter"
   }
 ];
+
+window.SER_NEW_YEAR_2027_MENU = [
+  {
+    "id": 9001,
+    "name": "Chicken Tikka (8 pc)",
+    "cat": "NY Starters / Tandoor",
+    "section": "STARTER",
+    "veg": false,
+    "variants": [
+      {
+        "label": "8 pc",
+        "price": 350,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9002,
+    "name": "Hariyali Paneer Tikka (6 pc)",
+    "cat": "NY Starters / Tandoor",
+    "section": "STARTER",
+    "veg": true,
+    "variants": [
+      {
+        "label": "6 pc",
+        "price": 249,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9003,
+    "name": "Patiala Chicken (4 pc)",
+    "cat": "NY Starters / Tandoor",
+    "section": "STARTER",
+    "veg": false,
+    "variants": [
+      {
+        "label": "4 pc",
+        "price": 399,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9004,
+    "name": "Reshmi Kabab (8 pc)",
+    "cat": "NY Starters / Tandoor",
+    "section": "STARTER",
+    "veg": false,
+    "variants": [
+      {
+        "label": "8 pc",
+        "price": 369,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9005,
+    "name": "Mushroom Cheese Tikka",
+    "cat": "NY Starters / Tandoor",
+    "section": "STARTER",
+    "veg": true,
+    "variants": [
+      {
+        "label": "Plate",
+        "price": 249,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9006,
+    "name": "Paneer Papri Kabab (6 pc)",
+    "cat": "NY Starters / Tandoor",
+    "section": "STARTER",
+    "veg": true,
+    "variants": [
+      {
+        "label": "6 pc",
+        "price": 299,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9007,
+    "name": "Butter Chicken (Shan-E-Rohtas Special)",
+    "cat": "NY Mains / Shahi Dastarkhwan",
+    "section": "MAIN COURSE",
+    "veg": false,
+    "mixed": true,
+    "variants": [
+      {
+        "label": "Half (2 pc)",
+        "price": 299,
+        "veg": false
+      },
+      {
+        "label": "Full (4 pc)",
+        "price": 499,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9008,
+    "name": "Kadai Chicken",
+    "cat": "NY Mains / Shahi Dastarkhwan",
+    "section": "MAIN COURSE",
+    "veg": false,
+    "mixed": true,
+    "variants": [
+      {
+        "label": "Half (2 pc)",
+        "price": 279,
+        "veg": false
+      },
+      {
+        "label": "Full (4 pc)",
+        "price": 479,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9009,
+    "name": "Lahori Mutton Karahi (4 pc)",
+    "cat": "NY Mains / Shahi Dastarkhwan",
+    "section": "MAIN COURSE",
+    "veg": false,
+    "variants": [
+      {
+        "label": "4 pc",
+        "price": 559,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9010,
+    "name": "Mutton Rogan Josh (4 pc)",
+    "cat": "NY Mains / Shahi Dastarkhwan",
+    "section": "MAIN COURSE",
+    "veg": false,
+    "variants": [
+      {
+        "label": "4 pc",
+        "price": 499,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9011,
+    "name": "Dal-e-Shan (Dal Makhani)",
+    "cat": "NY Mains / Shahi Dastarkhwan",
+    "section": "MAIN COURSE",
+    "veg": true,
+    "variants": [
+      {
+        "label": "Full",
+        "price": 329,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9012,
+    "name": "Shahi Paneer",
+    "cat": "NY Mains / Shahi Dastarkhwan",
+    "section": "MAIN COURSE",
+    "veg": true,
+    "variants": [
+      {
+        "label": "Full",
+        "price": 299,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9013,
+    "name": "Kadai Paneer",
+    "cat": "NY Mains / Shahi Dastarkhwan",
+    "section": "MAIN COURSE",
+    "veg": true,
+    "variants": [
+      {
+        "label": "Full",
+        "price": 279,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9014,
+    "name": "Mushroom Matar Masala",
+    "cat": "NY Mains / Shahi Dastarkhwan",
+    "section": "MAIN COURSE",
+    "veg": true,
+    "variants": [
+      {
+        "label": "Full",
+        "price": 289,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9015,
+    "name": "Chicken Dum Biryani",
+    "cat": "NY Rice & Breads",
+    "section": "MAIN COURSE",
+    "veg": false,
+    "variants": [
+      {
+        "label": "Full",
+        "price": 399,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9016,
+    "name": "Tandoori Roti",
+    "cat": "NY Rice & Breads",
+    "section": "MAIN COURSE",
+    "veg": true,
+    "mixed": true,
+    "variants": [
+      {
+        "label": "Plain",
+        "price": 25,
+        "veg": true
+      },
+      {
+        "label": "Butter",
+        "price": 30,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9017,
+    "name": "Naan",
+    "cat": "NY Rice & Breads",
+    "section": "MAIN COURSE",
+    "veg": true,
+    "mixed": true,
+    "variants": [
+      {
+        "label": "Plain",
+        "price": 40,
+        "veg": true
+      },
+      {
+        "label": "Butter",
+        "price": 45,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9018,
+    "name": "Crispy Chilli Baby Corn",
+    "cat": "NY Asian Wok Specials",
+    "section": "STARTER",
+    "veg": true,
+    "variants": [
+      {
+        "label": "Plate",
+        "price": 279,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9019,
+    "name": "Chilli Paneer",
+    "cat": "NY Asian Wok Specials",
+    "section": "STARTER",
+    "veg": true,
+    "mixed": true,
+    "variants": [
+      {
+        "label": "Dry",
+        "price": 349,
+        "veg": true
+      },
+      {
+        "label": "Gravy",
+        "price": 349,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9020,
+    "name": "Hong Kong Street Chicken",
+    "cat": "NY Asian Wok Specials",
+    "section": "STARTER",
+    "veg": false,
+    "variants": [
+      {
+        "label": "Plate",
+        "price": 379,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9021,
+    "name": "Hot Garlic Chicken",
+    "cat": "NY Asian Wok Specials",
+    "section": "STARTER",
+    "veg": false,
+    "variants": [
+      {
+        "label": "Plate",
+        "price": 379,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9022,
+    "name": "Hakka Noodles",
+    "cat": "NY Asian Wok Specials",
+    "section": "MAIN COURSE",
+    "veg": true,
+    "mixed": true,
+    "variants": [
+      {
+        "label": "Veg",
+        "price": 229,
+        "veg": true
+      },
+      {
+        "label": "Chicken",
+        "price": 249,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9023,
+    "name": "Fried Rice",
+    "cat": "NY Asian Wok Specials",
+    "section": "MAIN COURSE",
+    "veg": true,
+    "mixed": true,
+    "variants": [
+      {
+        "label": "Veg",
+        "price": 229,
+        "veg": true
+      },
+      {
+        "label": "Chicken",
+        "price": 249,
+        "veg": false
+      }
+    ]
+  },
+  {
+    "id": 9024,
+    "name": "Kesari Phirni",
+    "cat": "NY Desserts & Beverages",
+    "section": "DESSERT",
+    "veg": true,
+    "variants": [
+      {
+        "label": "Bowl",
+        "price": 139,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9025,
+    "name": "Vanilla Ice Cream (2 Scoops)",
+    "cat": "NY Desserts & Beverages",
+    "section": "DESSERT",
+    "veg": true,
+    "variants": [
+      {
+        "label": "2 Scoops",
+        "price": 99,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9026,
+    "name": "Chocolate Ice Cream (2 Scoops)",
+    "cat": "NY Desserts & Beverages",
+    "section": "DESSERT",
+    "veg": true,
+    "variants": [
+      {
+        "label": "2 Scoops",
+        "price": 99,
+        "veg": true
+      }
+    ]
+  },
+  {
+    "id": 9027,
+    "name": "Soft Drinks & Water",
+    "cat": "NY Desserts & Beverages",
+    "section": "DESSERT",
+    "veg": true,
+    "isMrp": true,
+    "taxExempt": true,
+    "variants": [
+      {
+        "label": "MRP",
+        "price": 0,
+        "veg": true,
+        "isMrp": true,
+        "taxExempt": true
+      }
+    ]
+  }
+];

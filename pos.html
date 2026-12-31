@@ -269,6 +269,9 @@ button, input, select, textarea { font-family: inherit; }
 .qty-btn { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 800; cursor: pointer; }
 .qty-val { font-size: 13px; font-weight: 800; min-width: 18px; text-align: center; }
 .note-input { flex: 1; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 11px; }
+.mrp-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; }
+.mrp-inp { width: 84px; padding: 4px 7px; border-radius: 6px; border: 1px solid var(--gold); background: var(--panel); color: var(--gold); font-weight: 800; font-size: 11.5px; }
+.taxfree-lbl { display: inline-flex; align-items: center; gap: 4px; color: #86efac; font-weight: 700; cursor: pointer; }
 .kot-tag { display: inline-block; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-left: 5px; vertical-align: middle; letter-spacing: 0.3px; }
 .kot-tag.new { background: rgba(217,119,6,0.22); color: #fbbf24; border: 1px solid rgba(251,191,36,0.45); }
 .kot-tag.partial { background: rgba(234,88,12,0.24); color: #fdba74; border: 1px solid rgba(251,146,60,0.5); }
@@ -723,6 +726,7 @@ button, input, select, textarea { font-family: inherit; }
         <button class="filter-btn active" id="f-all" onclick="setDietFilter('all')">All (138)</button>
         <button class="filter-btn" id="f-veg" onclick="setDietFilter('veg')">Veg</button>
         <button class="filter-btn" id="f-nonveg" onclick="setDietFilter('nonveg')">Non-Veg</button>
+        <button class="filter-btn" id="btn-menu-mode" onclick="toggleMenuMode()">NY 2027 Menu</button>
       </div>
       <div class="cat-bar" id="cat-bar"></div>
       <div class="menu-grid" id="menu-grid"></div>
@@ -1044,7 +1048,11 @@ button, input, select, textarea { font-family: inherit; }
 <div id="print-area"></div>
 
 <script>
-const MENU = window.SER_MENU || [];
+const MAIN_MENU = window.SER_MENU || [];
+const NY_MENU = window.SER_NEW_YEAR_2027_MENU || [];
+let posMenuMode = "main";
+function getActiveMenuList() { return posMenuMode === "ny2027" && NY_MENU.length ? NY_MENU : MAIN_MENU; }
+const MENU = MAIN_MENU;
 const GOOGLE_REVIEW_URL = "https://share.google/d9lkeogfmAMfyLb8k";
 const KOT_SECTION_ORDER = [
   "STARTER",
@@ -1688,8 +1696,18 @@ function transferTablePrompt() {
   toast(`Shifted ${from} to ${target}`);
 }
 
+function toggleMenuMode() {
+  posMenuMode = posMenuMode === "main" ? "ny2027" : "main";
+  const btn = document.getElementById("btn-menu-mode");
+  if (btn) btn.classList.toggle("active", posMenuMode === "ny2027");
+  state.activeCat = "All";
+  renderCategories();
+  renderMenu();
+  toast(posMenuMode === "ny2027" ? "Switched to New Year 2027 Menu" : "Switched to Main Menu");
+}
 function renderCategories() {
-  const cats = ["All", ...new Set(MENU.map(m => m.cat))];
+  const activeList = getActiveMenuList();
+  const cats = ["All", ...new Set(activeList.map(m => m.cat))];
   document.getElementById("cat-bar").innerHTML = cats.map(c =>
     `<button class="cat-pill ${state.activeCat === c ? 'active' : ''}" onclick="setCat('${escapeJsArg(c)}')">${escapeHtml(c)}</button>`
   ).join("");
@@ -1736,9 +1754,17 @@ function renderMenu() {
   const tokens = qClean ? qClean.split(/\s+/) : [];
   const grid = document.getElementById("menu-grid");
 
+  const activeList = getActiveMenuList();
+  const activeIndex = activeList.map(item => {
+    const nameL = (item.name || "").toLowerCase();
+    const catL = (item.cat || "").toLowerCase();
+    const varL = (item.variants || []).map(v => (v.label || "").toLowerCase()).join(" ");
+    const hay = (nameL + " " + catL + " " + varL).replace(/[^a-z0-9\s]/g, " ");
+    return { item, nameL, catL, hay };
+  });
   let matched = [];
-  for (let i = 0; i < MENU_INDEX.length; i++) {
-    const entry = MENU_INDEX[i];
+  for (let i = 0; i < activeIndex.length; i++) {
+    const entry = activeIndex[i];
     const item = entry.item;
     // When user types a search query, search across ALL categories automatically so they never get stuck in one tab
     if (!tokens.length && state.activeCat !== "All" && item.cat !== state.activeCat) continue;
@@ -1790,7 +1816,8 @@ function renderMenu() {
         <div class="variant-row">
           ${vars.map(v => {
             const realIdx = item.variants.indexOf(v);
-            return `<button class="v-add-btn" onclick="addToCart(${item.id}, ${realIdx})"><span>${escapeHtml(v.label)}</span><span class="v-price">Rs ${v.price}</span></button>`;
+            const pTxt = v.isMrp ? "MRP" : ("Rs " + v.price);
+            return `<button class="v-add-btn" onclick="addToCart(${item.id}, ${realIdx})"><span>${escapeHtml(v.label)}</span><span class="v-price">${pTxt}</span></button>`;
           }).join("")}
         </div>
       </div>`;
@@ -1798,7 +1825,8 @@ function renderMenu() {
 }
 
 function addToCart(itemId, varIdx) {
-  const item = MENU.find(m => m.id === itemId);
+  const activeList = getActiveMenuList();
+  const item = activeList.find(m => m.id === itemId) || MAIN_MENU.find(m => m.id === itemId);
   if (!item) return;
   if (state.stockOut[itemId]) {
     if (!confirm(`${item.name} is marked OUT OF STOCK. Add to bill anyway?`)) return;
@@ -1811,10 +1839,28 @@ function addToCart(itemId, varIdx) {
     if (!mStart.sessionStart) mStart.sessionStart = new Date().toISOString();
   }
   const key = `${itemId}_${v.label}`;
+  const isMrp = !!(item.isMrp || v.isMrp);
+  const taxExempt = !!(item.taxExempt || v.taxExempt || isMrp);
   const existing = state.carts[tid].find(c => c.key === key);
   if (existing) existing.qty += 1;
-  else state.carts[tid].push({ key, itemId, name: item.name, cat: item.cat || "", section: getKitchenSection(item), variant: v.label, price: v.price, qty: 1, sentQty: 0, note: "" });
+  else state.carts[tid].push({ key, itemId, name: item.name, cat: item.cat || "", section: getKitchenSection(item), variant: v.label, price: Number(v.price) || 0, isMrp, taxExempt, qty: 1, sentQty: 0, note: "" });
   persistLocal(); renderTables(); renderBill();
+}
+function updateCartMrpPrice(idx, val) {
+  const cart = state.carts[state.activeTable] || [];
+  if (!cart[idx]) return;
+  const p = Math.max(0, parseFloat(val) || 0);
+  cart[idx].price = p;
+  persistLocal();
+  renderTables();
+  renderBill(true);
+}
+function toggleCartTaxExempt(idx, checked) {
+  const cart = state.carts[state.activeTable] || [];
+  if (!cart[idx]) return;
+  cart[idx].taxExempt = !!checked;
+  persistLocal();
+  renderBill(true);
 }
 
 function syncRemovedSentItemFromKOT(tid, itemKey, qtyToRemove) {
@@ -2156,10 +2202,13 @@ function clearCurrentTable() {
 
 function calculateTotals(items, tid) {
   const m = getTableMeta(tid || state.activeTable);
-  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const subtotal = items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const exemptSub = items.filter(i => i.taxExempt).reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const taxableSub = Math.max(0, subtotal - exemptSub);
   const discPct = Math.min(100, Math.max(0, parseFloat(m.discount) || 0));
   const disc = Math.round((subtotal * discPct) / 100);
-  const taxable = Math.max(0, subtotal - disc);
+  const taxableDisc = Math.round((taxableSub * discPct) / 100);
+  const taxable = Math.max(0, taxableSub - taxableDisc);
   const gstPct = parseFloat((m.gst !== undefined && m.gst !== "") ? m.gst : "5") || 0;
   const gst = Math.round((taxable * gstPct) / 100);
   return { subtotal, discPct, disc, gstPct, gst, grand: Math.round(taxable + gst) };
@@ -2230,6 +2279,7 @@ function renderBill(fromBgSync) {
           </div>
           <input type="text" class="note-input" placeholder="Note (Boneless / Sizzler / Mild)" value="${escapeHtml(it.note || '')}" oninput="updateNote(${idx}, this.value)">
         </div>
+        ${it.isMrp ? `<div class="mrp-bar"><span>MRP Rs:</span><input type="number" class="mrp-inp" min="0" step="1" value="${Number(it.price) || 0}" onchange="updateCartMrpPrice(${idx}, this.value)"><label class="taxfree-lbl"><input type="checkbox" ${it.taxExempt ? 'checked' : ''} onchange="toggleCartTaxExempt(${idx}, this.checked)"> Tax-Free (No GST)</label></div>` : ''}
       </div>`;
       }).join("");
     }
@@ -3026,6 +3076,10 @@ function settleBill() {
   const tid = state.activeTable;
   const items = state.carts[tid] || [];
   if (!items.length) { toast("Add items before settling!"); return; }
+  if (items.some(i => i.isMrp && !(Number(i.price) > 0))) {
+    toast("MRP item ka price 0 hai—pehle MRP daalein");
+    return;
+  }
   _lastSettleTs = nowTs;
   const m = getTableMeta(tid);
   const bill = {

@@ -441,6 +441,21 @@ button, input, select, textarea { font-family: inherit; }
 .chk-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); cursor: pointer; }
 .chk-row input { width: 16px; height: 16px; accent-color: var(--gold); }
 .audit-subhead { font-size: 15px; color: #fca5a5; margin: 22px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+.adj-pill {
+  display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px;
+  border-radius: 999px; margin-left: 5px; background: rgba(217,119,6,0.22);
+  color: #fbbf24; border: 1px solid rgba(251,191,36,0.45);
+}
+#adj-modal {
+  position: fixed; inset: 0; z-index: 9650;
+  background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px;
+}
+#adj-modal.open { display: flex; }
+.adj-card {
+  width: 100%; max-width: 420px; background: var(--panel);
+  border: 1.5px solid var(--gold); border-radius: 16px; padding: 20px;
+  display: flex; flex-direction: column; gap: 11px;
+}
 
 
 .analytics-card {
@@ -836,6 +851,7 @@ button, input, select, textarea { font-family: inherit; }
       <div class="kpi-card"><div class="kpi-label">UPI / Online</div><div class="kpi-val" id="kpi-upi">Rs 0</div></div>
       <div class="kpi-card"><div class="kpi-label">Card Sales</div><div class="kpi-val" id="kpi-card">Rs 0</div></div>
       <div class="kpi-card" style="border-color:rgba(239,68,68,0.4);"><div class="kpi-label">Cancelled KOTs</div><div class="kpi-val" style="color:#fca5a5;" id="kpi-cancels">0</div></div>
+      <div class="kpi-card" style="border-color:rgba(212,175,55,0.45);"><div class="kpi-label">Post-Settle Adj.</div><div class="kpi-val" id="kpi-adj">Rs 0</div></div>
     </div>
     <table class="data-table">
       <thead><tr><th>Bill #</th><th>Date & Time</th><th>Table</th><th>Items</th><th>Payment</th><th>Total</th><th>Action</th></tr></thead>
@@ -848,6 +864,13 @@ button, input, select, textarea { font-family: inherit; }
     <table class="data-table">
       <thead><tr><th>KOT ID</th><th>Cancelled At</th><th>Table</th><th>Items</th><th>Value</th><th>Reason</th><th>Action</th></tr></thead>
       <tbody id="cancels-tbody"></tbody>
+    </table>
+    <div class="audit-subhead" style="color:var(--gold);">
+      <span>Post-Settlement Discount Adjustments</span>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Bill #</th><th>Adjusted At</th><th>Old Total</th><th>New Total</th><th>Diff</th><th>Reason</th></tr></thead>
+      <tbody id="adj-tbody"></tbody>
     </table>
   </div>
 </section>
@@ -970,6 +993,29 @@ button, input, select, textarea { font-family: inherit; }
   </div>
 </div>
 
+<div id="adj-modal" onclick="if(event.target===this) closeAdjModal()">
+  <div class="adj-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="color:var(--gold);font-size:17px;" id="adj-title">Adjust Discount</h3>
+      <button class="icon-btn" onclick="closeAdjModal()">Close</button>
+    </div>
+    <div id="adj-summary" style="font-size:12px;color:var(--muted);background:var(--card);padding:9px 11px;border-radius:9px;border:1px solid var(--border);"></div>
+    <div class="field-grp">
+      <label>New Discount (%)</label>
+      <input type="number" id="adj-disc-pct" min="0" max="100" step="1" oninput="previewAdjTotals()">
+    </div>
+    <div class="field-grp">
+      <label>Reason (Optional)</label>
+      <input type="text" id="adj-reason" placeholder="Post-settlement guest discount...">
+    </div>
+    <div id="adj-preview" style="font-size:12.5px;font-weight:700;color:var(--gold);"></div>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button type="button" class="btn btn-print" style="flex:1;" onclick="closeAdjModal()">Cancel</button>
+      <button type="button" class="btn btn-settle" style="flex:1.5;grid-column:auto;" onclick="confirmAdjDiscount()">Save Adjustment</button>
+    </div>
+  </div>
+</div>
+
 <div id="duty-modal" onclick="if(event.target===this) closeDutyModal()">
   <div class="duty-card">
     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1080,6 +1126,7 @@ let state = {
   kdsOrders: JSON.parse(localStorage.getItem("ser_pos_kds") || "[]"),
   sales: JSON.parse(localStorage.getItem("ser_pos_sales") || "[]"),
   cancelLog: JSON.parse(localStorage.getItem("ser_pos_cancels") || "[]"),
+  discountAdjustments: JSON.parse(localStorage.getItem("ser_pos_adj") || "[]"),
   stockOut: JSON.parse(localStorage.getItem("ser_pos_oos") || "{}"),
   billCounter: parseInt(localStorage.getItem("ser_pos_billno") || "1001", 10),
   settings: Object.assign({
@@ -1490,6 +1537,7 @@ function persistLocal(immediate) {
       localStorage.setItem("ser_pos_kds", JSON.stringify(state.kdsOrders));
       localStorage.setItem("ser_pos_sales", JSON.stringify(state.sales));
       localStorage.setItem("ser_pos_cancels", JSON.stringify(state.cancelLog));
+      localStorage.setItem("ser_pos_adj", JSON.stringify(state.discountAdjustments));
       localStorage.setItem("ser_pos_oos", JSON.stringify(state.stockOut));
       localStorage.setItem("ser_pos_billno", String(state.billCounter));
       localStorage.setItem("ser_pos_settings", JSON.stringify(state.settings));
@@ -3251,13 +3299,13 @@ function renderSales() {
     const dtStr = dt.toLocaleDateString('en-IN') + " " + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     return `
       <tr>
-        <td><b>${b.billNo}</b></td>
+        <td><b>${b.billNo}</b>${b.adjusted ? `<span class="adj-pill">ADJ</span>` : ''}</td>
         <td>${dtStr}</td>
         <td>${escapeHtml(getTableInfo(b.table).label)}</td>
         <td>${toItemsArray(b.items).reduce((s, i) => s + (Number(i.qty) || 0), 0)} items</td>
         <td>${escapeHtml(b.payment)}</td>
         <td style="color:var(--gold);font-weight:800;">Rs ${b.grand}</td>
-        <td style="white-space:nowrap;"><button class="icon-btn" onclick="reprintByBillNo('${escapeJsArg(b.billNo)}')">Reprint</button> <button class="icon-btn btn-wa-sm" onclick="sendWhatsAppByBillNo('${escapeJsArg(b.billNo)}')">WhatsApp</button></td>
+        <td style="white-space:nowrap;"><button class="icon-btn" onclick="openAdjModal('${escapeJsArg(b.billNo)}')">Adj. Disc.</button> <button class="icon-btn" onclick="reprintByBillNo('${escapeJsArg(b.billNo)}')">Reprint</button> <button class="icon-btn btn-wa-sm" onclick="sendWhatsAppByBillNo('${escapeJsArg(b.billNo)}')">WhatsApp</button></td>
       </tr>`;
   }).join("");
   renderCancelAudit();
@@ -3306,6 +3354,136 @@ function renderCancelAudit() {
         <td><button class="icon-btn" onclick="printCancelById('${escapeJsArg(c.id)}')">Reprint Slip</button></td>
       </tr>`;
   }).join("");
+  renderSalesAdj();
+}
+
+let adjTargetBillNo = null;
+
+function getVisibleAdjustments() {
+  const curYear = new Date().getFullYear();
+  const selDate = getSelectedDateKey();
+  const selMonth = getSelectedMonthKey();
+  if (state.salesRange === "today") return (state.discountAdjustments || []).filter(a => isSameLocalDay(a.time, selDate));
+  if (state.salesRange === "month") {
+    return (state.discountAdjustments || []).filter(a => {
+      const d = new Date(a.time);
+      return !isNaN(d.getTime()) && (d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")) === selMonth;
+    });
+  }
+  if (state.salesRange === "year") {
+    return (state.discountAdjustments || []).filter(a => {
+      const d = new Date(a.time);
+      return !isNaN(d.getTime()) && d.getFullYear() === curYear;
+    });
+  }
+  return state.discountAdjustments || [];
+}
+
+function renderSalesAdj() {
+  const list = getVisibleAdjustments();
+  const diffSum = list.reduce((s, a) => s + (Number(a.diff) || 0), 0);
+  const kpi = document.getElementById("kpi-adj");
+  if (kpi) kpi.textContent = "Rs " + diffSum;
+  const tbody = document.getElementById("adj-tbody");
+  if (!tbody) return;
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">No post-settlement adjustments in this range.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(a => {
+    const dt = new Date(a.time);
+    const dtStr = isNaN(dt.getTime()) ? "" : (dt.toLocaleDateString("en-IN") + " " + dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+    return `
+      <tr>
+        <td><b>${escapeHtml(a.billNo)}</b></td>
+        <td>${dtStr}</td>
+        <td>Rs ${a.oldGrand || 0}</td>
+        <td style="color:var(--gold);font-weight:800;">Rs ${a.newGrand || 0}</td>
+        <td style="color:#fbbf24;font-weight:700;">Rs ${a.diff || 0}</td>
+        <td>${escapeHtml(a.reason || "")}</td>
+      </tr>`;
+  }).join("");
+}
+
+function openAdjModal(billNo) {
+  const b = (state.sales || []).find(x => x && x.billNo === billNo);
+  if (!b) return;
+  adjTargetBillNo = billNo;
+  document.getElementById("adj-title").textContent = `Adjust Discount (${billNo})`;
+  document.getElementById("adj-summary").textContent = `Subtotal: Rs ${b.subtotal || 0} | Current Grand: Rs ${b.grand || 0} | Pay: ${b.payment || "Cash"}`;
+  document.getElementById("adj-disc-pct").value = Number(b.discPct) || 0;
+  document.getElementById("adj-reason").value = "";
+  previewAdjTotals();
+  document.getElementById("adj-modal").classList.add("open");
+}
+
+function closeAdjModal() {
+  adjTargetBillNo = null;
+  const m = document.getElementById("adj-modal");
+  if (m) m.classList.remove("open");
+}
+
+function previewAdjTotals() {
+  const b = (state.sales || []).find(x => x && x.billNo === adjTargetBillNo);
+  const prev = document.getElementById("adj-preview");
+  if (!b || !prev) return;
+  let pct = parseFloat(document.getElementById("adj-disc-pct").value) || 0;
+  if (pct < 0) pct = 0;
+  if (pct > 100) pct = 100;
+  const subtotal = Number(b.subtotal) || 0;
+  const gstPct = Number(b.gstPct) || 0;
+  const disc = Math.round((subtotal * pct) / 100);
+  const taxable = Math.max(0, subtotal - disc);
+  const gst = Math.round((taxable * gstPct) / 100);
+  const newGrand = Math.round(taxable + gst);
+  const diff = (Number(b.grand) || 0) - newGrand;
+  prev.textContent = `New Grand: Rs ${newGrand} (Diff: Rs ${diff})`;
+}
+
+function confirmAdjDiscount() {
+  const b = (state.sales || []).find(x => x && x.billNo === adjTargetBillNo);
+  if (!b) { closeAdjModal(); return; }
+  let pct = parseFloat(document.getElementById("adj-disc-pct").value) || 0;
+  if (pct < 0) pct = 0;
+  if (pct > 100) pct = 100;
+  const reason = (document.getElementById("adj-reason").value || "").trim() || "Post-settlement discount";
+  const subtotal = Number(b.subtotal) || 0;
+  const gstPct = Number(b.gstPct) || 0;
+  const oldGrand = Number(b.grand) || 0;
+  const disc = Math.round((subtotal * pct) / 100);
+  const taxable = Math.max(0, subtotal - disc);
+  const gst = Math.round((taxable * gstPct) / 100);
+  const newGrand = Math.round(taxable + gst);
+  const diff = oldGrand - newGrand;
+  const nowIso = new Date().toISOString();
+
+  b.discPct = pct;
+  b.disc = disc;
+  b.gst = gst;
+  b.grand = newGrand;
+  b.adjusted = true;
+  b.adjustedAt = nowIso;
+
+  const rec = {
+    id: "ADJ-" + Date.now().toString().slice(-6),
+    billNo: b.billNo,
+    time: nowIso,
+    oldGrand,
+    newGrand,
+    diff,
+    reason
+  };
+  state.discountAdjustments.unshift(rec);
+  persistLocal(true);
+  if (fbDb) {
+    fbDb.ref("sales/" + b.billNo).update({
+      discPct: pct, disc, gst, grand: newGrand, adjusted: true, adjustedAt: nowIso
+    }).catch(() => toast("Warning: Bill update not synced to cloud"));
+    fbDb.ref("discount_adjustments/" + rec.id).set(rec).catch(() => {});
+  }
+  closeAdjModal();
+  renderSales();
+  toast(`${b.billNo} updated to Rs ${newGrand}`);
 }
 
 function exportCancelsCSV() {
@@ -3424,7 +3602,7 @@ let fbAuthBound = false;
 
 function unbindFirebaseListeners() {
   if (!fbDb) return;
-  ["qr_orders", "service_calls", "kds_orders", "stock_out", "sales", "cancel_log", "wing_duties", "table_duties"].forEach(p => {
+  ["qr_orders", "service_calls", "kds_orders", "stock_out", "sales", "cancel_log", "wing_duties", "table_duties", "discount_adjustments"].forEach(p => {
     try { fbDb.ref(p).off(); } catch (e) {}
   });
   fbListenersBound = false;
@@ -3564,6 +3742,16 @@ function bindFirebaseListeners() {
         fbDb.ref().update(updates).catch(() => {});
       }
     }
+  }, handleAuthErr);
+
+  fbDb.ref("discount_adjustments").on("value", snap => {
+    const val = snap.val() || {};
+    const map = new Map();
+    (state.discountAdjustments || []).forEach(a => { if (a && a.id) map.set(a.id, a); });
+    Object.values(val).forEach(a => { if (a && a.id) map.set(a.id, a); });
+    state.discountAdjustments = Array.from(map.values()).sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+    persistLocal(true);
+    if (document.getElementById("view-sales").classList.contains("active")) renderSalesAdj();
   }, handleAuthErr);
 }
 

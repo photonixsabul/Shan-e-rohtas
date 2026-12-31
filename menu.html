@@ -463,7 +463,7 @@ function render() {
         });
         if (!vars.length) return "";
         const showNV = m.mixed ? (vars.length > 0 && vars.every(v => v.veg === false)) : !m.veg;
-        const pStr = vars.map(v => (vars.length > 1 || m.mixed) ? `${v.label}: ₹${v.price}` : `₹${v.price}`).join(" / ");
+        const pStr = vars.map(v => (m.isMrp || v.isMrp || Number(v.price) === 0) ? 'As per MRP' : ((vars.length > 1 || m.mixed) ? `${v.label}: ₹${v.price}` : `₹${v.price}`)).join(" / ");
         const tags = (m.special ? `<span class="tag-special">Signature</span>` : "") +
                      (m.preorder ? `<span class="tag-pre">4 hr Pre-Order</span>` : "");
         return `<div class="card ${m.special ? 'special' : ''}">

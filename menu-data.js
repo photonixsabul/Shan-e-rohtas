@@ -1935,11 +1935,13 @@ window.SER_MENU = [
     "cat": "Beverages",
     "name": "Mineral Water (Paani)",
     "veg": true,
-    "desc": "Chilled packaged drinking water bottle.",
+    "taxExempt": true,
+    "desc": "Chilled packaged drinking water bottle (Auto Tax-Exempt).",
     "variants": [
       {
         "label": "1 Bottle",
-        "price": 20
+        "price": 20,
+        "taxExempt": true
       }
     ]
   }
@@ -2494,6 +2496,22 @@ window.SER_NEW_YEAR_2027_MENU = [
     ]
   },
   {
+    "id": 9028,
+    "name": "Mineral Water (Paani)",
+    "cat": "NY Desserts & Beverages",
+    "section": "DESSERT",
+    "veg": true,
+    "taxExempt": true,
+    "variants": [
+      {
+        "label": "1 Bottle",
+        "price": 20,
+        "veg": true,
+        "taxExempt": true
+      }
+    ]
+  },
+  {
     "id": 9027,
     "name": "Soft Drinks & Water",
     "cat": "NY Desserts & Beverages",
@@ -2503,7 +2521,7 @@ window.SER_NEW_YEAR_2027_MENU = [
     "taxExempt": true,
     "variants": [
       {
-        "label": "MRP",
+        "label": "As per MRP",
         "price": 0,
         "veg": true,
         "isMrp": true,

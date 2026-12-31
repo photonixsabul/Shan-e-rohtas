@@ -1457,8 +1457,8 @@ function renderBestsellers() {
         </div>
         <div class="bs-foot">
           <div class="bs-price-wrap">
-            <span class="bs-var">${escapeHtml(v.label)}</span>
-            <span class="bs-price">₹${v.price}</span>
+            <span class="bs-var">${escapeHtml((item.isMrp || v.isMrp || Number(v.price) === 0) ? 'MRP' : v.label)}</span>
+            <span class="bs-price">${(item.isMrp || v.isMrp || Number(v.price) === 0) ? 'As per MRP' : ('₹' + v.price)}</span>
           </div>
           ${ctrlHtml}
         </div>
@@ -1498,8 +1498,10 @@ function addItem(itemId, varIdx) {
   if (!item) return;
   const v = item.variants[varIdx];
   const key = `${itemId}_${v.label}`;
+  const isMrp = !!(item.isMrp || v.isMrp);
+  const taxExempt = !!(item.taxExempt || v.taxExempt || isMrp || /mineral water|paani/i.test(item.name || ""));
   if (cart[key]) cart[key].qty += 1;
-  else cart[key] = { key, itemId, name: item.name, variant: v.label, price: v.price, qty: 1, note: "" };
+  else cart[key] = { key, itemId, name: item.name, variant: isMrp ? "As per MRP" : v.label, price: Number(v.price) || 0, isMrp, taxExempt, qty: 1, note: "" };
   if (navigator.vibrate) navigator.vibrate(25);
   toast(`Added ${item.name} (${v.label})`);
   renderBestsellers();
@@ -1582,6 +1584,8 @@ function renderMenu(instantReveal) {
         const vIdx = item.variants.indexOf(v);
         const key = item.id + "_" + v.label;
         const qty = cart[key] ? cart[key].qty : 0;
+        const isMrpVar = !!(item.isMrp || v.isMrp);
+        const priceLabel = isMrpVar ? 'As per MRP' : (Number(v.price) === 0 ? 'As per MRP' : ('₹' + v.price));
         const ctrlHtml = oos
           ? '<span style="font-size:11px;font-weight:700;color:#991B1B;">Sold Out</span>'
           : (qty === 0
@@ -1589,7 +1593,7 @@ function renderMenu(instantReveal) {
               : '<div class="qty-ctrl"><button onclick="incItem(\'' + escapeJsArg(key) + '\', -1)">-</button><span>' + qty + '</span><button onclick="incItem(\'' + escapeJsArg(key) + '\', 1)">+</button></div>');
         return (
           '<div class="var-chip">' +
-            '<div class="var-info">' + escapeHtml(v.label) + '<span class="var-price">₹' + v.price + '</span></div>' +
+            '<div class="var-info">' + escapeHtml(isMrpVar ? 'MRP' : v.label) + '<span class="var-price">' + priceLabel + '</span></div>' +
             ctrlHtml +
           '</div>'
         );
@@ -1651,6 +1655,15 @@ function closeCart() { document.getElementById("cart-modal").classList.remove("o
 function updateCartItemNote(key, val) {
   if (cart[key]) cart[key].note = val;
 }
+function updateOrderMrpPrice(key, val) {
+  if (!cart[key]) return;
+  const p = Math.max(0, parseFloat(val) || 0);
+  cart[key].price = p;
+  cart[key].taxExempt = true;
+  const items = Object.values(cart);
+  document.getElementById("sheet-total").textContent = "₹" + items.reduce((s, i) => s + i.qty * i.price, 0);
+  updateCartBar();
+}
 
 function renderCartDrawer() {
   const items = Object.values(cart);
@@ -1659,12 +1672,16 @@ function renderCartDrawer() {
   document.getElementById("cart-lines").innerHTML = items.map(it => `
     <div class="cart-line">
       <div class="cart-line-top">
-        <div><div style="font-size:14px;font-weight:700;">${escapeHtml(it.name)}</div><div style="font-size:12px;color:var(--muted);">${escapeHtml(it.variant)} | ₹${it.price} each</div></div>
+        <div>
+          <div style="font-size:14px;font-weight:700;">${escapeHtml(it.name)}</div>
+          <div style="font-size:12px;color:var(--muted);">${escapeHtml(it.variant)} | ${it.isMrp ? 'Tax-Free (No GST)' : ('₹' + it.price + ' each')}</div>
+        </div>
         <div style="display:flex;align-items:center;gap:10px;">
           <div class="qty-ctrl"><button onclick="incItem('${escapeJsArg(it.key)}', -1)">-</button><span>${it.qty}</span><button onclick="incItem('${escapeJsArg(it.key)}', 1)">+</button></div>
           <strong style="min-width:58px;text-align:right;font-size:13.5px;color:var(--maroon);">₹${it.price * it.qty}</strong>
         </div>
       </div>
+      ${it.isMrp ? `<div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--maroon);"><span>Enter MRP (₹):</span><input type="number" min="1" step="1" value="${Number(it.price) || ''}" placeholder="e.g. 20 / 40" style="width:110px;padding:6px 9px;border-radius:8px;border:1.5px solid var(--gold);background:#fff;font-size:14px !important;" oninput="updateOrderMrpPrice('${escapeJsArg(it.key)}', this.value)"><span style="color:#15803D;font-size:11px;">Auto Tax-Exempt</span></div>` : ''}
       <input type="text" class="cart-item-note" placeholder="Dish note (Optional: Leg piece, Less spicy, Boneless)" value="${escapeHtml(it.note || '')}" oninput="updateCartItemNote('${escapeJsArg(it.key)}', this.value)">
     </div>`).join("");
 }
@@ -1676,6 +1693,11 @@ function submitOrder() {
   if (isSubmittingOrder) return;
   const items = Object.values(cart).map(it => ({ ...it, note: String(it.note || "").trim() }));
   if (!items.length) return;
+  if (items.some(i => i.isMrp && !(Number(i.price) > 0))) {
+    toast("Cart mein Soft Drinks & Water ka MRP amount daalein");
+    openCart();
+    return;
+  }
   unlockAudio();
   if (!fbDb) { sendWhatsAppOrder(); return; }
   isSubmittingOrder = true;

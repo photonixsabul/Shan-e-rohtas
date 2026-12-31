@@ -634,13 +634,17 @@ button, input, select, textarea { font-family: inherit; }
   }
   .rc-center { text-align: center; }
   .rc-bold { font-weight: 700; }
-  .rc-title { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
+  .rc-title { font-size: 17px; font-weight: 900; letter-spacing: 0.9px; }
+  .rc-badge-box { border: 1.5px solid #000; padding: 2px 6px; margin: 3px auto 4px; display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: 0.8px; }
   .rc-hr { border-top: 1px dashed #000; margin: 5px 0; }
+  .rc-hr-solid { border-top: 2px solid #000; margin: 6px 0; }
   .rc-row { display: flex; justify-content: space-between; gap: 4px; }
   .rc-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
-  .rc-table th, .rc-table td { font-size: 11px; padding: 2px 0; text-align: left; vertical-align: top; }
+  .rc-table th, .rc-table td { font-size: 11.5px; padding: 2.5px 0; text-align: left; vertical-align: top; }
+  .rc-table th { border-bottom: 1.5px solid #000; font-weight: 900; padding-bottom: 3px; }
   .rc-table th.num, .rc-table td.num { text-align: right; }
-  .rc-grand { font-size: 14px; font-weight: 800; }
+  .rc-grand-box { border: 2px solid #000; background: #000; color: #fff; padding: 5px 7px; margin: 5px 0; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 900; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rc-exempt-note { font-size: 10px; font-weight: 800; margin-top: 2px; }
   .rc-addon-banner { border: 2px solid #000; background: #000; color: #fff; font-size: 13.5px; font-weight: 900; text-align: center; padding: 3px 4px; margin: 3px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .rc-round-head { border: 1px solid #000; font-size: 11.5px; font-weight: 800; padding: 2px 5px; margin: 6px 0 3px; display: flex; justify-content: space-between; }
   .rc-round-head.addon { background: #000; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -1080,7 +1084,12 @@ const CAT_TO_KITCHEN_SECTION = {
   "Mandi & Family Special": "MAIN COURSE",
   "Salad, Raita & Papad": "SALAD",
   "Desserts": "DESSERT",
-  "Beverages": "DESSERT"
+  "Beverages": "DESSERT",
+  "NY Starters / Tandoor": "STARTER",
+  "NY Asian Wok Specials": "STARTER",
+  "NY Mains / Shahi Dastarkhwan": "MAIN COURSE",
+  "NY Rice & Breads": "MAIN COURSE",
+  "NY Desserts & Beverages": "DESSERT"
 };
 
 function getKitchenSection(it) {
@@ -1816,7 +1825,7 @@ function renderMenu() {
         <div class="variant-row">
           ${vars.map(v => {
             const realIdx = item.variants.indexOf(v);
-            const pTxt = v.isMrp ? "MRP" : ("Rs " + v.price);
+            const pTxt = (v.isMrp || Number(v.price) === 0) ? "As per MRP" : ("Rs " + v.price);
             return `<button class="v-add-btn" onclick="addToCart(${item.id}, ${realIdx})"><span>${escapeHtml(v.label)}</span><span class="v-price">${pTxt}</span></button>`;
           }).join("")}
         </div>
@@ -1840,7 +1849,7 @@ function addToCart(itemId, varIdx) {
   }
   const key = `${itemId}_${v.label}`;
   const isMrp = !!(item.isMrp || v.isMrp);
-  const taxExempt = !!(item.taxExempt || v.taxExempt || isMrp);
+  const taxExempt = !!(item.taxExempt || v.taxExempt || isMrp || /mineral water|paani/i.test(item.name || ""));
   const existing = state.carts[tid].find(c => c.key === key);
   if (existing) existing.qty += 1;
   else state.carts[tid].push({ key, itemId, name: item.name, cat: item.cat || "", section: getKitchenSection(item), variant: v.label, price: Number(v.price) || 0, isMrp, taxExempt, qty: 1, sentQty: 0, note: "" });
@@ -2279,7 +2288,7 @@ function renderBill(fromBgSync) {
           </div>
           <input type="text" class="note-input" placeholder="Note (Boneless / Sizzler / Mild)" value="${escapeHtml(it.note || '')}" oninput="updateNote(${idx}, this.value)">
         </div>
-        ${it.isMrp ? `<div class="mrp-bar"><span>MRP Rs:</span><input type="number" class="mrp-inp" min="0" step="1" value="${Number(it.price) || 0}" onchange="updateCartMrpPrice(${idx}, this.value)"><label class="taxfree-lbl"><input type="checkbox" ${it.taxExempt ? 'checked' : ''} onchange="toggleCartTaxExempt(${idx}, this.checked)"> Tax-Free (No GST)</label></div>` : ''}
+        ${it.isMrp ? `<div class="mrp-bar"><span>MRP Rs:</span><input type="number" class="mrp-inp" min="0" step="1" value="${Number(it.price) || 0}" onchange="updateCartMrpPrice(${idx}, this.value)"><span class="taxfree-lbl">&#10003; Auto Tax-Exempt (No GST)</span></div>` : ''}
       </div>`;
       }).join("");
     }
@@ -2876,30 +2885,35 @@ function buildReceiptHtml(bill) {
   const dt = new Date(bill.time);
   const dateStr = dt.toLocaleDateString('en-IN') + " " + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
   const qrDataUrl = buildUpiQrDataUrl(s.upiId, bill.grand, bill.billNo);
+  const billItems = toItemsArray(bill.items);
+  const hasExempt = billItems.some(it => it.taxExempt || /mineral water|paani/i.test(it.name || ""));
   return `
     <div class="rc-center rc-title">${escapeHtml(s.name)}</div>
-    <div class="rc-center">Family Restaurant | Cafe</div>
+    <div class="rc-center"><span class="rc-badge-box">TAX INVOICE / FINAL BILL</span></div>
+    <div class="rc-center rc-bold">Family Restaurant &amp; Party Hall</div>
     <div class="rc-center">${escapeHtml(s.addr)}</div>
     <div class="rc-center">Ph: ${escapeHtml(s.phone)}${s.phone2 ? " / " + escapeHtml(s.phone2) : ""}</div>
     ${s.gstin ? `<div class="rc-center">GSTIN/FSSAI: ${escapeHtml(s.gstin)}</div>` : ''}
-    <div class="rc-hr"></div>
-    <div class="rc-row"><span>Bill #: <b>${bill.billNo}</b></span><span>${escapeHtml(getTableInfo(bill.table).label)}</span></div>
-    <div class="rc-row"><span>Date: ${dateStr}</span><span>Pay: ${escapeHtml(bill.payment)}</span></div>
+    <div class="rc-hr-solid"></div>
+    <div class="rc-row rc-bold"><span>Bill #: ${bill.billNo}</span><span>${escapeHtml(getTableInfo(bill.table).label)}</span></div>
+    <div class="rc-row"><span>${dateStr}</span><span>Pay: <b>${escapeHtml(bill.payment)}</b></span></div>
     ${bill.phone ? `<div>Guest: ${escapeHtml(bill.phone)}</div>` : ''}
-    <div class="rc-hr"></div>
     <table class="rc-table">
       <thead><tr><th style="width:48%;">Item</th><th class="num" style="width:14%;">Qty</th><th class="num" style="width:18%;">Rate</th><th class="num" style="width:20%;">Amt</th></tr></thead>
       <tbody>
-        ${toItemsArray(bill.items).map(it => `<tr><td>${escapeHtml(formatItemVariant(it.name, it.variant))}</td><td class="num">${it.qty}</td><td class="num">${it.price}</td><td class="num">${it.price * it.qty}</td></tr>`).join("")}
+        ${billItems.map(it => {
+          const ex = !!(it.taxExempt || /mineral water|paani/i.test(it.name || ""));
+          return `<tr><td><b>${escapeHtml(formatItemVariant(it.name, it.variant))}</b>${ex ? `<div class="rc-exempt-note">[Tax-Free / Exempt]</div>` : ''}</td><td class="num">${it.qty}</td><td class="num">${it.price}</td><td class="num"><b>${it.price * it.qty}</b></td></tr>`;
+        }).join("")}
       </tbody>
     </table>
     <div class="rc-hr"></div>
-    <div class="rc-row"><span>Subtotal</span><span>Rs ${bill.subtotal}</span></div>
+    <div class="rc-row"><span>Subtotal</span><span><b>Rs ${bill.subtotal}</b></span></div>
     ${bill.disc > 0 ? `<div class="rc-row"><span>Discount${bill.discPct ? ` (${bill.discPct}%)` : ''}</span><span>- Rs ${bill.disc}</span></div>` : ''}
     ${bill.gst > 0 ? `<div class="rc-row"><span>CGST (${bill.gstPct/2}%)</span><span>Rs ${(bill.gst/2).toFixed(2)}</span></div><div class="rc-row"><span>SGST (${bill.gstPct/2}%)</span><span>Rs ${(bill.gst/2).toFixed(2)}</span></div>` : ''}
-    <div class="rc-hr"></div>
-    <div class="rc-row rc-grand"><span>GRAND TOTAL</span><span>Rs ${bill.grand}</span></div>
-    ${qrDataUrl ? `<div class="rc-hr"></div><div class="rc-center rc-bold">Scan to Pay via UPI (Rs ${bill.grand})</div><div class="rc-center" style="margin:4px 0;"><img src="${qrDataUrl}" width="136" height="136"></div><div class="rc-center" style="font-size:10px;">${escapeHtml(s.upiId)}</div>` : ''}
+    ${hasExempt ? `<div class="rc-exempt-note">* Packaged Water / MRP items excluded from GST</div>` : ''}
+    <div class="rc-grand-box"><span>GRAND TOTAL</span><span>Rs ${bill.grand}</span></div>
+    ${qrDataUrl ? `<div class="rc-center rc-bold" style="margin-top:6px;">Scan to Pay via UPI (Rs ${bill.grand})</div><div class="rc-center" style="margin:4px 0;"><img src="${qrDataUrl}" width="136" height="136"></div><div class="rc-center" style="font-size:10px;">${escapeHtml(s.upiId)}</div>` : ''}
     <div class="rc-hr"></div>
     <div class="rc-center rc-bold">Thank you for dining with us!</div>
     <div class="rc-center">Visit again | shan-e-rohtas.com</div>

@@ -160,20 +160,18 @@ function toItemsArray(val) {
 }
 const KDS_MENU = window.SER_MENU || [];
 const KDS_SECTION_ORDER = [
-  "TANDOOR", "CHINESE", "SOUTH INDIAN", "MAIN COURSE",
-  "BIRYANI & RICE", "MANDI & SPECIAL", "SALAD & RAITA", "DESSERTS", "BEVERAGES", "OTHER"
+  "STARTER", "SOUP", "MAIN COURSE", "SALAD", "DESSERT", "OTHER"
 ];
 const KDS_CAT_TO_SECTION = {
-  "Tandoor Non-Veg": "TANDOOR", "Tandoor Veg": "TANDOOR", "Tandoori Breads": "TANDOOR",
-  "Asian Soups": "CHINESE", "Asian Veg Appetizers": "CHINESE", "Asian Non-Veg Appetizers": "CHINESE",
-  "Asian Mains": "CHINESE", "Asian Rice & Noodles": "CHINESE",
-  "South Indian Special": "SOUTH INDIAN",
+  "Tandoor Non-Veg": "STARTER", "Tandoor Veg": "STARTER",
+  "Asian Veg Appetizers": "STARTER", "Asian Non-Veg Appetizers": "STARTER",
+  "South Indian Special": "STARTER",
+  "Asian Soups": "SOUP",
   "Dal Specials": "MAIN COURSE", "Veg Main Course": "MAIN COURSE", "Non-Veg": "MAIN COURSE", "Mutton Lovers": "MAIN COURSE",
-  "Rice & Biryani": "BIRYANI & RICE",
-  "Mandi & Family Special": "MANDI & SPECIAL",
-  "Salad, Raita & Papad": "SALAD & RAITA",
-  "Desserts": "DESSERTS",
-  "Beverages": "BEVERAGES"
+  "Asian Mains": "MAIN COURSE", "Asian Rice & Noodles": "MAIN COURSE",
+  "Rice & Biryani": "MAIN COURSE", "Tandoori Breads": "MAIN COURSE", "Mandi & Family Special": "MAIN COURSE",
+  "Salad, Raita & Papad": "SALAD",
+  "Desserts": "DESSERT", "Beverages": "DESSERT"
 };
 function getKdsSection(it) {
   if (!it) return "OTHER";

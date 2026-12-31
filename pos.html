@@ -626,8 +626,11 @@ button, input, select, textarea { font-family: inherit; }
   .rc-addon-banner { border: 2px solid #000; background: #000; color: #fff; font-size: 13.5px; font-weight: 900; text-align: center; padding: 3px 4px; margin: 3px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .rc-round-head { border: 1px solid #000; font-size: 11.5px; font-weight: 800; padding: 2px 5px; margin: 6px 0 3px; display: flex; justify-content: space-between; }
   .rc-round-head.addon { background: #000; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .rc-sec-row td { border-top: 1.5px solid #000; border-bottom: 1px dashed #000; font-size: 10.5px; font-weight: 900; letter-spacing: 0.6px; padding: 3px 0 2px; text-transform: uppercase; }
-  .rc-sec-spacer td { height: 3px; padding: 0; }
+  .rc-sec-row td { border-top: 2px solid #000; border-bottom: 1.5px solid #000; font-size: 12px; font-weight: 900; letter-spacing: 0.8px; padding: 4px 0 3px; text-transform: uppercase; }
+  .rc-sec-spacer td { height: 5px; padding: 0; }
+  .rc-kot-item td { padding: 3px 0; border-bottom: 1px dotted #999; font-size: 13.5px; font-weight: 900; line-height: 1.25; }
+  .rc-kot-qty { width: 20%; font-size: 14.5px !important; font-weight: 900 !important; }
+  .rc-kot-note { display: block; font-size: 12px; font-weight: 800; margin-top: 1px; }
 }
 </style>
 </head>
@@ -998,36 +1001,32 @@ button, input, select, textarea { font-family: inherit; }
 const MENU = window.SER_MENU || [];
 const GOOGLE_REVIEW_URL = "https://share.google/d9lkeogfmAMfyLb8k";
 const KOT_SECTION_ORDER = [
-  "TANDOOR",
-  "CHINESE",
-  "SOUTH INDIAN",
+  "STARTER",
+  "SOUP",
   "MAIN COURSE",
-  "BIRYANI & RICE",
-  "MANDI & SPECIAL",
-  "SALAD & RAITA",
-  "DESSERTS",
-  "BEVERAGES",
+  "SALAD",
+  "DESSERT",
   "OTHER"
 ];
 const CAT_TO_KITCHEN_SECTION = {
-  "Tandoor Non-Veg": "TANDOOR",
-  "Tandoor Veg": "TANDOOR",
-  "Tandoori Breads": "TANDOOR",
-  "Asian Soups": "CHINESE",
-  "Asian Veg Appetizers": "CHINESE",
-  "Asian Non-Veg Appetizers": "CHINESE",
-  "Asian Mains": "CHINESE",
-  "Asian Rice & Noodles": "CHINESE",
-  "South Indian Special": "SOUTH INDIAN",
+  "Tandoor Non-Veg": "STARTER",
+  "Tandoor Veg": "STARTER",
+  "Asian Veg Appetizers": "STARTER",
+  "Asian Non-Veg Appetizers": "STARTER",
+  "South Indian Special": "STARTER",
+  "Asian Soups": "SOUP",
   "Dal Specials": "MAIN COURSE",
   "Veg Main Course": "MAIN COURSE",
   "Non-Veg": "MAIN COURSE",
   "Mutton Lovers": "MAIN COURSE",
-  "Rice & Biryani": "BIRYANI & RICE",
-  "Mandi & Family Special": "MANDI & SPECIAL",
-  "Salad, Raita & Papad": "SALAD & RAITA",
-  "Desserts": "DESSERTS",
-  "Beverages": "BEVERAGES"
+  "Asian Mains": "MAIN COURSE",
+  "Asian Rice & Noodles": "MAIN COURSE",
+  "Rice & Biryani": "MAIN COURSE",
+  "Tandoori Breads": "MAIN COURSE",
+  "Mandi & Family Special": "MAIN COURSE",
+  "Salad, Raita & Papad": "SALAD",
+  "Desserts": "DESSERT",
+  "Beverages": "DESSERT"
 };
 
 function getKitchenSection(it) {
@@ -2680,7 +2679,7 @@ function buildSingleKOTHtml(kot, copyLabel) {
       const rowsHtml = groups.map((g, gi) =>
         (gi > 0 ? `<tr class="rc-sec-spacer"><td colspan="2"></td></tr>` : "") +
         `<tr class="rc-sec-row"><td colspan="2">${escapeHtml(g.section)} (${g.totalQty})</td></tr>` +
-        g.items.map(it => `<tr><td class="rc-bold" style="width:18%;font-size:13px;">${kot.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12.5px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11.5px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")
+        g.items.map(it => `<tr class="rc-kot-item"><td class="rc-kot-qty">${kot.isAddon ? "+" : ""}${it.qty}x</td><td>${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<span class="rc-kot-note">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")
       ).join("");
       return `<table class="rc-table">
       <thead><tr><th>QTY</th><th>${kot.isAddon ? "NEW / EXTRA ITEM" : "ITEM"}</th></tr></thead>
@@ -2706,7 +2705,7 @@ function buildSeparatedRoundsHtml(tid, hist, cartItems, copyLabel) {
       const rowsHtml = groups.map((g, gi) =>
         (gi > 0 ? `<tr class="rc-sec-spacer"><td colspan="2"></td></tr>` : "") +
         `<tr class="rc-sec-row"><td colspan="2">${escapeHtml(g.section)} (${g.totalQty})</td></tr>` +
-        g.items.map(it => `<tr><td class="rc-bold" style="width:18%;font-size:12.5px;">${k.isAddon ? "+" : ""}${it.qty}x</td><td class="rc-bold" style="font-size:12px;">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")
+        g.items.map(it => `<tr class="rc-kot-item"><td class="rc-kot-qty">${k.isAddon ? "+" : ""}${it.qty}x</td><td>${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<span class="rc-kot-note">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")
       ).join("");
       return `
         <div class="rc-round-head ${k.isAddon ? 'addon' : ''}"><span>${title}</span><span>${tStr}</span></div>
@@ -2725,7 +2724,7 @@ function buildSeparatedRoundsHtml(tid, hist, cartItems, copyLabel) {
     const buildFallbackRows = (rows, prefix) => groupKotItemsBySection(rows).map((g, gi) =>
       (gi > 0 ? `<tr class="rc-sec-spacer"><td colspan="2"></td></tr>` : "") +
       `<tr class="rc-sec-row"><td colspan="2">${escapeHtml(g.section)} (${g.totalQty})</td></tr>` +
-      g.items.map(it => `<tr><td class="rc-bold" style="width:18%;">${prefix}${it.qty}x</td><td class="rc-bold">${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<br><span style="font-weight:700;font-size:11px;">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")
+      g.items.map(it => `<tr class="rc-kot-item"><td class="rc-kot-qty">${prefix}${it.qty}x</td><td>${escapeHtml(formatItemVariant(it.name, it.variant))}${it.note ? `<span class="rc-kot-note">* Note: ${escapeHtml(it.note)}</span>` : ''}</td></tr>`).join("")
     ).join("");
     if (sentRows.length) {
       bodyHtml += `<div class="rc-round-head"><span>ALREADY SENT (OLD)</span><span>CHECK</span></div><table class="rc-table"><tbody>${buildFallbackRows(sentRows, "")}</tbody></table>`;

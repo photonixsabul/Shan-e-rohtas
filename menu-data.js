@@ -2513,7 +2513,7 @@ window.SER_NEW_YEAR_2027_MENU = [
   },
   {
     "id": 9027,
-    "name": "Soft Drinks & Water",
+    "name": "Soft Drinks",
     "cat": "NY Desserts & Beverages",
     "section": "DESSERT",
     "veg": true,

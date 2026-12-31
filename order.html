@@ -1694,7 +1694,7 @@ function submitOrder() {
   const items = Object.values(cart).map(it => ({ ...it, note: String(it.note || "").trim() }));
   if (!items.length) return;
   if (items.some(i => i.isMrp && !(Number(i.price) > 0))) {
-    toast("Cart mein Soft Drinks & Water ka MRP amount daalein");
+    toast("Cart mein Soft Drinks ka MRP amount daalein");
     openCart();
     return;
   }

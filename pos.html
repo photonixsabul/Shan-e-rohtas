@@ -2219,16 +2219,20 @@ function clearCurrentTable() {
 
 function calculateTotals(items, tid) {
   const m = getTableMeta(tid || state.activeTable);
-  const subtotal = items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
-  const exemptSub = items.filter(i => i.taxExempt).reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const arr = Array.isArray(items) ? items : [];
+  const subtotal = arr.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const isExempt = (i) => !!(i && (i.taxExempt || /mineral water|paani/i.test(i.name || "")));
+  const exemptSub = arr.filter(isExempt).reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
   const taxableSub = Math.max(0, subtotal - exemptSub);
   const discPct = Math.min(100, Math.max(0, parseFloat(m.discount) || 0));
   const disc = Math.round((subtotal * discPct) / 100);
+  const exemptDisc = Math.round((exemptSub * discPct) / 100);
   const taxableDisc = Math.round((taxableSub * discPct) / 100);
+  const netExempt = Math.max(0, exemptSub - exemptDisc);
   const taxable = Math.max(0, taxableSub - taxableDisc);
   const gstPct = parseFloat((m.gst !== undefined && m.gst !== "") ? m.gst : "5") || 0;
   const gst = Math.round((taxable * gstPct) / 100);
-  return { subtotal, discPct, disc, gstPct, gst, grand: Math.round(taxable + gst) };
+  return { subtotal, discPct, disc, gstPct, gst, grand: Math.round(taxable + netExempt + gst) };
 }
 
 function renderBill(fromBgSync) {

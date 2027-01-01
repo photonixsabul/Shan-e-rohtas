@@ -516,7 +516,7 @@ document.querySelectorAll(".sec-title, .card").forEach(el => el.classList.add("i
     <div class="ny-spark-ring"></div>
     <div class="ny-popper-badge">&#127881;</div>
     <div class="ny-title">Happy New Year 2027!</div>
-    <div class="ny-sub" id="ny2027-msg">Thank you &#9786;&#65039; for dining with us. Tap below to view our main menu.</div>
+    <div class="ny-sub" id="ny2027-msg">Wishing you a joyful, healthy &amp; prosperous 2027 from <strong>Shan-E-Rohtas</strong>. Thank you &#9786;&#65039; for dining with us.</div>
     <button type="button" class="ny-btn" id="ny2027-cta" onclick="closeNy2027Popup()">Thank you &#9786;&#65039;</button>
   </div>
 </div>
@@ -570,7 +570,7 @@ document.querySelectorAll(".sec-title, .card").forEach(el => el.classList.add("i
     const modal = document.getElementById("ny2027-modal");
     const msg = document.getElementById("ny2027-msg");
     const cta = document.getElementById("ny2027-cta");
-    if (msg) msg.textContent = "Thank you ☺️ for dining with us. Tap below to view our main menu.";
+    if (msg) msg.innerHTML = "Wishing you a joyful, healthy &amp; prosperous 2027 from Shan-E-Rohtas. Thank you ☺️ for dining with us.";
     if (cta) cta.textContent = "Thank you ☺️";
     if (modal) modal.classList.add("open");
     launchPopper();

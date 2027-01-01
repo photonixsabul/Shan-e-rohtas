@@ -338,15 +338,32 @@ footer {
   .card, .sec-title { opacity: 1 !important; transform: none !important; }
 }
 
-#ny2027-modal { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 18px; }
-#ny2027-modal.open { display: flex; }
-.ny-card { width: 100%; max-width: 400px; background: linear-gradient(160deg, #2d0911, #14171f); border: 2px solid #d4af37; border-radius: 20px; padding: 26px 22px; text-align: center; color: #f3f4f6; box-shadow: 0 24px 60px rgba(0,0,0,0.7); }
-.ny-title { font-family: 'Cinzel Decorative', Georgia, serif; color: #f5d77f; font-size: 23px; margin-bottom: 8px; }
-.ny-sub { font-size: 13px; color: #e5e7eb; margin-bottom: 18px; line-height: 1.5; }
-.ny-btn { width: 100%; padding: 12px 14px; border-radius: 12px; border: none; background: #d4af37; color: #140f05; font-size: 14px; font-weight: 800; cursor: pointer; }
+}
+
+
+#ny2027-modal { position: fixed; inset: 0; z-index: 99999; background: radial-gradient(circle at center, rgba(59,11,21,0.72), rgba(0,0,0,0.88)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; }
+#ny2027-modal.open { display: flex; animation: nyBackdropIn 0.35s ease forwards; }
+@keyframes nyBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+.ny-card { position: relative; overflow: hidden; width: 100%; max-width: 410px; background: linear-gradient(160deg, #3b0b15 0%, #1c0910 52%, #12151d 100%); border: 2px solid #d4af37; border-radius: 22px; padding: 28px 22px; text-align: center; color: #f3f4f6; box-shadow: 0 26px 70px rgba(0,0,0,0.78), 0 0 36px rgba(212,175,55,0.25); transform: scale(0.72) translateY(24px); opacity: 0; }
+#ny2027-modal.open .ny-card { animation: nyCardPop 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) forwards; }
+@keyframes nyCardPop { 0% { opacity: 0; transform: scale(0.72) translateY(24px); } 65% { opacity: 1; transform: scale(1.04) translateY(-4px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+.ny-card::before { content: ""; position: absolute; top: 0; left: -120%; width: 65%; height: 100%; background: linear-gradient(110deg, transparent, rgba(245,215,127,0.24), transparent); animation: nySheen 2.8s ease-in-out infinite; pointer-events: none; }
+@keyframes nySheen { 0% { left: -120%; } 55%, 100% { left: 160%; } }
+.ny-popper-badge { display: inline-flex; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle, rgba(245,215,127,0.24), rgba(212,175,55,0.06)); border: 1.5px solid rgba(245,215,127,0.65); font-size: 38px; margin: 0 auto 10px; box-shadow: 0 0 24px rgba(212,175,55,0.35); animation: nyBadgeBounce 1.4s ease-in-out infinite; }
+@keyframes nyBadgeBounce { 0%, 100% { transform: translateY(0) scale(1) rotate(-4deg); } 50% { transform: translateY(-7px) scale(1.1) rotate(6deg); } }
+.ny-spark-ring { position: absolute; top: 44px; left: 50%; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #f5d77f; transform: translate(-50%, -50%) scale(0.2); opacity: 0; pointer-events: none; }
+#ny2027-modal.open .ny-spark-ring { animation: nyRingBlast 1.1s ease-out forwards; }
+@keyframes nyRingBlast { 0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.2); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(16); } }
+.ny-title { position: relative; font-family: 'Cinzel Decorative', Georgia, serif; color: #f5d77f; font-size: 23px; margin-bottom: 8px; text-shadow: 0 2px 14px rgba(212,175,55,0.45); }
+.ny-sub { position: relative; font-size: 13px; color: #f3f4f6; margin-bottom: 18px; line-height: 1.55; }
+.ny-btn { position: relative; width: 100%; padding: 13px 14px; border-radius: 13px; border: 1.5px solid #f5d77f; background: linear-gradient(135deg, #f5d77f, #c9a227); color: #140f05; font-size: 14px; font-weight: 900; cursor: pointer; box-shadow: 0 8px 24px rgba(201,162,39,0.4); transition: transform 0.16s ease; }
+.ny-btn:active { transform: scale(0.96); }
 .ny-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 99998; overflow: hidden; }
-.ny-piece { position: absolute; top: -16px; width: 10px; height: 14px; border-radius: 2px; animation: nyFall 2.4s linear forwards; }
-@keyframes nyFall { to { transform: translateY(105vh) rotate(540deg); opacity: 0; } }
+.ny-piece { position: absolute; top: -18px; opacity: 0; animation: nyFall 2.8s cubic-bezier(0.22, 0.7, 0.35, 1) forwards; }
+.ny-piece.rect { width: 10px; height: 15px; border-radius: 2px; }
+.ny-piece.strip { width: 6px; height: 22px; border-radius: 999px; }
+.ny-piece.star { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+@keyframes nyFall { 0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--drift, 0px), 108vh, 0) rotate(720deg) scale(1.05); } }
 
 </style>
 </head>
@@ -383,12 +400,7 @@ footer {
 <footer>SHAN-E-ROHTAS | Budhan Mor, Sasaram, Bihar | info@shan-e-rohtas.com | 9315119566</footer>
 
 <script>
-const _nyNow = new Date();
-const _nyY = _nyNow.getFullYear(), _nyM = _nyNow.getMonth() + 1, _nyD = _nyNow.getDate();
-const IS_NY_SPECIAL_DAY = (_nyY === 2026 && _nyM === 12 && _nyD === 31) || (_nyY === 2027 && _nyM === 1 && _nyD === 1);
-const MENU = (IS_NY_SPECIAL_DAY && Array.isArray(window.SER_NEW_YEAR_2027_MENU) && window.SER_NEW_YEAR_2027_MENU.length)
-  ? window.SER_NEW_YEAR_2027_MENU
-  : (window.SER_MENU || []);
+const MENU = window.SER_MENU || [];
 let flt = "all", cat = "All";
 let revealObserver = null;
 
@@ -498,10 +510,11 @@ document.querySelectorAll(".sec-title, .card").forEach(el => el.classList.add("i
 
 <div id="ny2027-modal">
   <div class="ny-card">
-    <div style="font-size:38px;margin-bottom:6px;">🎉</div>
+    <div class="ny-spark-ring"></div>
+    <div class="ny-popper-badge">&#127881;</div>
     <div class="ny-title">Happy New Year 2027!</div>
     <div class="ny-sub" id="ny2027-msg">Wishing you a blessed &amp; prosperous New Year from Shan-E-Rohtas.</div>
-    <button type="button" class="ny-btn" id="ny2027-cta" onclick="closeNy2027Popup()">Explore Menu</button>
+    <button type="button" class="ny-btn" id="ny2027-cta" onclick="closeNy2027Popup()">Continue to Main Menu</button>
   </div>
 </div>
 <script>
@@ -516,16 +529,23 @@ document.querySelectorAll(".sec-title, .card").forEach(el => el.classList.add("i
     const layer = document.createElement("div");
     layer.className = "ny-confetti";
     const colors = ["#f5d77f", "#ef4444", "#22c55e", "#38bdf8", "#f97316", "#fff"];
-    for (let i = 0; i < 42; i++) {
+    const shapes = ["rect", "strip", "star"];
+    for (let i = 0; i < 68; i++) {
       const p = document.createElement("div");
-      p.className = "ny-piece";
-      p.style.left = (Math.random() * 100) + "%";
+      const sh = shapes[i % shapes.length];
+      p.className = "ny-piece " + sh;
+      const startLeft = i < 18 ? (4 + Math.random() * 14) : (i > 50 ? (82 + Math.random() * 14) : (Math.random() * 100));
+      const drift = (Math.random() - 0.5) * 160;
+      p.style.left = startLeft + "%";
       p.style.background = colors[i % colors.length];
-      p.style.animationDelay = (Math.random() * 0.6) + "s";
+      p.style.color = colors[i % colors.length];
+      p.style.setProperty("--drift", drift.toFixed(0) + "px");
+      p.style.animationDelay = (Math.random() * 0.65).toFixed(2) + "s";
+      p.style.animationDuration = (2.2 + Math.random() * 1.1).toFixed(2) + "s";
       layer.appendChild(p);
     }
     document.body.appendChild(layer);
-    setTimeout(() => layer.remove(), 3200);
+    setTimeout(() => layer.remove(), 3800);
   }
   window.closeNy2027Popup = function() {
     sessionStorage.setItem("ser_ny2027_seen", "1");
@@ -533,22 +553,22 @@ document.querySelectorAll(".sec-title, .card").forEach(el => el.classList.add("i
     if (modal) modal.classList.remove("open");
     if (typeof cat !== "undefined") cat = "All";
     if (typeof flt !== "undefined") flt = "all";
+    if (typeof activeCat !== "undefined") activeCat = "All";
+    if (typeof activeFilter !== "undefined") activeFilter = "all";
     if (typeof renderCats === "function") renderCats();
+    if (typeof renderBestsellers === "function") renderBestsellers();
     if (typeof render === "function") render();
+    if (typeof renderMenu === "function") renderMenu(true);
     document.querySelectorAll(".item-card, .card, .sec-title").forEach(el => el.classList.add("in-view"));
-    const target = document.getElementById("content") || document.querySelector(".sticky-controls");
+    const target = document.getElementById("menu-list") || document.getElementById("content") || document.querySelector(".controls") || document.querySelector(".sticky-controls");
     if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   window.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById("ny2027-modal");
     const msg = document.getElementById("ny2027-msg");
     const cta = document.getElementById("ny2027-cta");
-    if (msg) {
-      msg.textContent = isSpecialDays
-        ? "New Year's Special 2027 Menu is LIVE for today! Tap below to view our royal celebration menu."
-        : "Wishing you a joyful 2027 from Shan-E-Rohtas! Our regular Main Menu is back.";
-    }
-    if (cta) cta.textContent = isSpecialDays ? "View New Year Special Menu" : "Continue to Main Menu";
+    if (msg) msg.textContent = "Wishing you a joyful 2027 from Shan-E-Rohtas! Explore our full Main Menu.";
+    if (cta) cta.textContent = "Continue to Main Menu";
     if (modal) modal.classList.add("open");
     launchPopper();
   });

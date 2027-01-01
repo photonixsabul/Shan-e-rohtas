@@ -1054,6 +1054,9 @@ input, select, textarea, button { font-size: 16px !important; }
 }
 
 
+20% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--drift, 0px), 108vh, 0) rotate(720deg) scale(1.05); } }
+
+
 #ny2027-modal { position: fixed; inset: 0; z-index: 99999; background: radial-gradient(circle at center, rgba(59,11,21,0.72), rgba(0,0,0,0.88)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; }
 #ny2027-modal.open { display: flex; animation: nyBackdropIn 0.35s ease forwards; }
 @keyframes nyBackdropIn { from { opacity: 0; } to { opacity: 1; } }
@@ -1925,8 +1928,8 @@ window.addEventListener("DOMContentLoaded", () => {
     <div class="ny-spark-ring"></div>
     <div class="ny-popper-badge">&#127881;</div>
     <div class="ny-title">Happy New Year 2027!</div>
-    <div class="ny-sub" id="ny2027-msg">Wishing you a blessed &amp; prosperous New Year from Shan-E-Rohtas.</div>
-    <button type="button" class="ny-btn" id="ny2027-cta" onclick="closeNy2027Popup()">Continue to Main Menu</button>
+    <div class="ny-sub" id="ny2027-msg">Thank you &#9786;&#65039; for dining with us. Tap below to view our main menu.</div>
+    <button type="button" class="ny-btn" id="ny2027-cta" onclick="closeNy2027Popup()">Thank you &#9786;&#65039;</button>
   </div>
 </div>
 <script>
@@ -1979,8 +1982,8 @@ window.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById("ny2027-modal");
     const msg = document.getElementById("ny2027-msg");
     const cta = document.getElementById("ny2027-cta");
-    if (msg) msg.textContent = "Wishing you a joyful 2027 from Shan-E-Rohtas! Explore our full Main Menu.";
-    if (cta) cta.textContent = "Continue to Main Menu";
+    if (msg) msg.textContent = "Thank you ☺️ for dining with us. Tap below to view our main menu.";
+    if (cta) cta.textContent = "Thank you ☺️";
     if (modal) modal.classList.add("open");
     launchPopper();
   });

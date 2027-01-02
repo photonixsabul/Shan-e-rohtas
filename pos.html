@@ -959,7 +959,7 @@ button, input, select, textarea { font-family: inherit; }
       <div class="kpi-card" style="border-color:rgba(212,175,55,0.45);"><div class="kpi-label">Post-Settle Adj.</div><div class="kpi-val" id="kpi-adj">Rs 0</div></div>
     </div>
     <table class="data-table">
-      <thead><tr><th>Bill #</th><th>Date & Time</th><th>Table</th><th>Items</th><th>Payment</th><th>Total</th><th>Action</th></tr></thead>
+      <thead><tr><th>Bill #</th><th>Date &amp; Time</th><th>Table</th><th>Items</th><th>Payment</th><th>Taxable</th><th>GST</th><th>Grand Total</th><th>Action</th></tr></thead>
       <tbody id="sales-tbody"></tbody>
     </table>
     <div class="audit-subhead">
@@ -3648,13 +3648,21 @@ function renderSales() {
   const tbody = document.getElementById("sales-tbody");
   renderSalesChart(list);
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No settled bills in this range.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">No settled bills in this range.</td></tr>`;
     renderCancelAudit();
     return;
   }
+  let totTaxable = 0, totGst = 0;
   tbody.innerHTML = list.map(b => {
     const dt = new Date(b.time);
     const dtStr = dt.toLocaleDateString('en-IN') + " " + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const sub = Number(b.subtotal) || 0;
+    const disc = Number(b.disc) || 0;
+    const gst = Number(b.gst) || 0;
+    const grand = Number(b.grand) || 0;
+    const taxable = Math.max(0, grand - gst);
+    totTaxable += taxable;
+    totGst += gst;
     return `
       <tr>
         <td><b>${b.billNo}</b>${b.adjusted ? `<span class="adj-pill">ADJ</span>` : ''}</td>
@@ -3662,10 +3670,19 @@ function renderSales() {
         <td>${escapeHtml(getTableInfo(b.table).label)}</td>
         <td>${toItemsArray(b.items).reduce((s, i) => s + (Number(i.qty) || 0), 0)} items</td>
         <td>${escapeHtml(b.payment)}</td>
-        <td style="color:var(--gold);font-weight:800;">Rs ${b.grand}</td>
+        <td>Rs ${taxable}</td>
+        <td>Rs ${gst}</td>
+        <td style="color:var(--gold);font-weight:800;">Rs ${grand}</td>
         <td style="white-space:nowrap;"><button class="icon-btn" style="border-color:var(--gold);color:var(--gold);" onclick="openEditBillModal('${escapeJsArg(b.billNo)}')">Edit</button> <button class="icon-btn" onclick="openAdjModal('${escapeJsArg(b.billNo)}')">Adj. Disc.</button> <button class="icon-btn" onclick="reprintByBillNo('${escapeJsArg(b.billNo)}')">Reprint</button> <button class="icon-btn btn-wa-sm" onclick="sendWhatsAppByBillNo('${escapeJsArg(b.billNo)}')">WhatsApp</button></td>
       </tr>`;
-  }).join("");
+  }).join("") + `
+    <tr style="background:var(--card);font-weight:800;">
+      <td colspan="5" style="text-align:right;color:var(--gold);">TOTAL (CA SUMMARY)</td>
+      <td>Rs ${totTaxable}</td>
+      <td>Rs ${totGst}</td>
+      <td style="color:var(--gold);">Rs ${rev}</td>
+      <td></td>
+    </tr>`;
   renderCancelAudit();
 }
 
@@ -4028,8 +4045,8 @@ function reprintByBillNo(billNo) {
 function exportSalesCSV() {
   const list = getVisibleSales();
   if (!list.length) { toast("No sales to export"); return; }
-  const rows = [["BillNo","DateTime","Table","Payment","Subtotal","Discount","GST","GrandTotal","Phone"]];
-  list.forEach(b => rows.push([b.billNo, b.time, b.table, b.payment, b.subtotal, b.disc, b.gst, b.grand, b.phone || ""]));
+  const rows = [["BillNo","DateTime","Table","Payment","Subtotal","Discount","TaxableValue","GST","GrandTotal","Phone"]];
+  list.forEach(b => { const gst = Number(b.gst) || 0; const grand = Number(b.grand) || 0; const taxable = Math.max(0, grand - gst); rows.push([b.billNo, b.time, b.table, b.payment, b.subtotal, b.disc, taxable, gst, grand, b.phone || ""]); });
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));

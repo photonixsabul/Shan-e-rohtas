@@ -1636,7 +1636,7 @@ window.SER_MENU = [
   {
     "id": 114,
     "cat": "Asian Mains",
-    "name": "Manchurian (Dry / Gravy)",
+    "name": "Manchurian Dry or Gravy",
     "veg": true,
     "mixed": true,
     "desc": "Crispy fried dumplings, vegetables, or chicken tossed in a savory, tangy, sweet-and-spicy soy-garlic glaze.",
@@ -1656,7 +1656,7 @@ window.SER_MENU = [
   {
     "id": 130,
     "cat": "Asian Rice & Noodles",
-    "name": "Schezwan / Fried Rice",
+    "name": "Schezwan Fried Rice",
     "veg": true,
     "mixed": true,
     "desc": "Wok-tossed basmati rice infused with bold, spicy Schezwan chili-garlic sauce and crunchy diced vegetables.",
@@ -1690,7 +1690,7 @@ window.SER_MENU = [
   {
     "id": 132,
     "cat": "Asian Rice & Noodles",
-    "name": "Schezwan / Noodles",
+    "name": "Schezwan Noodles",
     "veg": true,
     "mixed": true,
     "desc": "Smoky wok-tossed noodles coated in a spicy, garlic-infused Schezwan sauce with crunchy garden vegetables.",

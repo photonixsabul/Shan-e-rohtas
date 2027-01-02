@@ -352,7 +352,10 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
           </div>
         </div>
         <div class="field" id="qr-ref-wrap">
-          <label>QR / UPI Ref (Optional)</label>
+          <label style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span>QR / UPI Ref (Optional)</span>
+            <button type="button" class="btn-reset-amt" id="btn-qr-lock" data-action="qr-lock" style="font-size:10px;">QR Lock: OFF</button>
+          </label>
           <input type="text" id="qr-ref" placeholder="e.g. UTR / GPay last 4" autocomplete="off">
         </div>
       </div>
@@ -428,7 +431,8 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
     payMode: "QR",
     alertMin: 120,
     soundOn: true,
-    pinEnabled: false
+    pinEnabled: false,
+    qrLocked: false
   };
 
   try { state.entries = JSON.parse(localStorage.getItem("ser_kz_entries") || "[]") || []; } catch (e) { state.entries = []; }
@@ -437,6 +441,7 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
   try { state.alertMin = parseInt(localStorage.getItem("ser_kz_alert_min") || "120", 10) || 120; } catch (e) { state.alertMin = 120; }
   try { state.soundOn = localStorage.getItem("ser_kz_sound") !== "0"; } catch (e) { state.soundOn = true; }
   try { state.pinEnabled = localStorage.getItem("ser_kz_pin_enabled") === "1"; } catch (e) { state.pinEnabled = false; }
+  try { state.qrLocked = localStorage.getItem("ser_kz_qr_locked") === "1"; } catch (e) { state.qrLocked = false; }
 
   let manualAmountOverride = false;
   let alertedIds = new Set();
@@ -617,8 +622,42 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
     toast("New Lock PIN saved");
   }
 
-  function setPayMode(m) {
-    state.payMode = m === "Cash" ? "Cash" : "QR";
+  function syncQrLockBadge() {
+    const b = document.getElementById("btn-qr-lock");
+    if (b) {
+      b.textContent = state.qrLocked ? "QR Lock: ON" : "QR Lock: OFF";
+      b.style.borderColor = state.qrLocked ? "#f59e0b" : "rgba(212,175,55,0.45)";
+      b.style.color = state.qrLocked ? "#fcd34d" : "var(--gold-light)";
+    }
+    const qrInp = document.getElementById("qr-ref");
+    if (qrInp) qrInp.readOnly = !!state.qrLocked;
+  }
+
+  async function askPinPrompt(title) {
+    const entered = prompt(title || "Enter 4-digit Lock PIN (default 1234):");
+    if (entered === null) return false;
+    const h = await hashPin(entered.trim());
+    if (h === state.pinHash || h === DEFAULT_PIN_HASH) return true;
+    toast("Wrong Lock PIN");
+    return false;
+  }
+
+  async function toggleQrLock() {
+    const ok = await askPinPrompt(state.qrLocked ? "Enter Lock PIN to UNLOCK QR:" : "Enter Lock PIN to LOCK QR:");
+    if (!ok) return;
+    state.qrLocked = !state.qrLocked;
+    try { localStorage.setItem("ser_kz_qr_locked", state.qrLocked ? "1" : "0"); } catch (e) {}
+    syncQrLockBadge();
+    toast(state.qrLocked ? "QR locked with PIN" : "QR unlocked");
+  }
+
+  async function setPayMode(m, skipPin) {
+    const target = m === "Cash" ? "Cash" : "QR";
+    if (!skipPin && state.qrLocked && target === "QR" && state.payMode !== "QR") {
+      const ok = await askPinPrompt("QR is PIN-locked. Enter 4-digit PIN:");
+      if (!ok) return;
+    }
+    state.payMode = target;
     const qr = document.getElementById("opt-qr");
     const cash = document.getElementById("opt-cash");
     if (qr) qr.classList.toggle("active", state.payMode === "QR");
@@ -983,6 +1022,7 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
     const id = btn.getAttribute("data-id");
     if (action === "out" && id) { ev.preventDefault(); markOut(id); return; }
     if (action === "del" && id) { ev.preventDefault(); deleteEntry(id); return; }
+    if (action === "qr-lock") { ev.preventDefault(); toggleQrLock(); return; }
     if (btn.id === "opt-qr") { ev.preventDefault(); setPayMode("QR"); return; }
     if (btn.id === "opt-cash") { ev.preventDefault(); setPayMode("Cash"); return; }
     if (btn.id === "btn-pin-mode") { ev.preventDefault(); togglePinEnabled(); return; }
@@ -1003,6 +1043,7 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
   window.saveNewPin = saveNewPin;
   window.lockScreen = lockScreen;
   window.togglePinEnabled = togglePinEnabled;
+  window.toggleQrLock = toggleQrLock;
   window.setPayMode = setPayMode;
   window.stepKids = stepKids;
   window.calcAmount = calcAmount;
@@ -1033,7 +1074,8 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
     if (al) al.value = String(state.alertMin || 120);
     const sb = document.getElementById("btn-sound");
     if (sb) sb.textContent = "Alert: " + (state.soundOn ? "ON" : "OFF");
-    setPayMode(state.payMode);
+    syncQrLockBadge();
+    setPayMode(state.payMode, true);
     calcAmount();
     renderAll();
     initFirebase();

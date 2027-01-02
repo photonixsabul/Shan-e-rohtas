@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js"></script>
+<script src="firebase-config.js" onerror="window.__serFbCfgFailed=true;"></script>
 <style>
 :root {
   --bg: #0f1115;
@@ -519,7 +519,12 @@ async function pinSubmit() {
 }
 function lockScreen() {
   sessionStorage.removeItem("ser_kz_unlocked");
-  enteredPin = ""; updateDots();
+  enteredPin = "";
+  const d = document.getElementById("pin-direct-inp");
+  if (d) d.value = "";
+  const err = document.getElementById("lock-err");
+  if (err) err.textContent = "";
+  updateDots();
   document.getElementById("lock-overlay").style.display = "flex";
 }
 function openPinModal() {
@@ -640,7 +645,7 @@ function markOut(id) {
   if (!rec || rec.outTime) return;
   rec.outTime = new Date().toISOString();
   persist();
-  if (fbDb) fbDb.ref("kids_zone_entries/" + id + "/outTime").set(rec.outTime).catch(() => {});
+  if (fbDb) fbDb.ref("kids_zone_entries/" + id).update({ outTime: rec.outTime }).catch(() => {});
   renderAll();
   toast("Marked Out: " + rec.childName);
 }
@@ -697,6 +702,7 @@ function saveAlertLimit() {
 function formatTimer(inIso, outIso) {
   const start = new Date(inIso).getTime();
   const end = outIso ? new Date(outIso).getTime() : Date.now();
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return { txt: "00:00", cls: "", mins: 0 };
   const sec = Math.max(0, Math.floor((end - start) / 1000));
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);

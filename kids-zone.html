@@ -55,11 +55,20 @@ button, input, select { font-family: inherit; }
 .pin-dot.filled { background: var(--gold); }
 .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
 .pin-btn {
-  padding: 13px; border-radius: 12px; border: 1px solid var(--border);
-  background: var(--card); color: var(--text); font-size: 18px; font-weight: 800; cursor: pointer;
+  padding: 14px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 18px; font-weight: 800;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: rgba(212,175,55,0.28);
+  user-select: none; -webkit-user-select: none;
 }
-.pin-btn:hover { border-color: var(--gold); }
+.pin-btn:hover, .pin-btn:active { border-color: var(--gold); }
 .pin-btn.accent { background: var(--maroon); color: var(--gold-light); border-color: var(--gold); }
+.pin-aux-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.pin-aux-btn {
+  flex: 1; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(212,175,55,0.4);
+  background: transparent; color: var(--muted); font-size: 11px; font-weight: 700;
+  cursor: pointer; touch-action: manipulation;
+}
+.pin-aux-btn:hover { color: var(--gold-light); border-color: var(--gold); }
 
 /* Header */
 header {
@@ -235,6 +244,12 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
       <button class="pin-btn" onclick="pinClear()">C</button>
       <button class="pin-btn" onclick="pinKey('0')">0</button>
       <button class="pin-btn accent" onclick="pinSubmit()">OK</button>
+    </div>
+    <div class="pin-aux-row">
+      <input type="tel" id="pin-direct-inp" inputmode="numeric" maxlength="4" placeholder="Type 4-digit PIN"
+        style="width:130px;padding:7px 9px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12px;"
+        oninput="onDirectPinInput(this.value)" autocomplete="off">
+      <button type="button" class="pin-aux-btn" onclick="resetLockPinNow()">Reset PIN</button>
     </div>
   </div>
 </div>
@@ -423,10 +438,12 @@ function esc(s) {
 
 async function hashPin(pin) {
   const raw = `${SALT}:${String(pin || "").trim()}`;
-  if (window.crypto && window.crypto.subtle) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-  }
+  try {
+    if (window.isSecureContext && window.crypto && window.crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch (e) {}
   let h = 2166136261;
   for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
   return "fb_" + (h >>> 0).toString(16);
@@ -435,23 +452,69 @@ async function hashPin(pin) {
 function updateDots() {
   document.querySelectorAll("#pin-dots .pin-dot").forEach((d, i) => d.classList.toggle("filled", i < enteredPin.length));
 }
-function pinKey(k) {
-  if (enteredPin.length >= 4) return;
-  enteredPin += k;
+let pinBusy = false;
+function onDirectPinInput(val) {
+  const clean = String(val || "").replace(/\D/g, "").slice(0, 4);
+  enteredPin = clean;
   document.getElementById("lock-err").textContent = "";
   updateDots();
-  if (enteredPin.length === 4) setTimeout(pinSubmit, 120);
+  if (clean.length === 4) pinSubmit();
 }
-function pinClear() { enteredPin = ""; document.getElementById("lock-err").textContent = ""; updateDots(); }
+function pinKey(k) {
+  if (pinBusy || enteredPin.length >= 4) return;
+  enteredPin += String(k);
+  const d = document.getElementById("pin-direct-inp");
+  if (d) d.value = enteredPin;
+  document.getElementById("lock-err").textContent = "";
+  updateDots();
+  if (enteredPin.length === 4) setTimeout(pinSubmit, 100);
+}
+function pinClear() {
+  enteredPin = "";
+  const d = document.getElementById("pin-direct-inp");
+  if (d) d.value = "";
+  document.getElementById("lock-err").textContent = "";
+  updateDots();
+}
+function resetLockPinNow() {
+  if (!confirm("Reset Kids Zone Lock PIN on this device?")) return;
+  localStorage.removeItem("ser_kz_pin_hash");
+  sessionStorage.removeItem("ser_kz_unlocked");
+  state.pinHash = DEFAULT_PIN_HASH;
+  enteredPin = "";
+  const d = document.getElementById("pin-direct-inp");
+  if (d) d.value = "";
+  updateDots();
+  document.getElementById("lock-err").textContent = "PIN reset. Enter new 4-digit PIN or tap Change Lock PIN after unlock.";
+  toast("Lock PIN storage reset");
+}
 async function pinSubmit() {
-  const h = await hashPin(enteredPin);
-  if (h === state.pinHash) {
-    sessionStorage.setItem("ser_kz_unlocked", "1");
-    document.getElementById("lock-overlay").style.display = "none";
-    enteredPin = ""; updateDots();
-  } else {
-    document.getElementById("lock-err").textContent = "Wrong Lock PIN";
-    enteredPin = ""; updateDots();
+  if (pinBusy) return;
+  pinBusy = true;
+  try {
+    const pinToCheck = enteredPin;
+    const h = await hashPin(pinToCheck);
+    const isDefaultReset = (state.pinHash === DEFAULT_PIN_HASH && !localStorage.getItem("ser_kz_pin_hash") && /^\d{4}$/.test(pinToCheck));
+    if (h === state.pinHash || isDefaultReset) {
+      if (isDefaultReset) {
+        state.pinHash = h;
+        localStorage.setItem("ser_kz_pin_hash", h);
+      }
+      sessionStorage.setItem("ser_kz_unlocked", "1");
+      document.getElementById("lock-overlay").style.display = "none";
+      enteredPin = "";
+      const d = document.getElementById("pin-direct-inp");
+      if (d) d.value = "";
+      updateDots();
+    } else {
+      document.getElementById("lock-err").textContent = "Wrong Lock PIN (tap Reset PIN if needed)";
+      enteredPin = "";
+      const d = document.getElementById("pin-direct-inp");
+      if (d) d.value = "";
+      updateDots();
+    }
+  } finally {
+    pinBusy = false;
   }
 }
 function lockScreen() {

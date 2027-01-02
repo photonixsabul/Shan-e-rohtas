@@ -347,9 +347,13 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
         <div class="field">
           <label>Payment Mode</label>
           <div class="pay-toggle">
-            <button type="button" class="pay-opt active" id="opt-qr" onclick="setPayMode('QR')">QR</button>
+            <button type="button" class="pay-opt active" id="opt-qr" onclick="setPayMode('QR')">QR / UPI</button>
             <button type="button" class="pay-opt" id="opt-cash" onclick="setPayMode('Cash')">Cash</button>
           </div>
+        </div>
+        <div class="field" id="qr-ref-wrap">
+          <label>QR / UPI Ref (Optional)</label>
+          <input type="text" id="qr-ref" placeholder="e.g. UTR / GPay last 4" autocomplete="off">
         </div>
       </div>
       <button type="submit" class="btn-primary">Check In &amp; Start Timer</button>
@@ -412,555 +416,633 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
 <div id="toast"></div>
 
 <script>
-const DEFAULT_PIN = "1234";
-const DEFAULT_PIN_HASH = "f8edc49390512917fe779438a58a0b7dfcb28709d6f204a4ed967e1746350156";
-const SALT = "SER_KIDZONE_PIN_V1";
+(function() {
+  const DEFAULT_PIN = "1234";
+  const DEFAULT_PIN_HASH = "f8edc49390512917fe779438a58a0b7dfcb28709d6f204a4ed967e1746350156";
+  const SALT = "SER_KIDZONE_PIN_V1";
 
-let state = {
-  entries: JSON.parse(localStorage.getItem("ser_kz_entries") || "[]"),
-  openingCash: parseFloat(localStorage.getItem("ser_kz_open_cash") || "0") || 0,
-  pinHash: localStorage.getItem("ser_kz_pin_hash") || DEFAULT_PIN_HASH,
-  payMode: "QR",
-  alertMin: parseInt(localStorage.getItem("ser_kz_alert_min") || "120", 10) || 120,
-  soundOn: localStorage.getItem("ser_kz_sound") !== "0",
-  pinEnabled: localStorage.getItem("ser_kz_pin_enabled") === "1"
-};
-let manualAmountOverride = false;
-let alertedIds = new Set();
-let audioCtx = null;
-let enteredPin = "";
-let fbDb = null;
-
-function toast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.style.display = "block";
-  clearTimeout(window._kzToast);
-  window._kzToast = setTimeout(() => { el.style.display = "none"; }, 2400);
-}
-
-function esc(s) {
-  return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-}
-
-async function hashPin(pin) {
-  const raw = `${SALT}:${String(pin || "").trim()}`;
-  try {
-    if (window.isSecureContext && window.crypto && window.crypto.subtle) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-  } catch (e) {}
-  let h = 2166136261;
-  for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return "fb_" + (h >>> 0).toString(16);
-}
-
-function updateDots() {
-  document.querySelectorAll("#pin-dots .pin-dot").forEach((d, i) => d.classList.toggle("filled", i < enteredPin.length));
-}
-let pinBusy = false;
-function onDirectPinInput(val) {
-  const clean = String(val || "").replace(/\D/g, "").slice(0, 4);
-  enteredPin = clean;
-  document.getElementById("lock-err").textContent = "";
-  updateDots();
-  if (clean.length === 4) pinSubmit();
-}
-function pinKey(k) {
-  if (pinBusy || enteredPin.length >= 4) return;
-  enteredPin += String(k);
-  const d = document.getElementById("pin-direct-inp");
-  if (d) d.value = enteredPin;
-  document.getElementById("lock-err").textContent = "";
-  updateDots();
-  if (enteredPin.length === 4) setTimeout(pinSubmit, 100);
-}
-function pinClear() {
-  enteredPin = "";
-  const d = document.getElementById("pin-direct-inp");
-  if (d) d.value = "";
-  document.getElementById("lock-err").textContent = "";
-  updateDots();
-}
-function resetLockPinNow() {
-  if (!confirm("Reset Kids Zone Lock PIN on this device?")) return;
-  localStorage.removeItem("ser_kz_pin_hash");
-  sessionStorage.removeItem("ser_kz_unlocked");
-  state.pinHash = DEFAULT_PIN_HASH;
-  enteredPin = "";
-  const d = document.getElementById("pin-direct-inp");
-  if (d) d.value = "";
-  updateDots();
-  document.getElementById("lock-err").textContent = "Reset to default PIN 1234. Use Change PIN after unlock.";
-  toast("Lock PIN storage reset");
-}
-async function pinSubmit() {
-  if (pinBusy) return;
-  pinBusy = true;
-  try {
-    const pinToCheck = enteredPin;
-    const h = await hashPin(pinToCheck);
-    const isDefaultReset = (state.pinHash === DEFAULT_PIN_HASH && !localStorage.getItem("ser_kz_pin_hash") && /^\d{4}$/.test(pinToCheck));
-    if (h === state.pinHash || isDefaultReset) {
-      if (isDefaultReset) {
-        state.pinHash = h;
-        localStorage.setItem("ser_kz_pin_hash", h);
-      }
-      sessionStorage.setItem("ser_kz_unlocked", "1");
-      const _ov = document.getElementById("lock-overlay"); if (_ov) { _ov.classList.remove("force-lock"); _ov.style.display = "none"; }
-      enteredPin = "";
-      const d = document.getElementById("pin-direct-inp");
-      if (d) d.value = "";
-      updateDots();
-    } else {
-      document.getElementById("lock-err").textContent = "Wrong Lock PIN (tap Reset PIN if needed)";
-      enteredPin = "";
-      const d = document.getElementById("pin-direct-inp");
-      if (d) d.value = "";
-      updateDots();
-    }
-  } finally {
-    pinBusy = false;
-  }
-}
-function syncPinModeBadge() {
-  const b = document.getElementById("btn-pin-mode");
-  if (b) b.textContent = state.pinEnabled ? "PIN: ON" : "PIN: OFF";
-}
-function togglePinEnabled() {
-  state.pinEnabled = !state.pinEnabled;
-  localStorage.setItem("ser_kz_pin_enabled", state.pinEnabled ? "1" : "0");
-  syncPinModeBadge();
-  const ov = document.getElementById("lock-overlay");
-  if (!state.pinEnabled) {
-    sessionStorage.setItem("ser_kz_unlocked", "1");
-    if (ov) { ov.classList.remove("force-lock"); ov.style.display = "none"; }
-    toast("Lock PIN disabled (setup mode)");
-  } else {
-    toast("Lock PIN enabled. Tap Lock to test.");
-  }
-}
-function lockScreen() {
-  state.pinEnabled = true;
-  localStorage.setItem("ser_kz_pin_enabled", "1");
-  syncPinModeBadge();
-  sessionStorage.removeItem("ser_kz_unlocked");
-  enteredPin = "";
-  const d = document.getElementById("pin-direct-inp");
-  if (d) d.value = "";
-  const err = document.getElementById("lock-err");
-  if (err) err.textContent = "";
-  updateDots();
-  const ov = document.getElementById("lock-overlay");
-  if (ov) { ov.style.display = "flex"; ov.classList.add("force-lock"); }
-}
-function openPinModal() {
-  document.getElementById("cur-pin-inp").value = "";
-  document.getElementById("new-pin-inp").value = "";
-  document.getElementById("pin-modal").classList.add("open");
-}
-function closePinModal() { document.getElementById("pin-modal").classList.remove("open"); }
-async function saveNewPin() {
-  const cur = document.getElementById("cur-pin-inp").value.trim();
-  const nw = document.getElementById("new-pin-inp").value.trim();
-  if (!/^\d{4}$/.test(nw)) { toast("New PIN must be 4 digits"); return; }
-  const curHash = cur ? await hashPin(cur) : "";
-  const matchesCurrent = !cur || curHash === state.pinHash || curHash === DEFAULT_PIN_HASH;
-  if (!matchesCurrent) {
-    toast("Current Lock PIN incorrect"); return;
-  }
-  state.pinHash = await hashPin(nw);
-  localStorage.setItem("ser_kz_pin_hash", state.pinHash);
-  state.pinEnabled = true;
-  localStorage.setItem("ser_kz_pin_enabled", "1");
-  sessionStorage.setItem("ser_kz_unlocked", "1");
-  syncPinModeBadge();
-  closePinModal();
-  toast("New Lock PIN saved");
-}
-
-function setPayMode(m) {
-  state.payMode = m;
-  document.getElementById("opt-qr").classList.toggle("active", m === "QR");
-  document.getElementById("opt-cash").classList.toggle("active", m === "Cash");
-}
-function stepKids(delta) {
-  const inp = document.getElementById("child-qty");
-  const cur = Math.max(1, parseInt(inp.value, 10) || 1);
-  inp.value = Math.max(1, cur + delta);
-  calcAmount();
-}
-function onManualAmountInput() {
-  manualAmountOverride = true;
-  updateAmountHint();
-}
-function resetAutoAmount() {
-  manualAmountOverride = false;
-  calcAmount();
-}
-function updateAmountHint() {
-  const qty = Math.max(1, parseInt(document.getElementById("child-qty").value, 10) || 1);
-  const rate = Math.max(0, parseFloat(document.getElementById("rate-per-child").value) || 0);
-  const stdTotal = qty * rate;
-  const paid = Math.max(0, parseFloat(document.getElementById("entry-amount").value) || 0);
-  const due = Math.max(0, stdTotal - paid);
-  const hint = document.getElementById("amt-calc-hint");
-  const btn = document.getElementById("btn-reset-amt");
-  if (hint) {
-    hint.textContent = due > 0
-      ? `Std: ₹${stdTotal} • Due: ₹${due}`
-      : (manualAmountOverride ? `Std: ₹${stdTotal} • Custom` : `Std: ₹${stdTotal} • Due: ₹0`);
-    hint.style.color = due > 0 ? "#fcd34d" : "var(--muted)";
-  }
-  if (btn) btn.style.display = manualAmountOverride ? "inline-block" : "none";
-}
-function calcAmount() {
-  const qty = Math.max(1, parseInt(document.getElementById("child-qty").value, 10) || 1);
-  const rate = Math.max(0, parseFloat(document.getElementById("rate-per-child").value) || 0);
-  const stdTotal = qty * rate;
-  if (!manualAmountOverride) {
-    document.getElementById("entry-amount").value = stdTotal;
-  }
-  updateAmountHint();
-}
-function saveOpeningCash() {
-  state.openingCash = Math.max(0, parseFloat(document.getElementById("opening-cash").value) || 0);
-  localStorage.setItem("ser_kz_open_cash", String(state.openingCash));
-  if (fbDb) fbDb.ref("kids_zone_meta/openingCash").set(state.openingCash).catch(() => {});
-  renderKPIs();
-}
-
-function persist() {
-  localStorage.setItem("ser_kz_entries", JSON.stringify(state.entries));
-}
-
-function addEntry() {
-  const name = document.getElementById("child-name").value.trim();
-  const qty = Math.max(1, parseInt(document.getElementById("child-qty").value, 10) || 1);
-  const guardian = document.getElementById("guardian-name").value.trim();
-  const phone = document.getElementById("guardian-phone").value.trim();
-  const rate = Math.max(0, parseFloat(document.getElementById("rate-per-child").value) || 0);
-  const stdAmount = qty * rate;
-  const amount = Math.max(0, parseFloat(document.getElementById("entry-amount").value) || 0);
-  const due = Math.max(0, stdAmount - amount);
-  const dueNote = (document.getElementById("due-note") && document.getElementById("due-note").value.trim()) || "";
-  if (!name) return;
-
-  const rec = {
-    id: "KZ-" + Date.now().toString().slice(-6),
-    childName: name,
-    qty,
-    guardian,
-    phone,
-    inTime: new Date().toISOString(),
-    outTime: null,
-    mode: state.payMode,
-    rate,
-    stdAmount,
-    amount,
-    due,
-    dueNote
+  let state = {
+    entries: [],
+    openingCash: 0,
+    pinHash: DEFAULT_PIN_HASH,
+    payMode: "QR",
+    alertMin: 120,
+    soundOn: true,
+    pinEnabled: false
   };
-  state.entries.unshift(rec);
-  persist();
-  if (fbDb) fbDb.ref("kids_zone_entries/" + rec.id).set(rec).catch(() => {});
 
-  document.getElementById("child-name").value = "";
-  document.getElementById("child-qty").value = "1";
-  document.getElementById("guardian-name").value = "";
-  document.getElementById("guardian-phone").value = "";
-  if (document.getElementById("due-note")) document.getElementById("due-note").value = "";
-  manualAmountOverride = false;
-  calcAmount();
-  renderAll();
-  toast("Checked in: " + name);
-}
+  try { state.entries = JSON.parse(localStorage.getItem("ser_kz_entries") || "[]") || []; } catch (e) { state.entries = []; }
+  try { state.openingCash = parseFloat(localStorage.getItem("ser_kz_open_cash") || "0") || 0; } catch (e) { state.openingCash = 0; }
+  try { state.pinHash = localStorage.getItem("ser_kz_pin_hash") || DEFAULT_PIN_HASH; } catch (e) { state.pinHash = DEFAULT_PIN_HASH; }
+  try { state.alertMin = parseInt(localStorage.getItem("ser_kz_alert_min") || "120", 10) || 120; } catch (e) { state.alertMin = 120; }
+  try { state.soundOn = localStorage.getItem("ser_kz_sound") !== "0"; } catch (e) { state.soundOn = true; }
+  try { state.pinEnabled = localStorage.getItem("ser_kz_pin_enabled") === "1"; } catch (e) { state.pinEnabled = false; }
 
-function markOut(id) {
-  const rec = state.entries.find(e => e.id === id);
-  if (!rec || rec.outTime) return;
-  rec.outTime = new Date().toISOString();
-  persist();
-  if (fbDb) fbDb.ref("kids_zone_entries/" + id).update({ outTime: rec.outTime }).catch(() => {});
-  renderAll();
-  toast("Marked Out: " + rec.childName);
-}
+  let manualAmountOverride = false;
+  let alertedIds = new Set();
+  let audioCtx = null;
+  let enteredPin = "";
+  let pinBusy = false;
+  let fbDb = null;
 
-function deleteEntry(id) {
-  if (!confirm("Delete this entry?")) return;
-  state.entries = state.entries.filter(e => e.id !== id);
-  persist();
-  if (fbDb) fbDb.ref("kids_zone_entries/" + id).remove().catch(() => {});
-  renderAll();
-}
-
-function clearCompletedToday() {
-  if (!confirm("Remove all checked-out entries?")) return;
-  const outIds = state.entries.filter(e => !!e.outTime).map(e => e.id);
-  state.entries = state.entries.filter(e => !e.outTime);
-  persist();
-  if (fbDb) outIds.forEach(id => fbDb.ref("kids_zone_entries/" + id).remove().catch(() => {}));
-  renderAll();
-}
-
-function playAlertChime() {
-  if (!state.soundOn) return;
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!audioCtx) audioCtx = new AC();
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    const now = audioCtx.currentTime;
-    [784, 988].forEach((freq, i) => {
-      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-      osc.type = "sine"; osc.frequency.value = freq;
-      g.gain.setValueAtTime(0.14, now + i * 0.14);
-      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.25);
-      osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(now + i * 0.14); osc.stop(now + i * 0.14 + 0.26);
-    });
-  } catch (e) {}
-}
-function toggleSound() {
-  state.soundOn = !state.soundOn;
-  localStorage.setItem("ser_kz_sound", state.soundOn ? "1" : "0");
-  const b = document.getElementById("btn-sound");
-  if (b) b.textContent = "Alert: " + (state.soundOn ? "ON" : "OFF");
-  if (state.soundOn) playAlertChime();
-}
-function saveAlertLimit() {
-  const sel = document.getElementById("alert-limit");
-  state.alertMin = sel ? (parseInt(sel.value, 10) || 60) : 60;
-  localStorage.setItem("ser_kz_alert_min", String(state.alertMin));
-  renderActiveStrip();
-  renderTable();
-}
-function formatTimer(inIso, outIso) {
-  const start = new Date(inIso).getTime();
-  const end = outIso ? new Date(outIso).getTime() : Date.now();
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return { txt: "00:00", cls: "", mins: 0 };
-  const sec = Math.max(0, Math.floor((end - start) / 1000));
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  const s = sec % 60;
-  const txt = h > 0 ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
-  const mins = h * 60 + m;
-  const limit = state.alertMin || 60;
-  const warnAt = Math.max(15, Math.floor(limit * 0.75));
-  const cls = outIso ? "" : (mins >= limit ? "late" : (mins >= warnAt ? "warn" : ""));
-  return { txt, cls, mins };
-}
-
-function renderKPIs() {
-  let activeKids = 0, qrSum = 0, cashSum = 0, dueSum = 0;
-  state.entries.forEach(e => {
-    if (!e.outTime) activeKids += (Number(e.qty) || 1);
-    const amt = Number(e.amount) || 0;
-    const std = Number(e.stdAmount) || (Number(e.qty || 1) * (Number(e.rate) || 200));
-    const due = e.due !== undefined ? (Number(e.due) || 0) : Math.max(0, std - amt);
-    dueSum += due;
-    if (e.mode === "Cash") cashSum += amt;
-    else qrSum += amt;
-  });
-  const grand = qrSum + cashSum;
-  document.getElementById("kpi-active-kids").textContent = activeKids;
-  document.getElementById("kpi-qr").textContent = "₹" + qrSum;
-  document.getElementById("kpi-cash").textContent = "₹" + cashSum;
-  document.getElementById("kpi-grand").textContent = "₹" + grand;
-  const dueEl = document.getElementById("kpi-due");
-  if (dueEl) dueEl.textContent = "₹" + dueSum;
-  document.getElementById("kpi-close").textContent = "₹" + (state.openingCash + cashSum);
-}
-
-function renderTable() {
-  const tbody = document.getElementById("log-tbody");
-  if (!state.entries.length) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">No entries yet.</td></tr>`;
-    return;
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window._kzToast);
+    window._kzToast = setTimeout(() => { el.style.display = "none"; }, 2400);
   }
-  tbody.innerHTML = state.entries.map(e => {
-    const inStr = new Date(e.inTime).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
-    const outStr = e.outTime ? new Date(e.outTime).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "-";
-    const tm = formatTimer(e.inTime, e.outTime);
-    const gTxt = [e.guardian, e.phone].filter(Boolean).join(" • ") || "-";
-    return `
-      <tr>
-        <td><b>${esc(e.childName)}</b></td>
-        <td>${e.qty}</td>
-        <td>${esc(gTxt)}</td>
-        <td>${inStr}</td>
-        <td>${outStr}</td>
-        <td><span class="timer-pill ${tm.cls}" data-in="${esc(e.inTime)}" data-out="${esc(e.outTime || '')}">${tm.txt}</span></td>
-        <td><b>${esc(e.mode)}</b></td>
-        <td style="color:var(--gold);font-weight:800;">₹${Number(e.amount) || 0}${(Number(e.due) || 0) > 0 ? `<span class="due-pill" title="${esc(e.dueNote || 'Pending due')}">Due ₹${Number(e.due)}</span>` : ''}</td>
-        <td style="white-space:nowrap;">
-          ${e.outTime ? `<span class="status-done">OUT</span> ` : `<button type="button" class="btn-out" onclick="markOut('${esc(e.id)}')">Mark Out</button> `}
-          <button type="button" class="btn-del" onclick="deleteEntry('${esc(e.id)}')">Del</button>
-        </td>
-      </tr>`;
-  }).join("");
-}
 
-function tickTimers() {
-  let newlyLate = null;
-  state.entries.forEach(e => {
-    if (e.outTime) return;
-    const tm = formatTimer(e.inTime, null);
-    if (tm.cls === "late" && !alertedIds.has(e.id)) {
-      alertedIds.add(e.id);
-      newlyLate = e.childName;
-    }
-  });
-  if (newlyLate) {
-    playAlertChime();
-    toast(`Time limit reached: ${newlyLate}`);
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
-  document.querySelectorAll(".active-kid-card[data-in]").forEach(card => {
-    const tm = formatTimer(card.getAttribute("data-in"), null);
-    card.className = "active-kid-card" + (tm.cls ? " " + tm.cls : "");
-  });
-  document.querySelectorAll(".timer-pill[data-in]").forEach(el => {
-    const inIso = el.getAttribute("data-in");
-    const outIso = el.getAttribute("data-out") || null;
-    if (outIso) return;
-    const tm = formatTimer(inIso, null);
-    el.textContent = tm.txt;
-    el.className = "timer-pill" + (tm.cls ? " " + tm.cls : "");
-  });
-}
 
-function renderActiveStrip() {
-  const box = document.getElementById("active-strip");
-  if (!box) return;
-  const q = ((document.getElementById("filter-q") && document.getElementById("filter-q").value) || "").trim().toLowerCase();
-  const active = state.entries
-    .filter(e => !e.outTime)
-    .filter(e => !q || (e.childName || "").toLowerCase().includes(q) || (e.guardian || "").toLowerCase().includes(q) || (e.phone || "").toLowerCase().includes(q))
-    .sort((a, b) => (a.inTime || "").localeCompare(b.inTime || ""));
-
-  if (!active.length) {
-    box.innerHTML = `<div style="grid-column:1/-1;color:var(--muted);font-size:12.5px;padding:8px 2px;">Koi bachcha andar nahi hai.</div>`;
-    return;
+  async function hashPin(pin) {
+    const raw = SALT + ":" + String(pin || "").trim();
+    try {
+      if (window.isSecureContext && window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+    } catch (e) {}
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return "fb_" + (h >>> 0).toString(16);
   }
-  box.innerHTML = active.map(e => {
-    const inStr = new Date(e.inTime).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
-    const tm = formatTimer(e.inTime, null);
-    return `
-      <div class="active-kid-card ${tm.cls}" data-card-id="${esc(e.id)}" data-in="${esc(e.inTime)}">
-        <div class="ak-top">
-          <div class="ak-name">${esc(e.childName)}</div>
-          <span class="ak-qty">${e.qty} ${e.qty > 1 ? "Kids" : "Kid"}</span>
-        </div>
-        <div class="ak-meta">In: ${inStr}${e.guardian ? " • " + esc(e.guardian) : ""}</div>
-        <div class="ak-foot">
-          <span class="timer-pill ${tm.cls}" data-in="${esc(e.inTime)}">${tm.txt}</span>
-          <button type="button" class="btn-out" onclick="markOut('${esc(e.id)}')">Mark Out</button>
-        </div>
-      </div>`;
-  }).join("");
-}
-function renderAll() { renderKPIs(); renderActiveStrip(); renderTable(); }
 
-function exportCSV() {
-  if (!state.entries.length) { toast("No entries to export"); return; }
-  const rows = [["ID","Child","Qty","Guardian","Phone","InTime","OutTime","Mode","PaidAmount","DueAmount","DueNote"]];
-  state.entries.forEach(e => rows.push([e.id, e.childName, e.qty, e.guardian || "", e.phone || "", e.inTime, e.outTime || "", e.mode, e.amount, e.due || 0, e.dueNote || ""]));
-  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
-");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
-  a.download = "Shan-E-Rohtas-Kids-Zone.csv";
-  a.click();
-}
+  function updateDots() {
+    document.querySelectorAll("#pin-dots .pin-dot").forEach((d, i) => d.classList.toggle("filled", i < enteredPin.length));
+  }
 
-function attachKidsZoneListeners() {
-  if (!fbDb) return;
-  const badge = document.getElementById("sync-badge");
-  fbDb.ref("kids_zone_entries").on("value", snap => {
-    const val = snap.val();
-    const merged = new Map();
-    (state.entries || []).forEach(e => { if (e && e.id) merged.set(e.id, e); });
-    if (val && typeof val === "object") {
-      Object.values(val).forEach(e => {
-        if (!e || !e.id) return;
-        const prev = merged.get(e.id);
-        if (!prev || (e.outTime && !prev.outTime) || (e.inTime || "") >= (prev.inTime || "")) {
-          merged.set(e.id, e);
+  function onDirectPinInput(val) {
+    const clean = String(val || "").replace(/\D/g, "").slice(0, 4);
+    enteredPin = clean;
+    const err = document.getElementById("lock-err");
+    if (err) err.textContent = "";
+    updateDots();
+    if (clean.length === 4) pinSubmit();
+  }
+
+  function pinKey(k) {
+    if (pinBusy || enteredPin.length >= 4) return;
+    enteredPin += String(k);
+    const d = document.getElementById("pin-direct-inp");
+    if (d) d.value = enteredPin;
+    const err = document.getElementById("lock-err");
+    if (err) err.textContent = "";
+    updateDots();
+    if (enteredPin.length === 4) setTimeout(pinSubmit, 100);
+  }
+
+  function pinClear() {
+    enteredPin = "";
+    const d = document.getElementById("pin-direct-inp");
+    if (d) d.value = "";
+    const err = document.getElementById("lock-err");
+    if (err) err.textContent = "";
+    updateDots();
+  }
+
+  function resetLockPinNow() {
+    if (!confirm("Reset Kids Zone Lock PIN on this device?")) return;
+    try { localStorage.removeItem("ser_kz_pin_hash"); sessionStorage.removeItem("ser_kz_unlocked"); } catch (e) {}
+    state.pinHash = DEFAULT_PIN_HASH;
+    enteredPin = "";
+    const d = document.getElementById("pin-direct-inp");
+    if (d) d.value = "";
+    updateDots();
+    const err = document.getElementById("lock-err");
+    if (err) err.textContent = "Reset to default PIN 1234. Use Change PIN after unlock.";
+    toast("Lock PIN storage reset");
+  }
+
+  async function pinSubmit() {
+    if (pinBusy) return;
+    pinBusy = true;
+    try {
+      const pinToCheck = enteredPin;
+      const h = await hashPin(pinToCheck);
+      let hasSaved = false;
+      try { hasSaved = !!localStorage.getItem("ser_kz_pin_hash"); } catch (e) {}
+      const isDefaultReset = (state.pinHash === DEFAULT_PIN_HASH && !hasSaved && /^\d{4}$/.test(pinToCheck));
+      if (h === state.pinHash || isDefaultReset) {
+        if (isDefaultReset) {
+          state.pinHash = h;
+          try { localStorage.setItem("ser_kz_pin_hash", h); } catch (e) {}
         }
-      });
+        try { sessionStorage.setItem("ser_kz_unlocked", "1"); } catch (e) {}
+        const ov = document.getElementById("lock-overlay");
+        if (ov) { ov.classList.remove("force-lock"); ov.style.display = "none"; }
+        enteredPin = "";
+        const d = document.getElementById("pin-direct-inp");
+        if (d) d.value = "";
+        updateDots();
+      } else {
+        const err = document.getElementById("lock-err");
+        if (err) err.textContent = "Wrong Lock PIN (tap Reset PIN if needed)";
+        enteredPin = "";
+        const d = document.getElementById("pin-direct-inp");
+        if (d) d.value = "";
+        updateDots();
+      }
+    } finally {
+      pinBusy = false;
     }
-    state.entries = Array.from(merged.values()).sort((a,b) => (b.inTime || "").localeCompare(a.inTime || ""));
+  }
+
+  function syncPinModeBadge() {
+    const b = document.getElementById("btn-pin-mode");
+    if (b) b.textContent = state.pinEnabled ? "PIN: ON" : "PIN: OFF";
+  }
+
+  function togglePinEnabled() {
+    state.pinEnabled = !state.pinEnabled;
+    try { localStorage.setItem("ser_kz_pin_enabled", state.pinEnabled ? "1" : "0"); } catch (e) {}
+    syncPinModeBadge();
+    const ov = document.getElementById("lock-overlay");
+    if (!state.pinEnabled) {
+      try { sessionStorage.setItem("ser_kz_unlocked", "1"); } catch (e) {}
+      if (ov) { ov.classList.remove("force-lock"); ov.style.display = "none"; }
+      toast("Lock PIN disabled (setup mode)");
+    } else {
+      toast("Lock PIN enabled. Tap Lock to test.");
+    }
+  }
+
+  function lockScreen() {
+    state.pinEnabled = true;
+    try { localStorage.setItem("ser_kz_pin_enabled", "1"); sessionStorage.removeItem("ser_kz_unlocked"); } catch (e) {}
+    syncPinModeBadge();
+    enteredPin = "";
+    const d = document.getElementById("pin-direct-inp");
+    if (d) d.value = "";
+    const err = document.getElementById("lock-err");
+    if (err) err.textContent = "";
+    updateDots();
+    const ov = document.getElementById("lock-overlay");
+    if (ov) { ov.style.display = "flex"; ov.classList.add("force-lock"); }
+  }
+
+  function openPinModal() {
+    const c = document.getElementById("cur-pin-inp");
+    const n = document.getElementById("new-pin-inp");
+    if (c) c.value = "";
+    if (n) n.value = "";
+    const m = document.getElementById("pin-modal");
+    if (m) m.classList.add("open");
+  }
+
+  function closePinModal() {
+    const m = document.getElementById("pin-modal");
+    if (m) m.classList.remove("open");
+  }
+
+  async function saveNewPin() {
+    const cur = (document.getElementById("cur-pin-inp").value || "").trim();
+    const nw = (document.getElementById("new-pin-inp").value || "").trim();
+    if (!/^\d{4}$/.test(nw)) { toast("New PIN must be 4 digits"); return; }
+    const curHash = cur ? await hashPin(cur) : "";
+    const matchesCurrent = !cur || curHash === state.pinHash || curHash === DEFAULT_PIN_HASH;
+    if (!matchesCurrent) { toast("Current Lock PIN incorrect"); return; }
+    state.pinHash = await hashPin(nw);
+    try {
+      localStorage.setItem("ser_kz_pin_hash", state.pinHash);
+      localStorage.setItem("ser_kz_pin_enabled", "1");
+      sessionStorage.setItem("ser_kz_unlocked", "1");
+    } catch (e) {}
+    state.pinEnabled = true;
+    syncPinModeBadge();
+    closePinModal();
+    toast("New Lock PIN saved");
+  }
+
+  function setPayMode(m) {
+    state.payMode = m === "Cash" ? "Cash" : "QR";
+    const qr = document.getElementById("opt-qr");
+    const cash = document.getElementById("opt-cash");
+    if (qr) qr.classList.toggle("active", state.payMode === "QR");
+    if (cash) cash.classList.toggle("active", state.payMode === "Cash");
+    const qrWrap = document.getElementById("qr-ref-wrap");
+    if (qrWrap) qrWrap.style.opacity = state.payMode === "QR" ? "1" : "0.55";
+  }
+
+  function stepKids(delta) {
+    const inp = document.getElementById("child-qty");
+    if (!inp) return;
+    const cur = Math.max(1, parseInt(inp.value, 10) || 1);
+    inp.value = Math.max(1, cur + delta);
+    calcAmount();
+  }
+
+  function onManualAmountInput() {
+    manualAmountOverride = true;
+    updateAmountHint();
+  }
+
+  function resetAutoAmount() {
+    manualAmountOverride = false;
+    calcAmount();
+  }
+
+  function updateAmountHint() {
+    const qty = Math.max(1, parseInt(document.getElementById("child-qty").value, 10) || 1);
+    const rate = Math.max(0, parseFloat(document.getElementById("rate-per-child").value) || 0);
+    const stdTotal = qty * rate;
+    const paid = Math.max(0, parseFloat(document.getElementById("entry-amount").value) || 0);
+    const due = Math.max(0, stdTotal - paid);
+    const hint = document.getElementById("amt-calc-hint");
+    const btn = document.getElementById("btn-reset-amt");
+    if (hint) {
+      hint.textContent = due > 0
+        ? "Std: ₹" + stdTotal + " • Due: ₹" + due
+        : (manualAmountOverride ? "Std: ₹" + stdTotal + " • Custom" : "Std: ₹" + stdTotal + " • Due: ₹0");
+      hint.style.color = due > 0 ? "#fcd34d" : "var(--muted)";
+    }
+    if (btn) btn.style.display = manualAmountOverride ? "inline-block" : "none";
+  }
+
+  function calcAmount() {
+    const qty = Math.max(1, parseInt(document.getElementById("child-qty").value, 10) || 1);
+    const rate = Math.max(0, parseFloat(document.getElementById("rate-per-child").value) || 0);
+    const stdTotal = qty * rate;
+    if (!manualAmountOverride) {
+      document.getElementById("entry-amount").value = stdTotal;
+    }
+    updateAmountHint();
+  }
+
+  function saveOpeningCash() {
+    state.openingCash = Math.max(0, parseFloat(document.getElementById("opening-cash").value) || 0);
+    try { localStorage.setItem("ser_kz_open_cash", String(state.openingCash)); } catch (e) {}
+    if (fbDb) { try { fbDb.ref("kids_zone_meta/openingCash").set(state.openingCash); } catch (e) {} }
+    renderKPIs();
+  }
+
+  function persist() {
+    try { localStorage.setItem("ser_kz_entries", JSON.stringify(state.entries)); } catch (e) {}
+  }
+
+  function addEntry() {
+    const nameEl = document.getElementById("child-name");
+    const name = (nameEl && nameEl.value || "").trim();
+    if (!name) { toast("Child Name enter karein"); if (nameEl) nameEl.focus(); return; }
+    const qty = Math.max(1, parseInt(document.getElementById("child-qty").value, 10) || 1);
+    const guardian = (document.getElementById("guardian-name").value || "").trim();
+    const phone = (document.getElementById("guardian-phone").value || "").trim();
+    const rate = Math.max(0, parseFloat(document.getElementById("rate-per-child").value) || 0);
+    const stdAmount = qty * rate;
+    const amount = Math.max(0, parseFloat(document.getElementById("entry-amount").value) || 0);
+    const due = Math.max(0, stdAmount - amount);
+    const dueNote = (document.getElementById("due-note") && document.getElementById("due-note").value.trim()) || "";
+    const qrRef = (document.getElementById("qr-ref") && document.getElementById("qr-ref").value.trim()) || "";
+
+    const rec = {
+      id: "KZ-" + Date.now().toString().slice(-6),
+      childName: name,
+      qty: qty,
+      guardian: guardian,
+      phone: phone,
+      inTime: new Date().toISOString(),
+      outTime: null,
+      mode: state.payMode,
+      qrRef: qrRef,
+      rate: rate,
+      stdAmount: stdAmount,
+      amount: amount,
+      due: due,
+      dueNote: dueNote
+    };
+    state.entries.unshift(rec);
     persist();
+    if (fbDb) { try { fbDb.ref("kids_zone_entries/" + rec.id).set(rec); } catch (e) {} }
+
+    nameEl.value = "";
+    document.getElementById("child-qty").value = "1";
+    document.getElementById("guardian-name").value = "";
+    document.getElementById("guardian-phone").value = "";
+    if (document.getElementById("due-note")) document.getElementById("due-note").value = "";
+    if (document.getElementById("qr-ref")) document.getElementById("qr-ref").value = "";
+    manualAmountOverride = false;
+    calcAmount();
     renderAll();
-    if (badge) { badge.textContent = "Firebase Live"; badge.classList.add("live"); }
-  }, err => {
-    if (badge) {
-      badge.textContent = (err && err.code === "PERMISSION_DENIED") ? "Auth Required" : "Sync Error";
-      badge.classList.remove("live");
+    toast("Checked in: " + name);
+  }
+
+  function markOut(id) {
+    const rec = state.entries.find(e => e.id === id);
+    if (!rec || rec.outTime) return;
+    rec.outTime = new Date().toISOString();
+    persist();
+    if (fbDb) { try { fbDb.ref("kids_zone_entries/" + id).update({ outTime: rec.outTime }); } catch (e) {} }
+    renderAll();
+    toast("Marked Out: " + rec.childName);
+  }
+
+  function deleteEntry(id) {
+    if (!confirm("Delete this entry?")) return;
+    state.entries = state.entries.filter(e => e.id !== id);
+    persist();
+    if (fbDb) { try { fbDb.ref("kids_zone_entries/" + id).remove(); } catch (e) {} }
+    renderAll();
+  }
+
+  function clearCompletedToday() {
+    if (!confirm("Remove all checked-out entries?")) return;
+    const outIds = state.entries.filter(e => !!e.outTime).map(e => e.id);
+    state.entries = state.entries.filter(e => !e.outTime);
+    persist();
+    if (fbDb) { outIds.forEach(id => { try { fbDb.ref("kids_zone_entries/" + id).remove(); } catch (e) {} }); }
+    renderAll();
+  }
+
+  function playAlertChime() {
+    if (!state.soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime;
+      [784, 988].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.14, now + i * 0.14);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.25);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + i * 0.14); osc.stop(now + i * 0.14 + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    state.soundOn = !state.soundOn;
+    try { localStorage.setItem("ser_kz_sound", state.soundOn ? "1" : "0"); } catch (e) {}
+    const b = document.getElementById("btn-sound");
+    if (b) b.textContent = "Alert: " + (state.soundOn ? "ON" : "OFF");
+    if (state.soundOn) playAlertChime();
+  }
+
+  function saveAlertLimit() {
+    const sel = document.getElementById("alert-limit");
+    state.alertMin = sel ? (parseInt(sel.value, 10) || 60) : 60;
+    try { localStorage.setItem("ser_kz_alert_min", String(state.alertMin)); } catch (e) {}
+    renderActiveStrip();
+    renderTable();
+  }
+
+  function formatTimer(inIso, outIso) {
+    const start = new Date(inIso).getTime();
+    const end = outIso ? new Date(outIso).getTime() : Date.now();
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return { txt: "00:00", cls: "", mins: 0 };
+    const sec = Math.max(0, Math.floor((end - start) / 1000));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const txt = h > 0 ? (h + ":" + String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0")) : (String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0"));
+    const mins = h * 60 + m;
+    const limit = state.alertMin || 60;
+    const warnAt = Math.max(15, Math.floor(limit * 0.75));
+    const cls = outIso ? "" : (mins >= limit ? "late" : (mins >= warnAt ? "warn" : ""));
+    return { txt: txt, cls: cls, mins: mins };
+  }
+
+  function renderKPIs() {
+    let activeKids = 0, qrSum = 0, cashSum = 0, dueSum = 0;
+    state.entries.forEach(e => {
+      if (!e.outTime) activeKids += (Number(e.qty) || 1);
+      const amt = Number(e.amount) || 0;
+      const std = Number(e.stdAmount) || (Number(e.qty || 1) * (Number(e.rate) || 200));
+      const due = e.due !== undefined ? (Number(e.due) || 0) : Math.max(0, std - amt);
+      dueSum += due;
+      if (e.mode === "Cash") cashSum += amt;
+      else qrSum += amt;
+    });
+    const grand = qrSum + cashSum;
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt("kpi-active-kids", activeKids);
+    setTxt("kpi-qr", "₹" + qrSum);
+    setTxt("kpi-cash", "₹" + cashSum);
+    setTxt("kpi-grand", "₹" + grand);
+    setTxt("kpi-due", "₹" + dueSum);
+    setTxt("kpi-close", "₹" + (state.openingCash + cashSum));
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("log-tbody");
+    if (!tbody) return;
+    if (!state.entries.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">No entries yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = state.entries.map(e => {
+      const inStr = new Date(e.inTime).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+      const outStr = e.outTime ? new Date(e.outTime).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "-";
+      const tm = formatTimer(e.inTime, e.outTime);
+      const gTxt = [e.guardian, e.phone].filter(Boolean).join(" • ") || "-";
+      return '<tr>' +
+        '<td><b>' + esc(e.childName) + '</b></td>' +
+        '<td>' + e.qty + '</td>' +
+        '<td>' + esc(gTxt) + '</td>' +
+        '<td>' + inStr + '</td>' +
+        '<td>' + outStr + '</td>' +
+        '<td><span class="timer-pill ' + tm.cls + '" data-in="' + esc(e.inTime) + '" data-out="' + esc(e.outTime || '') + '">' + tm.txt + '</span></td>' +
+        '<td><b>' + esc(e.mode) + '</b>' + (e.qrRef ? '<div style="font-size:10px;color:var(--muted);">Ref: ' + esc(e.qrRef) + '</div>' : '') + '</td>' +
+        '<td style="color:var(--gold);font-weight:800;">₹' + (Number(e.amount) || 0) + ((Number(e.due) || 0) > 0 ? '<span class="due-pill" title="' + esc(e.dueNote || 'Pending due') + '">Due ₹' + Number(e.due) + '</span>' : '') + '</td>' +
+        '<td style="white-space:nowrap;">' +
+          (e.outTime ? '<span class="status-done">OUT</span> ' : '<button type="button" class="btn-out" data-action="out" data-id="' + esc(e.id) + '">Mark Out</button> ') +
+          '<button type="button" class="btn-del" data-action="del" data-id="' + esc(e.id) + '">Del</button>' +
+        '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function tickTimers() {
+    let newlyLate = null;
+    state.entries.forEach(e => {
+      if (e.outTime) return;
+      const tm = formatTimer(e.inTime, null);
+      if (tm.cls === "late" && !alertedIds.has(e.id)) {
+        alertedIds.add(e.id);
+        newlyLate = e.childName;
+      }
+    });
+    if (newlyLate) {
+      playAlertChime();
+      toast("Time limit reached: " + newlyLate);
+    }
+    document.querySelectorAll(".active-kid-card[data-in]").forEach(card => {
+      const tm = formatTimer(card.getAttribute("data-in"), null);
+      card.className = "active-kid-card" + (tm.cls ? " " + tm.cls : "");
+    });
+    document.querySelectorAll(".timer-pill[data-in]").forEach(el => {
+      const inIso = el.getAttribute("data-in");
+      const outIso = el.getAttribute("data-out") || null;
+      if (outIso) return;
+      const tm = formatTimer(inIso, null);
+      el.textContent = tm.txt;
+      el.className = "timer-pill" + (tm.cls ? " " + tm.cls : "");
+    });
+  }
+
+  function renderActiveStrip() {
+    const box = document.getElementById("active-strip");
+    if (!box) return;
+    const q = ((document.getElementById("filter-q") && document.getElementById("filter-q").value) || "").trim().toLowerCase();
+    const active = state.entries
+      .filter(e => !e.outTime)
+      .filter(e => !q || (e.childName || "").toLowerCase().includes(q) || (e.guardian || "").toLowerCase().includes(q) || (e.phone || "").toLowerCase().includes(q))
+      .sort((a, b) => (a.inTime || "").localeCompare(b.inTime || ""));
+
+    if (!active.length) {
+      box.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:12.5px;padding:8px 2px;">Koi bachcha andar nahi hai.</div>';
+      return;
+    }
+    box.innerHTML = active.map(e => {
+      const inStr = new Date(e.inTime).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+      const tm = formatTimer(e.inTime, null);
+      return '<div class="active-kid-card ' + tm.cls + '" data-card-id="' + esc(e.id) + '" data-in="' + esc(e.inTime) + '">' +
+        '<div class="ak-top"><div class="ak-name">' + esc(e.childName) + '</div><span class="ak-qty">' + e.qty + ' ' + (e.qty > 1 ? "Kids" : "Kid") + '</span></div>' +
+        '<div class="ak-meta">In: ' + inStr + (e.guardian ? " • " + esc(e.guardian) : "") + '</div>' +
+        '<div class="ak-foot"><span class="timer-pill ' + tm.cls + '" data-in="' + esc(e.inTime) + '">' + tm.txt + '</span>' +
+        '<button type="button" class="btn-out" data-action="out" data-id="' + esc(e.id) + '">Mark Out</button></div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderAll() { renderKPIs(); renderActiveStrip(); renderTable(); }
+
+  function exportCSV() {
+    if (!state.entries.length) { toast("No entries to export"); return; }
+    const rows = [["ID","Child","Qty","Guardian","Phone","InTime","OutTime","Mode","QRRef","PaidAmount","DueAmount","DueNote"]];
+    state.entries.forEach(e => rows.push([e.id, e.childName, e.qty, e.guardian || "", e.phone || "", e.inTime, e.outTime || "", e.mode, e.qrRef || "", e.amount, e.due || 0, e.dueNote || ""]));
+    const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+    a.download = "Shan-E-Rohtas-Kids-Zone.csv";
+    a.click();
+  }
+
+  function attachKidsZoneListeners() {
+    if (!fbDb) return;
+    const badge = document.getElementById("sync-badge");
+    fbDb.ref("kids_zone_entries").on("value", snap => {
+      const val = snap.val();
+      const merged = new Map();
+      (state.entries || []).forEach(e => { if (e && e.id) merged.set(e.id, e); });
+      if (val && typeof val === "object") {
+        Object.values(val).forEach(e => {
+          if (!e || !e.id) return;
+          const prev = merged.get(e.id);
+          if (!prev || (e.outTime && !prev.outTime) || (e.inTime || "") >= (prev.inTime || "")) {
+            merged.set(e.id, e);
+          }
+        });
+      }
+      state.entries = Array.from(merged.values()).sort((a,b) => (b.inTime || "").localeCompare(a.inTime || ""));
+      persist();
+      renderAll();
+      if (badge) { badge.textContent = "Firebase Live"; badge.classList.add("live"); }
+    }, err => {
+      if (badge) {
+        badge.textContent = (err && err.code === "PERMISSION_DENIED") ? "Auth Required" : "Sync Error";
+        badge.classList.remove("live");
+      }
+    });
+  }
+
+  function initFirebase() {
+    if (typeof firebase === "undefined") return;
+    let cfg = null;
+    if (window.SER_FIREBASE_CONFIG && window.SER_FIREBASE_CONFIG.databaseURL) cfg = window.SER_FIREBASE_CONFIG;
+    else {
+      try { const r = JSON.parse(localStorage.getItem("ser_firebase_config") || "null"); if (r && r.databaseURL) cfg = r; } catch (e) {}
+    }
+    if (!cfg) return;
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      fbDb = firebase.database();
+      const badge = document.getElementById("sync-badge");
+      if (badge) { badge.textContent = "Firebase Connecting"; badge.classList.remove("live"); }
+      if (firebase.auth) {
+        firebase.auth().onAuthStateChanged(user => {
+          if (user) attachKidsZoneListeners();
+          else firebase.auth().signInAnonymously().then(attachKidsZoneListeners).catch(attachKidsZoneListeners);
+        });
+      } else {
+        attachKidsZoneListeners();
+      }
+    } catch (e) {}
+  }
+
+  // Delegated click handler so buttons ALWAYS work
+  document.addEventListener("click", function(ev) {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+    const action = btn.getAttribute("data-action");
+    const id = btn.getAttribute("data-id");
+    if (action === "out" && id) { ev.preventDefault(); markOut(id); return; }
+    if (action === "del" && id) { ev.preventDefault(); deleteEntry(id); return; }
+    if (btn.id === "opt-qr") { ev.preventDefault(); setPayMode("QR"); return; }
+    if (btn.id === "opt-cash") { ev.preventDefault(); setPayMode("Cash"); return; }
+    if (btn.id === "btn-pin-mode") { ev.preventDefault(); togglePinEnabled(); return; }
+    if (btn.id === "btn-sound") { ev.preventDefault(); toggleSound(); return; }
+    if (btn.id === "btn-reset-amt") { ev.preventDefault(); resetAutoAmount(); return; }
+    if (btn.textContent && btn.textContent.trim() === "+") {
+      if (btn.closest(".qty-stepper")) { ev.preventDefault(); stepKids(1); }
+    } else if (btn.textContent && btn.textContent.trim() === "-") {
+      if (btn.closest(".qty-stepper")) { ev.preventDefault(); stepKids(-1); }
     }
   });
-  fbDb.ref("kids_zone_meta/openingCash").on("value", snap => {
-    const v = snap.val();
-    if (v !== null && v !== undefined && Number.isFinite(Number(v))) {
-      state.openingCash = Math.max(0, Number(v));
-      localStorage.setItem("ser_kz_open_cash", String(state.openingCash));
-      const inp = document.getElementById("opening-cash");
-      if (inp && document.activeElement !== inp) inp.value = state.openingCash;
-      renderKPIs();
-    }
-  }, () => {});
-}
 
-function initFirebase() {
-  let cfg = null;
-  if (window.SER_FIREBASE_CONFIG && window.SER_FIREBASE_CONFIG.databaseURL) cfg = window.SER_FIREBASE_CONFIG;
-  else {
-    try { const r = JSON.parse(localStorage.getItem("ser_firebase_config") || "null"); if (r && r.databaseURL) cfg = r; } catch (e) {}
-  }
-  if (!cfg) return;
-  try {
-    if (!firebase.apps.length) firebase.initializeApp(cfg);
-    fbDb = firebase.database();
-    const badge = document.getElementById("sync-badge");
-    if (badge) { badge.textContent = "Firebase Connecting"; badge.classList.remove("live"); }
-    if (firebase.auth) {
-      firebase.auth().onAuthStateChanged(user => {
-        if (user) {
-          attachKidsZoneListeners();
-        } else {
-          firebase.auth().signInAnonymously().then(() => attachKidsZoneListeners()).catch(() => attachKidsZoneListeners());
-        }
-      });
-    } else {
-      attachKidsZoneListeners();
-    }
-  } catch (e) {}
-}
+  // Expose minimal helpers for inline attributes
+  window.pinKey = pinKey;
+  window.pinClear = pinClear;
+  window.pinSubmit = pinSubmit;
+  window.onDirectPinInput = onDirectPinInput;
+  window.resetLockPinNow = resetLockPinNow;
+  window.openPinModal = openPinModal;
+  window.closePinModal = closePinModal;
+  window.saveNewPin = saveNewPin;
+  window.lockScreen = lockScreen;
+  window.togglePinEnabled = togglePinEnabled;
+  window.setPayMode = setPayMode;
+  window.stepKids = stepKids;
+  window.calcAmount = calcAmount;
+  window.onManualAmountInput = onManualAmountInput;
+  window.resetAutoAmount = resetAutoAmount;
+  window.addEntry = addEntry;
+  window.markOut = markOut;
+  window.deleteEntry = deleteEntry;
+  window.saveOpeningCash = saveOpeningCash;
+  window.exportCSV = exportCSV;
+  window.clearCompletedToday = clearCompletedToday;
+  window.toggleSound = toggleSound;
+  window.saveAlertLimit = saveAlertLimit;
+  window.renderActiveStrip = renderActiveStrip;
 
-window.addEventListener("DOMContentLoaded", () => {
-  syncPinModeBadge();
-  const ov = document.getElementById("lock-overlay");
-  if (ov) {
-    if (state.pinEnabled && sessionStorage.getItem("ser_kz_unlocked") !== "1") {
-      ov.style.display = "flex";
-      ov.classList.add("force-lock");
-    } else {
-      ov.classList.remove("force-lock");
-      ov.style.display = "none";
+  window.addEventListener("DOMContentLoaded", function() {
+    syncPinModeBadge();
+    const ov = document.getElementById("lock-overlay");
+    if (ov) {
+      let unlocked = false;
+      try { unlocked = sessionStorage.getItem("ser_kz_unlocked") === "1"; } catch (e) {}
+      if (state.pinEnabled && !unlocked) { ov.style.display = "flex"; ov.classList.add("force-lock"); }
+      else { ov.classList.remove("force-lock"); ov.style.display = "none"; }
     }
-  }
-  document.getElementById("opening-cash").value = state.openingCash;
-  const al = document.getElementById("alert-limit");
-  if (al) al.value = String(state.alertMin || 120);
-  const sb = document.getElementById("btn-sound");
-  if (sb) sb.textContent = "Alert: " + (state.soundOn ? "ON" : "OFF");
-  setPayMode(state.payMode);
-  calcAmount();
-  renderAll();
-  initFirebase();
-  setInterval(tickTimers, 1000);
-});
+    const oc = document.getElementById("opening-cash");
+    if (oc) oc.value = state.openingCash;
+    const al = document.getElementById("alert-limit");
+    if (al) al.value = String(state.alertMin || 120);
+    const sb = document.getElementById("btn-sound");
+    if (sb) sb.textContent = "Alert: " + (state.soundOn ? "ON" : "OFF");
+    setPayMode(state.payMode);
+    calcAmount();
+    renderAll();
+    initFirebase();
+    setInterval(tickTimers, 1000);
+  });
+})();
 </script>
 </body>
 </html>

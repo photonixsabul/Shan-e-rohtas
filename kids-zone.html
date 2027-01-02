@@ -1,216 +1,809 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Restaurant with Kids Play Zone in Sasaram | Shan-E-Rohtas</title>
-  <meta name="description" content="Safe outdoor kids play zone with slides and swings plus family dining at Shan-E-Rohtas, Budhan Mor near Mahindra Showroom, Sasaram 821115." />
-  <link rel="canonical" href="https://shan-e-rohtas.com/kids-zone.html" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Shan-E-Rohtas" />
-  <meta property="og:title" content="Restaurant with Kids Play Zone in Sasaram | Shan-E-Rohtas" />
-  <meta property="og:description" content="Safe outdoor kids play zone with slides and swings plus family dining at Shan-E-Rohtas, Budhan Mor near Mahindra Showroom, Sasaram 821115." />
-  <meta property="og:url" content="https://shan-e-rohtas.com/kids-zone.html" />
-  <meta property="og:image" content="https://shan-e-rohtas.com/kids-play-zone.JPG" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Restaurant with Kids Play Zone in Sasaram | Shan-E-Rohtas" />
-  <meta name="twitter:description" content="Safe outdoor kids play zone with slides and swings plus family dining at Shan-E-Rohtas, Budhan Mor near Mahindra Showroom, Sasaram 821115." />
-  <meta name="twitter:image" content="https://shan-e-rohtas.com/kids-play-zone.JPG" />
-  <link rel="icon" type="image/png" href="SHAN-E-ROHTAS.PNG" />
-  <link rel="stylesheet" href="style.css" />
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0T3LFMS7QW"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-0T3LFMS7QW');
-  </script>
-  <!-- Meta Pixel Code -->
-  <script>
-  !function(f,b,e,v,n,t,s)
-  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window, document,'script',
-  'https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '1161933459581389');
-  fbq('track', 'PageView');
-  </script>
-  <noscript><img height="1" width="1" style="display:none"
-  src="https://www.facebook.com/tr?id=1161933459581389&ev=PageView&noscript=1"
-  /></noscript>
-  <!-- End Meta Pixel Code -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Shan-E-Rohtas | Kids Play Zone Entry Counter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --card: #1f232d;
+  --border: #2c3240;
+  --maroon: #5B1422;
+  --maroon-dark: #3B0B15;
+  --gold: #d4af37;
+  --gold-light: #F5D77F;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --green: #16a34a;
+  --amber: #d97706;
+  --red: #dc2626;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+button, input, select { font-family: inherit; }
+
+/* Lock PIN Overlay */
+#lock-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: radial-gradient(circle at top, #2d0911 0%, #0d0f13 72%);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.lock-card {
+  width: 100%; max-width: 350px; background: var(--panel);
+  border: 1.5px solid rgba(212,175,55,0.45); border-radius: 18px;
+  padding: 26px 22px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+}
+.lock-brand { font-family: 'Cinzel Decorative', Georgia, serif; color: var(--gold); font-size: 20px; }
+.lock-sub { font-size: 12px; color: var(--muted); margin: 4px 0 14px; }
+.lock-err { color: #fca5a5; font-size: 12px; min-height: 18px; margin-bottom: 8px; font-weight: 700; }
+.pin-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; }
+.pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gold); }
+.pin-dot.filled { background: var(--gold); }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.pin-btn {
+  padding: 13px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 18px; font-weight: 800; cursor: pointer;
+}
+.pin-btn:hover { border-color: var(--gold); }
+.pin-btn.accent { background: var(--maroon); color: var(--gold-light); border-color: var(--gold); }
+
+/* Header */
+header {
+  background: linear-gradient(90deg, var(--maroon-dark), var(--panel));
+  border-bottom: 2px solid var(--gold);
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 100;
+}
+.h-title { font-family: 'Cinzel Decorative', Georgia, serif; color: var(--gold-light); font-size: 18px; }
+.h-sub { font-size: 11px; color: var(--muted); }
+.h-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sync-badge {
+  font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+  background: rgba(217,119,6,0.2); color: #fcd34d; border: 1px solid rgba(251,191,36,0.45);
+}
+.sync-badge.live { background: rgba(22,163,74,0.2); color: #86efac; border-color: rgba(74,222,128,0.45); }
+.btn-top {
+  padding: 7px 12px; border-radius: 9px; border: 1px solid var(--gold);
+  background: var(--card); color: var(--gold-light); font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.btn-top:hover { background: var(--maroon); }
+
+.wrap { max-width: 1180px; margin: 16px auto; padding: 0 14px; display: flex; flex-direction: column; gap: 16px; }
+
+/* Shift Summary KPIs */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+.kpi {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+}
+.kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.kpi-val { font-size: 22px; font-weight: 800; color: var(--gold); margin-top: 4px; }
+.active-strip-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px;
+}
+.active-kid-card {
+  background: var(--card); border: 1.5px solid rgba(74,222,128,0.45); border-radius: 13px;
+  padding: 11px 12px; display: flex; flex-direction: column; gap: 6px;
+}
+.active-kid-card.warn { border-color: rgba(251,191,36,0.7); background: rgba(217,119,6,0.12); }
+.active-kid-card.late { border-color: rgba(248,113,113,0.9); background: rgba(220,38,38,0.16); animation: pulseAlert 1.5s infinite; }
+@keyframes pulseAlert { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.35); } 50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); } }
+.ak-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.ak-name { font-size: 14px; font-weight: 800; color: var(--text); }
+.ak-qty { font-size: 11px; font-weight: 800; color: var(--gold-light); background: var(--maroon); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.ak-meta { font-size: 11px; color: var(--muted); }
+.ak-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
+.toolbar-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.toolbar-inline input, .toolbar-inline select {
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 12px;
+}
+
+/* Entry Form Card */
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+}
+.card-title { font-size: 15px; font-weight: 800; color: var(--gold); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.field input, .field select {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 13.5px;
+}
+.field input:focus, .field select:focus { outline: none; border-color: var(--gold); }
+.qty-stepper {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--card); border: 1.5px solid var(--border); border-radius: 10px; padding: 4px;
+}
+.qty-step-btn {
+  width: 38px; height: 34px; border-radius: 8px; border: 1px solid var(--gold);
+  background: var(--maroon); color: var(--gold-light); font-size: 18px; font-weight: 800; cursor: pointer;
+}
+.qty-step-btn:active { transform: scale(0.95); }
+.qty-stepper input {
+  flex: 1; min-width: 54px; text-align: center; border: none !important;
+  background: transparent !important; font-weight: 800; font-size: 15px !important; padding: 4px !important;
+}
+.amt-meta-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  margin-top: 4px; font-size: 11px; flex-wrap: wrap;
+}
+.btn-reset-amt {
+  background: transparent; border: 1px solid rgba(212,175,55,0.45); color: var(--gold-light);
+  border-radius: 6px; padding: 2px 7px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+}
+.due-pill {
+  display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; background: rgba(217,119,6,0.22);
+  color: #fcd34d; border: 1px solid rgba(251,191,36,0.55);
+}
+.pay-toggle { display: flex; gap: 8px; }
+.pay-opt {
+  flex: 1; padding: 10px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: var(--card); color: var(--text); font-weight: 800; font-size: 13px; cursor: pointer;
+}
+.pay-opt.active { background: var(--maroon); border-color: var(--gold); color: var(--gold-light); }
+.btn-primary {
+  margin-top: 12px; width: 100%; padding: 13px; border-radius: 12px; border: 1.5px solid var(--gold);
+  background: linear-gradient(135deg, var(--maroon-dark), var(--maroon)); color: var(--gold-light);
+  font-size: 15px; font-weight: 800; cursor: pointer;
+}
+.btn-primary:hover { filter: brightness(1.08); }
+
+/* Shift Close Bar */
+.shift-bar { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.shift-bar .field { flex: 1; min-width: 160px; }
+.btn-sec {
+  padding: 10px 14px; border-radius: 10px; border: 1px solid var(--gold);
+  background: var(--card); color: var(--gold-light); font-weight: 800; font-size: 12.5px; cursor: pointer;
+}
+
+/* Active & History Table */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 11px; text-align: left; border-bottom: 1px solid var(--border); font-size: 12.5px; white-space: nowrap; }
+th { background: var(--card); color: var(--gold); font-weight: 800; }
+.timer-pill {
+  display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+  background: rgba(22,163,74,0.2); color: #86efac; border: 1px solid rgba(74,222,128,0.45);
+}
+.timer-pill.warn { background: rgba(217,119,6,0.24); color: #fcd34d; border-color: rgba(251,191,36,0.6); }
+.timer-pill.late { background: rgba(220,38,38,0.28); color: #fecaca; border-color: rgba(248,113,113,0.75); }
+.btn-out {
+  padding: 6px 11px; border-radius: 8px; border: none; background: var(--green);
+  color: #fff; font-weight: 800; font-size: 11.5px; cursor: pointer;
+}
+.btn-del {
+  padding: 6px 9px; border-radius: 8px; border: 1px solid rgba(239,68,68,0.5);
+  background: rgba(220,38,38,0.18); color: #fca5a5; font-weight: 700; font-size: 11.5px; cursor: pointer;
+}
+.status-done { color: #86efac; font-weight: 800; }
+
+/* PIN Change Modal */
+#pin-modal {
+  position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.75);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+#pin-modal.open { display: flex; }
+.modal-box {
+  width: 100%; max-width: 360px; background: var(--panel); border: 1.5px solid var(--gold);
+  border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px;
+}
+
+#toast {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+  background: #111827; color: var(--gold-light); border: 1px solid var(--gold);
+  padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800;
+  display: none; z-index: 99999;
+}
+</style>
 </head>
 <body>
-  <div id="scroll-progress" class="scroll-progress"></div>
 
-  <div id="preloader" class="preloader">
-    <div class="preloader-ring">
-      <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Emblem" />
+<div id="lock-overlay">
+  <div class="lock-card">
+    <div class="lock-brand">SHAN-E-ROHTAS</div>
+    <div class="lock-sub">Kids Play Zone Entry • Lock PIN</div>
+    <div class="lock-err" id="lock-err"></div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
     </div>
-    <div class="preloader-title">SHAN-E-ROHTAS</div>
-    <div class="preloader-sub">Sasaram | Family Dining &amp; Celebrations</div>
+    <div class="pin-pad">
+      <button class="pin-btn" onclick="pinKey('1')">1</button>
+      <button class="pin-btn" onclick="pinKey('2')">2</button>
+      <button class="pin-btn" onclick="pinKey('3')">3</button>
+      <button class="pin-btn" onclick="pinKey('4')">4</button>
+      <button class="pin-btn" onclick="pinKey('5')">5</button>
+      <button class="pin-btn" onclick="pinKey('6')">6</button>
+      <button class="pin-btn" onclick="pinKey('7')">7</button>
+      <button class="pin-btn" onclick="pinKey('8')">8</button>
+      <button class="pin-btn" onclick="pinKey('9')">9</button>
+      <button class="pin-btn" onclick="pinClear()">C</button>
+      <button class="pin-btn" onclick="pinKey('0')">0</button>
+      <button class="pin-btn accent" onclick="pinSubmit()">OK</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div>
+    <div class="h-title">SHAN-E-ROHTAS</div>
+    <div class="h-sub">Kids Play Zone &amp; Fun Park Entry Counter • 2 Hrs Indoor + Outdoor (₹200)</div>
+  </div>
+  <div class="h-actions">
+    <span class="sync-badge" id="sync-badge">Local Mode</span>
+    <button type="button" class="btn-top" onclick="openPinModal()">Change Lock PIN</button>
+    <button type="button" class="btn-top" onclick="lockScreen()">Lock</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-lbl">Active Kids Inside</div><div class="kpi-val" id="kpi-active-kids">0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Total QR Payment</div><div class="kpi-val" id="kpi-qr">₹0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Total Cash Payment</div><div class="kpi-val" id="kpi-cash">₹0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Grand Total</div><div class="kpi-val" id="kpi-grand">₹0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Pending Due</div><div class="kpi-val" id="kpi-due" style="color:#fcd34d;">₹0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Counter Close (Open+Cash)</div><div class="kpi-val" id="kpi-close">₹0</div></div>
   </div>
 
-  <div class="top-bar">
-    <div class="container top-bar-inner">
-      <span>Budhan Mor, Near Mahindra Showroom, Sasaram, Rohtas 821115</span>
-      <span>Open Daily: 12:00 PM to 10:00 PM | Call &amp; WhatsApp: <a href="tel:+917042566700">7042566700</a> / <a href="tel:+919315119566">9315119566</a></span>
+  <div class="card">
+    <div class="card-title">
+      <span>Active Kids Inside (Longest Stay First)</span>
+      <div class="toolbar-inline">
+        <input type="text" id="filter-q" placeholder="Search child / mobile..." oninput="renderActiveStrip()" autocomplete="off">
+        <label style="font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;">
+          Alert (min):
+          <select id="alert-limit" onchange="saveAlertLimit()">
+            <option value="30">30m</option>
+            <option value="60">60m</option>
+            <option value="120" selected>120m (2h)</option>
+            <option value="180">180m</option>
+          </select>
+        </label>
+        <button type="button" class="btn-sec" style="padding:6px 10px;font-size:11.5px;" id="btn-sound" onclick="toggleSound()">Alert: ON</button>
+      </div>
+    </div>
+    <div class="active-strip-grid" id="active-strip"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>New Entry</span>
+      <span style="font-size:12px;color:var(--muted);">Live timer starts on In Time</span>
+    </div>
+    <form id="entry-form" autocomplete="off" onsubmit="event.preventDefault(); addEntry();">
+      <div class="form-grid">
+        <div class="field">
+          <label>Child Name</label>
+          <input type="text" id="child-name" required placeholder="e.g. Aarav" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Child Quantity (Tap +/-)</label>
+          <div class="qty-stepper">
+            <button type="button" class="qty-step-btn" onclick="stepKids(-1)">-</button>
+            <input type="number" id="child-qty" min="1" value="1" required oninput="calcAmount()" autocomplete="off">
+            <button type="button" class="qty-step-btn" onclick="stepKids(1)">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Guardian / Parent Name</label>
+          <input type="text" id="guardian-name" placeholder="Optional" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Guardian Mobile</label>
+          <input type="tel" id="guardian-phone" placeholder="Optional" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Rate per Child (₹)</label>
+          <input type="number" id="rate-per-child" min="0" value="200" oninput="calcAmount()" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Paid Amount (₹)</label>
+          <input type="number" id="entry-amount" min="0" value="200" required oninput="onManualAmountInput()" autocomplete="off">
+          <div class="amt-meta-row">
+            <span id="amt-calc-hint" style="color:var(--muted);">Std: ₹200 • Due: ₹0</span>
+            <button type="button" class="btn-reset-amt" id="btn-reset-amt" style="display:none;" onclick="resetAutoAmount()">Auto Std</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Shortfall / Due Note</label>
+          <input type="text" id="due-note" placeholder="e.g. Partial cash, balance later" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Payment Mode</label>
+          <div class="pay-toggle">
+            <button type="button" class="pay-opt active" id="opt-qr" onclick="setPayMode('QR')">QR</button>
+            <button type="button" class="pay-opt" id="opt-cash" onclick="setPayMode('Cash')">Cash</button>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary">Check In &amp; Start Timer</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Shift / Counter Close Summary</div>
+    <div class="shift-bar">
+      <div class="field">
+        <label>Opening Cash (₹)</label>
+        <input type="number" id="opening-cash" min="0" value="0" oninput="saveOpeningCash()" autocomplete="off">
+      </div>
+      <button type="button" class="btn-sec" onclick="exportCSV()">Export CSV</button>
+      <button type="button" class="btn-sec" onclick="clearCompletedToday()">Clear Out Entries</button>
     </div>
   </div>
 
-  <nav class="navbar">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand-logo">
-        <div class="brand-crest">
-          <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Logo" />
-        </div>
-        <div class="brand-text-wrap">
-          <span class="brand-title">SHAN-E-ROHTAS</span>
-          <span class="brand-sub">Restaurant | Party Hall | Kids Zone</span>
-        </div>
-      </a>
-      <button class="menu-toggle" aria-label="Toggle Menu">
-        <span></span><span></span><span></span>
-      </button>
-      <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="menu.html">Menu</a></li>
-        <li><a href="party-hall.html">Party Hall</a></li>
-        <li><a href="kids-zone.html" class="active">Kids Zone</a></li>
-        <li><a href="gallery.html">Gallery</a></li>
-        <li><a href="blog.html">Blog</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a href="admin.html" class="nav-admin-link">Admin</a></li>
-        <li><a href="contact.html#booking" class="btn btn-gold nav-cta">Book Table</a></li>
-      </ul>
+  <div class="card">
+    <div class="card-title">Entry Log &amp; Live Timers</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Child</th>
+            <th>Qty</th>
+            <th>Guardian</th>
+            <th>In Time</th>
+            <th>Out Time</th>
+            <th>Live Timer</th>
+            <th>Mode</th>
+            <th>Amount</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="log-tbody"></tbody>
+      </table>
     </div>
-  </nav>  <section class="tone-dark page-hero">
-    <canvas id="gold-particles" class="gold-particles"></canvas>
-    <div class="container">
-      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Kids Zone</span></div>
-      <span class="eyebrow" style="display:block;">Joyful Outdoor Fun</span>
-      <h1 class="dual-heading">Dedicated <span>Kids Play Zone</span></h1>
-      <p class="section-lead" style="margin:0 auto;">Where children enjoy slides, swings, and open play while parents dine in peace at Shan-E-Rohtas, Sasaram.</p>
-    </div>
-  </section>
-  <section class="tone-light section-pad">
-    <div class="container split-grid">
-      <div class="split-media reveal-curtain">
-        <img src="kids-play-zone.JPG" alt="Kids play zone with slides and swings for family outings at Shan-E-Rohtas Sasaram" />
-      </div>
-      <div class="reveal">
-        <span class="eyebrow">Stress-Free Family Outings</span>
-        <h2 class="dual-heading">Happy Kids, <span>Relaxed Parents</span></h2>
-        <p style="color:var(--text-muted-dark); margin-bottom:16px;">Dining out with children becomes effortless when they have their own dedicated space to play. At Shan-E-Rohtas, our outdoor kids play zone is designed specifically for family outings and birthday gatherings in Sasaram.</p>
-        <ul class="feature-list">
-          <li><span class="feature-icon">&#10022;</span><span><strong>Colorful Slides &amp; Swings:</strong> Engaging outdoor play equipment suited for toddlers and young children.</span></li>
-          <li><span class="feature-icon">&#10022;</span><span><strong>Open &amp; Airy Environment:</strong> Refreshing outdoor setting right alongside our family dining and courtyard area.</span></li>
-          <li><span class="feature-icon">&#10022;</span><span><strong>Kid-Approved Food Options:</strong> Mild curries, crispy snacks, noodles, fries, and milkshakes available on the menu.</span></li>
-        </ul>
-        <a href="contact.html#booking" class="btn btn-emerald">Plan a Family Visit</a>
-      </div>
-    </div>
-  </section>
-  <footer class="footer">
-    <div class="container">
-      <div class="glass-panel footer-cta-strip reveal">
-        <div>
-          <h3>Plan Your Family Meal or <span>Celebration</span> in Sasaram</h3>
-          <p>Budhan Mor, Near Mahindra Showroom, Sasaram, Rohtas 821115 | Open Daily 12:00 PM to 10:00 PM</p>
-        </div>
-        <a href="https://wa.me/917042566700?text=Hello%20Shan-E-Rohtas%2C%20I%20would%20like%20to%20inquire%20about%20a%20booking." target="_blank" rel="noopener" class="btn btn-gold">Book on WhatsApp</a>
-      </div>
-
-      <div class="footer-grid">
-        <div>
-          <div class="footer-brand-row">
-            <img src="SHAN-E-ROHTAS.PNG" alt="Shan-E-Rohtas Crest" class="footer-logo-img" />
-            <div class="brand-text-wrap">
-              <span class="brand-title">SHAN-E-ROHTAS</span>
-              <span class="brand-sub">Sasaram, Rohtas 821115</span>
-            </div>
-          </div>
-          <p style="font-size:0.9rem; margin-bottom:14px;">A dedicated multi cuisine family restaurant, AC party hall, and outdoor kids play zone created for warm hospitality and memorable gatherings in Sasaram.</p>
-          <div class="social-links-row">
-            <a href="https://www.instagram.com/shanerohtas/" target="_blank" rel="noopener" class="social-icon-btn social-ig" aria-label="Instagram @shanerohtas" title="Instagram @shanerohtas">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-              </svg>
-            </a>
-            <a href="https://www.facebook.com/shanerohtas/" target="_blank" rel="noopener" class="social-icon-btn social-fb" aria-label="Facebook @shanerohtas" title="Facebook @shanerohtas">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"></path>
-              </svg>
-            </a>
-            <a href="https://share.google/vrCcJi3M7wlpUSXqc" target="_blank" rel="noopener" class="social-icon-btn social-gmb" aria-label="Google Business Profile" title="Google Business Profile">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"></path>
-              </svg>
-            </a>
-            <a href="https://www.google.com/maps/place/Shan-E-Rohtas+Family+Restaurant+%26+Party+Hall/@24.9359044,84.019286,19.8z/data=!4m14!1m7!3m6!1s0x398db1a399d71d21:0xe632ad0b7569857d!2sShan-E-Rohtas+Family+Restaurant+%26+Party+Hall!8m2!3d24.9359007!4d84.0195285!16s%2Fg%2F11p3283t97!3m5!1s0x398db1a399d71d21:0xe632ad0b7569857d!8m2!3d24.9359007!4d84.0195285!16s%2Fg%2F11p3283t97?hl=en&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" class="social-icon-btn social-map" aria-label="Google Maps Location" title="Google Maps Location">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-            </a>
-          </div>
-        </div>
-
-        <div class="footer-links-duo">
-          <div>
-            <h4>Explore</h4>
-            <ul>
-              <li><a href="index.html">Home</a></li>
-              <li><a href="about.html">About Us</a></li>
-              <li><a href="menu.html">Dining Menu</a></li>
-              <li><a href="party-hall.html">AC Party Hall</a></li>
-              <li><a href="kids-zone.html">Kids Play Zone</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4>Guides &amp; Info</h4>
-            <ul>
-              <li><a href="gallery.html">Photo Gallery</a></li>
-              <li><a href="blog.html">Sasaram Guides</a></li>
-              <li><a href="family-dining-kids-sasaram.html">Family Dining Guide</a></li>
-              <li><a href="birthday-party-planning-sasaram.html">Birthday Hall Guide</a></li>
-              <li><a href="contact.html">Contact &amp; Location</a></li>
-              <li><a href="admin.html">Admin Panel</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="glass-panel footer-contact-card">
-          <h4>Visit &amp; Contact</h4>
-          <div class="footer-contact-list">
-            <div><span class="label">Address:</span> Budhan Mor, Near Mahindra Showroom, Sasaram, Rohtas 821115</div>
-            <div><span class="label">Hours:</span> Open Daily 12:00 PM to 10:00 PM</div>
-            <div><span class="label">Phone:</span> <a href="tel:+917042566700">+91 7042566700</a> / <a href="tel:+919315119566">+91 9315119566</a></div>
-            <div><span class="label">Email:</span> <a href="mailto:info@shan-e-rohtas.com">info@shan-e-rohtas.com</a></div>
-            <div><span class="label">WhatsApp:</span> <a href="https://wa.me/917042566700" target="_blank" rel="noopener" class="gold-link">Chat Instantly</a></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <span>&copy; 2026 Shan-E-Rohtas. All Rights Reserved.</span>
-        <span>Budhan Mor, Near Mahindra Showroom, Sasaram, Rohtas 821115</span>
-      </div>
-    </div>
-  </footer>
-
-  <div class="floating-bar">
-    <a href="https://wa.me/917042566700?text=Hello%20Shan-E-Rohtas%2C%20I%20want%20to%20book%20a%20table%20or%20party%20hall." target="_blank" rel="noopener" class="float-btn float-wa">WhatsApp Booking</a>
-    <a href="tel:+917042566700" class="float-btn float-call">Call 7042566700</a>
   </div>
+</div>
 
-  <script src="script.js"></script>
+<div id="pin-modal" onclick="if(event.target===this) closePinModal()">
+  <div class="modal-box">
+    <div style="font-size:15px;font-weight:800;color:var(--gold);">Change Lock PIN</div>
+    <div class="field">
+      <label>Current Lock PIN (4 digits)</label>
+      <input type="password" id="cur-pin-inp" maxlength="4" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>New Lock PIN (4 digits)</label>
+      <input type="password" id="new-pin-inp" maxlength="4" autocomplete="off">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button type="button" class="btn-sec" style="flex:1;" onclick="closePinModal()">Cancel</button>
+      <button type="button" class="btn-primary" style="margin-top:0;flex:1.4;padding:10px;" onclick="saveNewPin()">Save PIN</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const DEFAULT_PIN_HASH = "3ee5f75bb5cc7a4e3130bead898933c567daf154a60f32fd29eb83bb59032eec";
+const SALT = "SER_KIDZONE_PIN_V1";
+
+let state = {
+  entries: JSON.parse(localStorage.getItem("ser_kz_entries") || "[]"),
+  openingCash: parseFloat(localStorage.getItem("ser_kz_open_cash") || "0") || 0,
+  pinHash: localStorage.getItem("ser_kz_pin_hash") || DEFAULT_PIN_HASH,
+  payMode: "QR",
+  alertMin: parseInt(localStorage.getItem("ser_kz_alert_min") || "120", 10) || 120,
+  soundOn: localStorage.getItem("ser_kz_sound") !== "0"
+};
+let manualAmountOverride = false;
+let alertedIds = new Set();
+let audioCtx = null;
+let enteredPin = "";
+let fbDb = null;
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._kzToast);
+  window._kzToast = setTimeout(() => { el.style.display = "none"; }, 2400);
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+async function hashPin(pin) {
+  const raw = `${SALT}:${String(pin || "").trim()}`;
+  if (window.crypto && window.crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "fb_" + (h >>> 0).toString(16);
+}
+
+function updateDots() {
+  document.querySelectorAll("#pin-dots .pin-dot").forEach((d, i) => d.classList.toggle("filled", i < enteredPin.length));
+}
+function pinKey(k) {
+  if (enteredPin.length >= 4) return;
+  enteredPin += k;
+  document.getElementById("lock-err").textContent = "";
+  updateDots();
+  if (enteredPin.length === 4) setTimeout(pinSubmit, 120);
+}
+function pinClear() { enteredPin = ""; document.getElementById("lock-err").textContent = ""; updateDots(); }
+async function pinSubmit() {
+  const h = await hashPin(enteredPin);
+  if (h === state.pinHash) {
+    sessionStorage.setItem("ser_kz_unlocked", "1");
+    document.getElementById("lock-overlay").style.display = "none";
+    enteredPin = ""; updateDots();
+  } else {
+    document.getElementById("lock-err").textContent = "Wrong Lock PIN";
+    enteredPin = ""; updateDots();
+  }
+}
+function lockScreen() {
+  sessionStorage.removeItem("ser_kz_unlocked");
+  enteredPin = ""; updateDots();
+  document.getElementById("lock-overlay").style.display = "flex";
+}
+function openPinModal() {
+  document.getElementById("cur-pin-inp").value = "";
+  document.getElementById("new-pin-inp").value = "";
+  document.getElementById("pin-modal").classList.add("open");
+}
+function closePinModal() { document.getElementById("pin-modal").classList.remove("open"); }
+async function saveNewPin() {
+  const cur = document.getElementById("cur-pin-inp").value.trim();
+  const nw = document.getElementById("new-pin-inp").value.trim();
+  if (!/^\d{4}$/.test(nw)) { toast("New PIN must be 4 digits"); return; }
+  if ((await hashPin(cur)) !== state.pinHash) { toast("Current Lock PIN incorrect"); return; }
+  state.pinHash = await hashPin(nw);
+  localStorage.setItem("ser_kz_pin_hash", state.pinHash);
+  closePinModal();
+  toast("Lock PIN updated");
+}
+
+function setPayMode(m) {
+  state.payMode = m;
+  document.getElementById("opt-qr").classList.toggle("active", m === "QR");
+  document.getElementById("opt-cash").classList.toggle("active", m === "Cash");
+}
+function stepKids(delta) {
+  const inp = document.getElementById("child-qty");
+  const cur = Math.max(1, parseInt(inp.value, 10) || 1);
+  inp.value = Math.max(1, cur + delta);
+  calcAmount();
+}
+function onManualAmountInput() {
+  manualAmountOverride = true;
+  updateAmountHint();
+}
+function resetAutoAmount() {
+  manualAmountOverride = false;
+  calcAmount();
+}
+function updateAmountHint() {
+  const qty = Math.max(1, parseInt(document.getElementById("child-qty").value, 10) || 1);
+  const rate = Math.max(0, parseFloat(document.getElementById("rate-per-child").value) || 0);
+  const stdTotal = qty * rate;
+  const paid = Math.max(0, parseFloat(document.getElementById("entry-amount").value) || 0);
+  const due = Math.max(0, stdTotal - paid);
+  const hint = document.getElementById("amt-calc-hint");
+  const btn = document.getElementById("btn-reset-amt");
+  if (hint) {
+    hint.textContent = due > 0
+      ? `Std: ₹${stdTotal} • Due: ₹${due}`
+      : (manualAmountOverride ? `Std: ₹${stdTotal} • Custom` : `Std: ₹${stdTotal} • Due: ₹0`);
+    hint.style.color = due > 0 ? "#fcd34d" : "var(--muted)";
+  }
+  if (btn) btn.style.display = manualAmountOverride ? "inline-block" : "none";
+}
+function calcAmount() {
+  const qty = Math.max(1, parseInt(document.getElementById("child-qty").value, 10) || 1);
+  const rate = Math.max(0, parseFloat(document.getElementById("rate-per-child").value) || 0);
+  const stdTotal = qty * rate;
+  if (!manualAmountOverride) {
+    document.getElementById("entry-amount").value = stdTotal;
+  }
+  updateAmountHint();
+}
+function saveOpeningCash() {
+  state.openingCash = Math.max(0, parseFloat(document.getElementById("opening-cash").value) || 0);
+  localStorage.setItem("ser_kz_open_cash", String(state.openingCash));
+  renderKPIs();
+}
+
+function persist() {
+  localStorage.setItem("ser_kz_entries", JSON.stringify(state.entries));
+}
+
+function addEntry() {
+  const name = document.getElementById("child-name").value.trim();
+  const qty = Math.max(1, parseInt(document.getElementById("child-qty").value, 10) || 1);
+  const guardian = document.getElementById("guardian-name").value.trim();
+  const phone = document.getElementById("guardian-phone").value.trim();
+  const rate = Math.max(0, parseFloat(document.getElementById("rate-per-child").value) || 0);
+  const stdAmount = qty * rate;
+  const amount = Math.max(0, parseFloat(document.getElementById("entry-amount").value) || 0);
+  const due = Math.max(0, stdAmount - amount);
+  const dueNote = (document.getElementById("due-note") && document.getElementById("due-note").value.trim()) || "";
+  if (!name) return;
+
+  const rec = {
+    id: "KZ-" + Date.now().toString().slice(-6),
+    childName: name,
+    qty,
+    guardian,
+    phone,
+    inTime: new Date().toISOString(),
+    outTime: null,
+    mode: state.payMode,
+    rate,
+    stdAmount,
+    amount,
+    due,
+    dueNote
+  };
+  state.entries.unshift(rec);
+  persist();
+  if (fbDb) fbDb.ref("kids_zone_entries/" + rec.id).set(rec).catch(() => {});
+
+  document.getElementById("child-name").value = "";
+  document.getElementById("child-qty").value = "1";
+  document.getElementById("guardian-name").value = "";
+  document.getElementById("guardian-phone").value = "";
+  if (document.getElementById("due-note")) document.getElementById("due-note").value = "";
+  manualAmountOverride = false;
+  calcAmount();
+  renderAll();
+  toast("Checked in: " + name);
+}
+
+function markOut(id) {
+  const rec = state.entries.find(e => e.id === id);
+  if (!rec || rec.outTime) return;
+  rec.outTime = new Date().toISOString();
+  persist();
+  if (fbDb) fbDb.ref("kids_zone_entries/" + id + "/outTime").set(rec.outTime).catch(() => {});
+  renderAll();
+  toast("Marked Out: " + rec.childName);
+}
+
+function deleteEntry(id) {
+  if (!confirm("Delete this entry?")) return;
+  state.entries = state.entries.filter(e => e.id !== id);
+  persist();
+  if (fbDb) fbDb.ref("kids_zone_entries/" + id).remove().catch(() => {});
+  renderAll();
+}
+
+function clearCompletedToday() {
+  if (!confirm("Remove all checked-out entries?")) return;
+  const outIds = state.entries.filter(e => !!e.outTime).map(e => e.id);
+  state.entries = state.entries.filter(e => !e.outTime);
+  persist();
+  if (fbDb) outIds.forEach(id => fbDb.ref("kids_zone_entries/" + id).remove().catch(() => {}));
+  renderAll();
+}
+
+function playAlertChime() {
+  if (!state.soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    const now = audioCtx.currentTime;
+    [784, 988].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.14, now + i * 0.14);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.25);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now + i * 0.14); osc.stop(now + i * 0.14 + 0.26);
+    });
+  } catch (e) {}
+}
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  localStorage.setItem("ser_kz_sound", state.soundOn ? "1" : "0");
+  const b = document.getElementById("btn-sound");
+  if (b) b.textContent = "Alert: " + (state.soundOn ? "ON" : "OFF");
+  if (state.soundOn) playAlertChime();
+}
+function saveAlertLimit() {
+  const sel = document.getElementById("alert-limit");
+  state.alertMin = sel ? (parseInt(sel.value, 10) || 60) : 60;
+  localStorage.setItem("ser_kz_alert_min", String(state.alertMin));
+  renderActiveStrip();
+  renderTable();
+}
+function formatTimer(inIso, outIso) {
+  const start = new Date(inIso).getTime();
+  const end = outIso ? new Date(outIso).getTime() : Date.now();
+  const sec = Math.max(0, Math.floor((end - start) / 1000));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const txt = h > 0 ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  const mins = h * 60 + m;
+  const limit = state.alertMin || 60;
+  const warnAt = Math.max(15, Math.floor(limit * 0.75));
+  const cls = outIso ? "" : (mins >= limit ? "late" : (mins >= warnAt ? "warn" : ""));
+  return { txt, cls, mins };
+}
+
+function renderKPIs() {
+  let activeKids = 0, qrSum = 0, cashSum = 0, dueSum = 0;
+  state.entries.forEach(e => {
+    if (!e.outTime) activeKids += (Number(e.qty) || 1);
+    const amt = Number(e.amount) || 0;
+    const std = Number(e.stdAmount) || (Number(e.qty || 1) * (Number(e.rate) || 200));
+    const due = e.due !== undefined ? (Number(e.due) || 0) : Math.max(0, std - amt);
+    dueSum += due;
+    if (e.mode === "Cash") cashSum += amt;
+    else qrSum += amt;
+  });
+  const grand = qrSum + cashSum;
+  document.getElementById("kpi-active-kids").textContent = activeKids;
+  document.getElementById("kpi-qr").textContent = "₹" + qrSum;
+  document.getElementById("kpi-cash").textContent = "₹" + cashSum;
+  document.getElementById("kpi-grand").textContent = "₹" + grand;
+  const dueEl = document.getElementById("kpi-due");
+  if (dueEl) dueEl.textContent = "₹" + dueSum;
+  document.getElementById("kpi-close").textContent = "₹" + (state.openingCash + cashSum);
+}
+
+function renderTable() {
+  const tbody = document.getElementById("log-tbody");
+  if (!state.entries.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">No entries yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.entries.map(e => {
+    const inStr = new Date(e.inTime).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    const outStr = e.outTime ? new Date(e.outTime).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "-";
+    const tm = formatTimer(e.inTime, e.outTime);
+    const gTxt = [e.guardian, e.phone].filter(Boolean).join(" • ") || "-";
+    return `
+      <tr>
+        <td><b>${esc(e.childName)}</b></td>
+        <td>${e.qty}</td>
+        <td>${esc(gTxt)}</td>
+        <td>${inStr}</td>
+        <td>${outStr}</td>
+        <td><span class="timer-pill ${tm.cls}" data-in="${esc(e.inTime)}" data-out="${esc(e.outTime || '')}">${tm.txt}</span></td>
+        <td><b>${esc(e.mode)}</b></td>
+        <td style="color:var(--gold);font-weight:800;">₹${Number(e.amount) || 0}${(Number(e.due) || 0) > 0 ? `<span class="due-pill" title="${esc(e.dueNote || 'Pending due')}">Due ₹${Number(e.due)}</span>` : ''}</td>
+        <td style="white-space:nowrap;">
+          ${e.outTime ? `<span class="status-done">OUT</span> ` : `<button type="button" class="btn-out" onclick="markOut('${esc(e.id)}')">Mark Out</button> `}
+          <button type="button" class="btn-del" onclick="deleteEntry('${esc(e.id)}')">Del</button>
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+function tickTimers() {
+  let newlyLate = null;
+  state.entries.forEach(e => {
+    if (e.outTime) return;
+    const tm = formatTimer(e.inTime, null);
+    if (tm.cls === "late" && !alertedIds.has(e.id)) {
+      alertedIds.add(e.id);
+      newlyLate = e.childName;
+    }
+  });
+  if (newlyLate) {
+    playAlertChime();
+    toast(`Time limit reached: ${newlyLate}`);
+  }
+  document.querySelectorAll(".active-kid-card[data-in]").forEach(card => {
+    const tm = formatTimer(card.getAttribute("data-in"), null);
+    card.className = "active-kid-card" + (tm.cls ? " " + tm.cls : "");
+  });
+  document.querySelectorAll(".timer-pill[data-in]").forEach(el => {
+    const inIso = el.getAttribute("data-in");
+    const outIso = el.getAttribute("data-out") || null;
+    if (outIso) return;
+    const tm = formatTimer(inIso, null);
+    el.textContent = tm.txt;
+    el.className = "timer-pill" + (tm.cls ? " " + tm.cls : "");
+  });
+}
+
+function renderActiveStrip() {
+  const box = document.getElementById("active-strip");
+  if (!box) return;
+  const q = ((document.getElementById("filter-q") && document.getElementById("filter-q").value) || "").trim().toLowerCase();
+  const active = state.entries
+    .filter(e => !e.outTime)
+    .filter(e => !q || (e.childName || "").toLowerCase().includes(q) || (e.guardian || "").toLowerCase().includes(q) || (e.phone || "").toLowerCase().includes(q))
+    .sort((a, b) => (a.inTime || "").localeCompare(b.inTime || ""));
+
+  if (!active.length) {
+    box.innerHTML = `<div style="grid-column:1/-1;color:var(--muted);font-size:12.5px;padding:8px 2px;">Koi bachcha andar nahi hai.</div>`;
+    return;
+  }
+  box.innerHTML = active.map(e => {
+    const inStr = new Date(e.inTime).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    const tm = formatTimer(e.inTime, null);
+    return `
+      <div class="active-kid-card ${tm.cls}" data-card-id="${esc(e.id)}" data-in="${esc(e.inTime)}">
+        <div class="ak-top">
+          <div class="ak-name">${esc(e.childName)}</div>
+          <span class="ak-qty">${e.qty} ${e.qty > 1 ? "Kids" : "Kid"}</span>
+        </div>
+        <div class="ak-meta">In: ${inStr}${e.guardian ? " • " + esc(e.guardian) : ""}</div>
+        <div class="ak-foot">
+          <span class="timer-pill ${tm.cls}" data-in="${esc(e.inTime)}">${tm.txt}</span>
+          <button type="button" class="btn-out" onclick="markOut('${esc(e.id)}')">Mark Out</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+function renderAll() { renderKPIs(); renderActiveStrip(); renderTable(); }
+
+function exportCSV() {
+  if (!state.entries.length) { toast("No entries to export"); return; }
+  const rows = [["ID","Child","Qty","Guardian","Phone","InTime","OutTime","Mode","PaidAmount","DueAmount","DueNote"]];
+  state.entries.forEach(e => rows.push([e.id, e.childName, e.qty, e.guardian || "", e.phone || "", e.inTime, e.outTime || "", e.mode, e.amount, e.due || 0, e.dueNote || ""]));
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
+");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = "Shan-E-Rohtas-Kids-Zone.csv";
+  a.click();
+}
+
+function initFirebase() {
+  let cfg = null;
+  if (window.SER_FIREBASE_CONFIG && window.SER_FIREBASE_CONFIG.databaseURL) cfg = window.SER_FIREBASE_CONFIG;
+  else {
+    try { const r = JSON.parse(localStorage.getItem("ser_firebase_config") || "null"); if (r && r.databaseURL) cfg = r; } catch (e) {}
+  }
+  if (!cfg) return;
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    fbDb = firebase.database();
+    const badge = document.getElementById("sync-badge");
+    badge.textContent = "Firebase Live"; badge.classList.add("live");
+    fbDb.ref("kids_zone_entries").on("value", snap => {
+      const val = snap.val();
+      if (!val) return;
+      const list = Object.values(val).filter(Boolean).sort((a,b) => (b.inTime || "").localeCompare(a.inTime || ""));
+      if (list.length) { state.entries = list; persist(); renderAll(); }
+    }, () => {});
+  } catch (e) {}
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (sessionStorage.getItem("ser_kz_unlocked") === "1") {
+    document.getElementById("lock-overlay").style.display = "none";
+  }
+  document.getElementById("opening-cash").value = state.openingCash;
+  const al = document.getElementById("alert-limit");
+  if (al) al.value = String(state.alertMin || 60);
+  const sb = document.getElementById("btn-sound");
+  if (sb) sb.textContent = "Alert: " + (state.soundOn ? "ON" : "OFF");
+  setPayMode(state.payMode);
+  calcAmount();
+  renderAll();
+  initFirebase();
+  setInterval(tickTimers, 1000);
+});
+</script>
 </body>
 </html>

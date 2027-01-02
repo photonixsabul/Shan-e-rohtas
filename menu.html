@@ -368,6 +368,49 @@ footer {
 .ny-piece.star { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
 @keyframes nyFall { 0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--drift, 0px), 108vh, 0) rotate(720deg) scale(1.05); } }
 
+
+/* v59: Royal editorial polish for menu.html */
+.wrap { max-width: 1020px !important; padding: 14px 16px 76px !important; }
+.controls-inner { max-width: 1020px !important; }
+.result-meta {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 12px; margin: 8px 0 6px !important;
+}
+.sec-title {
+  position: relative;
+  padding: 8px 14px 8px 16px !important;
+  background: linear-gradient(90deg, rgba(91,20,34,0.06), rgba(201,162,39,0.08), transparent) !important;
+  border-left: 4px solid var(--maroon) !important;
+  border-bottom: 1.5px solid rgba(201,162,39,0.65) !important;
+  border-radius: 8px 8px 0 0;
+}
+.grid { grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)) !important; gap: 13px !important; }
+.card {
+  border-radius: 16px !important;
+  padding: 15px 16px !important;
+  box-shadow: 0 4px 14px rgba(59,11,21,0.05);
+}
+.card::before {
+  content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(201,162,39,0.55), transparent);
+  opacity: 0; transition: opacity 0.25s ease;
+}
+.card:hover::before { opacity: 1; }
+.price {
+  background: rgba(91,20,34,0.07);
+  border: 1px solid rgba(201,162,39,0.35);
+  padding: 3px 9px; border-radius: 999px;
+  font-size: 12.5px !important;
+}
+.tag-special {
+  background: linear-gradient(135deg, #FEF3C7, #FDE68A) !important;
+  color: #78350F !important;
+}
+.cat-btn.active {
+  background: linear-gradient(135deg, #F5D77F, #C9A227) !important;
+}
+
 </style>
 </head>
 <body>
@@ -385,7 +428,7 @@ footer {
 <div class="sticky-controls">
   <div class="controls-inner">
     <div class="bar">
-      <input class="search" id="q" placeholder="Search 138 dishes..." oninput="render()">
+      <input class="search" id="q" placeholder="Search 138 dishes..." oninput="render()" autocomplete="off">
       <button class="pill active" id="p-all" onclick="setF('all')">All</button>
       <button class="pill" id="p-veg" onclick="setF('veg')">Pure Veg</button>
       <button class="pill" id="p-nonveg" onclick="setF('nonveg')">Non-Veg</button>

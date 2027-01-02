@@ -144,8 +144,20 @@ button, input, select, textarea { font-family: inherit; }
 .view { display: none; flex: 1 1 auto; min-height: 0; overflow: hidden; }
 .view.active { display: flex; }
 
-.pos-layout { width: 100%; display: grid; grid-template-columns: 230px 1fr 370px; height: 100%; min-height: 0; overflow: hidden; }
-@media (max-width: 1120px) { .pos-layout { grid-template-columns: 195px 1fr 330px; } }
+.pos-layout { width: 100%; display: grid; grid-template-columns: 192px 1fr 332px; height: 100%; min-height: 0; overflow: hidden; }
+@media (max-width: 1280px) {
+  .pos-layout { grid-template-columns: 168px 1fr 308px; }
+  .brand-title { font-size: 13.5px !important; }
+  .nav-tab { padding: 6px 8px !important; font-size: 11px !important; }
+  .icon-btn { padding: 6px 7px !important; font-size: 10.5px !important; }
+  .menu-pane { padding: 9px 10px !important; }
+  .menu-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)) !important; gap: 8px !important; }
+  .bill-footer { padding: 6px 9px !important; gap: 4px !important; }
+  .action-grid { gap: 5px !important; }
+  .btn { padding: 6px 7px !important; font-size: 11px !important; }
+  .btn-settle { padding: 7px 8px !important; font-size: 12px !important; }
+}
+@media (max-width: 1120px) { .pos-layout { grid-template-columns: 152px 1fr 296px; } }
 @media (max-width: 880px) {
   body { overflow: auto; height: auto; }
   .view.active { display: block; overflow: visible; }
@@ -174,6 +186,44 @@ button, input, select, textarea { font-family: inherit; }
 .t-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
 .t-btn.occupied .t-meta { color: #fbbf24; font-weight: 700; }
 .t-btn.has-qr .t-meta { color: #fca5a5; font-weight: 800; }
+.t-timer {
+  display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 800; letter-spacing: 0.3px;
+  background: rgba(22,163,74,0.2); color: #86efac; border: 1px solid rgba(74,222,128,0.4);
+}
+.t-timer.warn { background: rgba(217,119,6,0.24); color: #fcd34d; border-color: rgba(251,191,36,0.55); }
+.t-timer.late { background: rgba(220,38,38,0.28); color: #fecaca; border-color: rgba(248,113,113,0.7); animation: pulseRed 1.4s infinite; }
+.bill-timer-pill {
+  display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; vertical-align: middle;
+  background: rgba(22,163,74,0.2); color: #86efac; border: 1px solid rgba(74,222,128,0.45);
+}
+.bill-timer-pill.warn { background: rgba(217,119,6,0.24); color: #fcd34d; border-color: rgba(251,191,36,0.6); }
+.bill-timer-pill.late { background: rgba(220,38,38,0.28); color: #fecaca; border-color: rgba(248,113,113,0.75); }
+#edit-bill-modal {
+  position: fixed; inset: 0; z-index: 9700;
+  background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 14px;
+}
+#edit-bill-modal.open { display: flex; }
+.eb-card {
+  width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+  background: var(--panel); border: 1.5px solid var(--gold); border-radius: 16px;
+  padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+}
+.eb-item-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+}
+.eb-item-info { flex: 1; min-width: 0; }
+.eb-item-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+.eb-item-meta { font-size: 11px; color: var(--muted); }
+.eb-qty-ctrl { display: flex; align-items: center; gap: 5px; }
+.eb-qty-ctrl button {
+  width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--text); font-weight: 800; cursor: pointer;
+}
+.eb-qty-ctrl button.del { color: #fca5a5; border-color: rgba(239,68,68,0.45); }
 .takeaway-btn { width: 100%; }
 
 .menu-pane { display: flex; flex-direction: column; overflow: hidden; padding: 12px 14px; background: var(--bg); }
@@ -198,6 +248,11 @@ button, input, select, textarea { font-family: inherit; }
   background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .filter-btn.active { background: var(--maroon); color: #fff; border-color: var(--gold); }
+.quick-pin-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; flex-shrink: 0; scrollbar-width: none; }
+.quick-pin-bar::-webkit-scrollbar { display: none; }
+.qp-lbl { font-size: 10.5px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0; }
+.qp-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(212,175,55,0.45); background: var(--card); color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.qp-btn:hover { background: var(--maroon); border-color: var(--gold); color: #fff; }
 .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; flex-shrink: 0; }
 .cat-bar::-webkit-scrollbar { height: 5px; }
 .cat-bar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
@@ -210,9 +265,15 @@ button, input, select, textarea { font-family: inherit; }
   flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
   gap: 10px; align-content: start; padding-right: 4px;
 }
+.recent-pin-bar { display: none; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; flex-shrink: 0; scrollbar-width: none; }
+.recent-pin-bar::-webkit-scrollbar { display: none; }
+.recent-pin-bar.show { display: flex; }
+.rp-chip { padding: 4px 9px; border-radius: 8px; border: 1px solid rgba(212,175,55,0.32); background: #141821; color: #e5e7eb; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.rp-chip:hover { border-color: var(--gold); color: var(--gold); }
 .dish-card {
   background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
   padding: 11px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  transition: border-color 0.14s ease, transform 0.12s ease;
 }
 .dish-card.oos { opacity: 0.45; }
 .dish-card:hover { border-color: rgba(212,175,55,0.45); }
@@ -654,6 +715,34 @@ button, input, select, textarea { font-family: inherit; }
   .rc-kot-qty { width: 20%; font-size: 14.5px !important; font-weight: 900 !important; }
   .rc-kot-note { display: block; font-size: 12px; font-weight: 800; margin-top: 1px; }
 }
+
+/* v58: Responsive UI/UX for all screens (small laptops, tablets, desktops, mobile) */
+@media (max-width: 1366px) and (min-width: 881px) {
+  .pos-layout { grid-template-columns: 164px 1fr 304px !important; }
+  .menu-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) !important; gap: 8px !important; }
+  .dish-card { padding: 9px !important; }
+  .dish-name { font-size: 12.5px !important; }
+  .v-add-btn { padding: 6px 7px !important; font-size: 11px !important; }
+  .bill-header { padding: 8px 10px !important; }
+  .bill-items { padding: 8px 10px !important; }
+  .bill-footer { padding: 6px 9px !important; gap: 4px !important; }
+  .mini-field input, .mini-field select { padding: 5px 6px !important; font-size: 11.5px !important; }
+  .totals-box { padding: 4px 0 !important; gap: 2px !important; font-size: 11.5px !important; }
+  .tot-line.grand { font-size: 14.5px !important; }
+}
+@media (max-width: 1024px) and (min-width: 881px) {
+  .pos-layout { grid-template-columns: 138px 1fr 278px !important; }
+  .t-btn { padding: 6px 4px !important; }
+  .t-name { font-size: 11.5px !important; }
+  .menu-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; }
+}
+@media (min-width: 1600px) {
+  .pos-layout { grid-template-columns: 220px 1fr 380px !important; }
+  .menu-grid { grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)) !important; }
+}
+/* Ensure smooth scrolling and prevent horizontal clipping on small screens */
+.view, .pos-layout, .menu-pane, .bill-pane { min-width: 0; }
+
 </style>
 </head>
 <body>
@@ -686,9 +775,9 @@ button, input, select, textarea { font-family: inherit; }
         <button class="pin-btn accent" onclick="pinSubmit()">OK</button>
       </div>
     </div>
-    <form class="auth-form" id="email-login-box" onsubmit="event.preventDefault();firebaseEmailLogin();">
-      <input type="email" id="auth-email" placeholder="Owner / Staff Email" autocomplete="username" required>
-      <input type="password" id="auth-pass" placeholder="Password" autocomplete="current-password" required>
+    <form autocomplete="off" class="auth-form" id="email-login-box" onsubmit="event.preventDefault();firebaseEmailLogin();">
+      <input type="email" id="auth-email" placeholder="Owner / Staff Email" autocomplete="off" required>
+      <input type="password" id="auth-pass" placeholder="Password" autocomplete="off" required>
       <button type="submit" class="btn btn-settle" style="grid-column:auto;width:100%;">Sign In with Firebase</button>
     </form>
   </div>
@@ -707,11 +796,14 @@ button, input, select, textarea { font-family: inherit; }
     <button class="nav-tab" onclick="switchView('settings', this)">Settings</button>
   </nav>
   <div class="top-actions">
-    <a class="icon-btn" href="admin.html">Admin Hub</a>
-    <a class="icon-btn" href="kds.html" target="_blank">Open KDS Screen</a>
-    <button class="icon-btn" onclick="openDutyModal()">Waiters</button>
-    <button class="icon-btn" id="sound-btn" onclick="toggleSound()">Sound: ON</button>
-    <button class="icon-btn" onclick="lockPOS()">Lock</button>
+    <button type="button" class="icon-btn" onclick="openDutyModal()">Waiters</button>
+    <button type="button" class="icon-btn" id="sound-btn" onclick="toggleSound()">Sound: ON</button>
+    <button type="button" class="icon-btn" onclick="toggleTopMore(event)">More &#9662;</button>
+    <div id="top-more-menu" style="display:none;position:fixed;top:52px;right:12px;z-index:9999;background:var(--panel);border:1.5px solid var(--gold);border-radius:12px;padding:6px;flex-direction:column;gap:4px;min-width:165px;box-shadow:0 16px 36px rgba(0,0,0,0.65);">
+      <a class="icon-btn" href="admin.html" style="display:block;text-align:left;">Admin Hub</a>
+      <a class="icon-btn" href="kds.html" target="_blank" style="display:block;text-align:left;">Open KDS Screen</a>
+      <button type="button" class="icon-btn" style="display:block;width:100%;text-align:left;" onclick="lockPOS()">Lock POS</button>
+    </div>
   </div>
 </header>
 
@@ -732,6 +824,8 @@ button, input, select, textarea { font-family: inherit; }
         <button class="filter-btn" id="f-nonveg" onclick="setDietFilter('nonveg')">Non-Veg</button>
         <button class="filter-btn" id="btn-menu-mode" onclick="toggleMenuMode()">NY 2027 Menu</button>
       </div>
+      <div class="quick-pin-bar" id="quick-pin-bar"></div>
+      <div class="recent-pin-bar" id="recent-pin-bar"></div>
       <div class="cat-bar" id="cat-bar"></div>
       <div class="menu-grid" id="menu-grid"></div>
     </main>
@@ -762,8 +856,11 @@ button, input, select, textarea { font-family: inherit; }
       <div class="bill-footer">
         <div class="bill-controls-grid">
           <div class="mini-field">
-            <label>Discount (%)</label>
-            <input type="number" id="bill-discount" min="0" max="100" step="1" value="0" placeholder="0%" oninput="onBillMetaChange()">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+              <label id="lbl-bill-disc-inp" style="margin:0;">Discount (%)</label>
+              <button type="button" id="btn-disc-mode" onclick="toggleBillDiscMode()" style="background:var(--card-hover);border:1px solid var(--gold);color:var(--gold);border-radius:5px;padding:0 5px;font-size:10px;font-weight:800;cursor:pointer;">% / Rs</button>
+            </div>
+            <input type="number" id="bill-discount" min="0" max="100" step="1" value="0" placeholder="0" oninput="onBillMetaChange()" autocomplete="off">
           </div>
           <div class="mini-field">
             <label>GST (%)</label>
@@ -782,7 +879,7 @@ button, input, select, textarea { font-family: inherit; }
           </div>
           <div class="mini-field">
             <label>Customer Phone</label>
-            <input type="tel" id="bill-phone" placeholder="Optional" oninput="onBillMetaChange()">
+            <input type="tel" id="bill-phone" placeholder="Optional" oninput="onBillMetaChange()" autocomplete="off">
           </div>
         </div>
 
@@ -796,11 +893,11 @@ button, input, select, textarea { font-family: inherit; }
         <div class="kot-reprint-bar" id="kot-reprint-bar"></div>
 
         <div class="action-grid">
-          <button class="btn btn-kot" id="btn-send-kds" onclick="sendKOT(false)">Send to KDS</button>
-          <button class="btn btn-print" id="btn-print-kot" onclick="sendKOT(true)">Print KOT (80mm)</button>
+          <button class="btn btn-kot" id="btn-print-kot" style="grid-column:span 2;padding:11px 12px;font-size:13.5px;" onclick="sendKOT(true)">KOT + Print (80mm)</button>
+          <button class="btn btn-print" id="btn-send-kds" onclick="sendKOT(false)">KDS Only</button>
           <button class="btn btn-print" onclick="printBill(false)">Print Check / Bill</button>
-          <button class="btn btn-wa" onclick="sendWhatsAppBill(false)">WhatsApp Bill</button>
-          <button class="btn btn-settle" onclick="settleBill()">Settle, Print & Clear Table</button>
+          <button class="btn btn-wa" style="grid-column:span 2;" onclick="sendWhatsAppBill(false)">WhatsApp E-Bill</button>
+          <button class="btn btn-settle" onclick="settleBill()">Settle, Print &amp; Clear Table</button>
         </div>
       </div>
     </aside>
@@ -823,17 +920,17 @@ button, input, select, textarea { font-family: inherit; }
       <h2>Sales Summary & Bill History</h2>
       <div class="invoice-bar">
         <button class="icon-btn active" id="sf-today" onclick="setSalesRange('today')">Day</button>
-        <input type="date" id="sales-date-picker" title="Select any date to view sales">
+        <input type="date" id="sales-date-picker" title="Select any date to view sales" autocomplete="off">
         <button class="icon-btn" id="sf-month" onclick="setSalesRange('month')">Month</button>
         <button class="icon-btn" id="sf-year" onclick="setSalesRange('year')">Year</button>
         <button class="icon-btn" id="sf-all" onclick="setSalesRange('all')">All Time</button>
-        <input type="month" id="inv-month-picker" title="Select month for invoice">
+        <input type="month" id="inv-month-picker" title="Select month for invoice" autocomplete="off">
         <button class="btn btn-kot" style="padding:7px 12px;font-size:12px;" onclick="generateMonthlyInvoice()">Monthly Invoice</button>
         <button class="btn btn-settle" style="grid-column:auto;padding:7px 12px;font-size:12px;" onclick="syncLocalSalesToCloud(true)">Sync to Cloud</button>
         <button class="icon-btn" onclick="exportSalesCSV()">Export CSV</button>
         <button class="icon-btn" onclick="downloadSalesBackup()">Backup JSON</button>
         <button class="icon-btn" onclick="document.getElementById('restore-json-input').click()">Restore Backup</button>
-        <input type="file" id="restore-json-input" accept=".json,application/json" style="display:none;" onchange="restoreSalesBackup(this)">
+        <input type="file" id="restore-json-input" accept=".json,application/json" style="display:none;" onchange="restoreSalesBackup(this)" autocomplete="off">
         <button class="btn-danger" onclick="clearSalesHistory()">Reset Visible</button>
       </div>
     </div>
@@ -887,7 +984,7 @@ button, input, select, textarea { font-family: inherit; }
   <div class="stock-wrap">
     <div class="section-head">
       <h2>Live Dish Availability (Out-of-Stock Toggle)</h2>
-      <input type="text" class="search-input" style="max-width:300px;" id="stock-search" placeholder="Filter dishes..." oninput="renderStock()">
+      <input type="text" class="search-input" style="max-width:300px;" id="stock-search" placeholder="Filter dishes..." oninput="renderStock()" autocomplete="off">
     </div>
     <div class="stock-grid" id="stock-grid"></div>
   </div>
@@ -917,14 +1014,14 @@ button, input, select, textarea { font-family: inherit; }
 
       <div class="set-card">
         <h3>2. 80mm Receipt &amp; Staff PIN</h3>
-        <div class="field-grp"><label>Restaurant Name</label><input type="text" id="set-name"></div>
-        <div class="field-grp"><label>Address</label><input type="text" id="set-addr"></div>
-        <div class="field-grp"><label>Phone Number 1</label><input type="text" id="set-phone"></div>
-        <div class="field-grp"><label>Phone Number 2</label><input type="text" id="set-phone2" placeholder="e.g. 7042566700"></div>
-        <div class="field-grp"><label>GSTIN / FSSAI (Optional)</label><input type="text" id="set-gstin" placeholder="Optional"></div>
-        <div class="field-grp"><label>Change Staff Login PIN (Leave blank to keep current)</label><input type="password" id="set-pin" maxlength="4" placeholder="Enter new 4-digit PIN"></div>
+        <div class="field-grp"><label>Restaurant Name</label><input type="text" id="set-name" autocomplete="off"></div>
+        <div class="field-grp"><label>Address</label><input type="text" id="set-addr" autocomplete="off"></div>
+        <div class="field-grp"><label>Phone Number 1</label><input type="text" id="set-phone" autocomplete="off"></div>
+        <div class="field-grp"><label>Phone Number 2</label><input type="text" id="set-phone2" placeholder="e.g. 7042566700" autocomplete="off"></div>
+        <div class="field-grp"><label>GSTIN / FSSAI (Optional)</label><input type="text" id="set-gstin" placeholder="Optional" autocomplete="off"></div>
+        <div class="field-grp"><label>Change Staff Login PIN (Leave blank to keep current)</label><input type="password" id="set-pin" maxlength="4" placeholder="Enter new 4-digit PIN" autocomplete="off"></div>
         <div class="field-grp" style="display:flex;align-items:center;gap:8px;margin-top:4px;">
-          <input type="checkbox" id="set-dual-kot" style="width:auto;margin:0;">
+          <input type="checkbox" id="set-dual-kot" style="width:auto;margin:0;" autocomplete="off">
           <label for="set-dual-kot" style="margin:0;cursor:pointer;">Print 2 Copies of KOT (Kitchen + Counter)</label>
         </div>
         <button class="btn btn-kot" onclick="saveShopSettings()">Save Receipt Settings</button>
@@ -938,18 +1035,18 @@ button, input, select, textarea { font-family: inherit; }
         <p style="font-size:12px;color:var(--muted);line-height:1.45;">
           Protected by a separate 4-digit Owner PIN so counter staff cannot alter UPI payment details.
         </p>
-        <div class="field-grp"><label>UPI ID (Prints scannable Pay QR on 80mm bill)</label><input type="text" id="set-upi" placeholder="e.g. shanerohtas@okicici" disabled></div>
-        <div class="field-grp"><label>UPI Payee Name</label><input type="text" id="set-upi-name" placeholder="Shan-E-Rohtas" disabled></div>
+        <div class="field-grp"><label>UPI ID (Prints scannable Pay QR on 80mm bill)</label><input type="text" id="set-upi" placeholder="e.g. shanerohtas@okicici" disabled autocomplete="off"></div>
+        <div class="field-grp"><label>UPI Payee Name</label><input type="text" id="set-upi-name" placeholder="Shan-E-Rohtas" disabled autocomplete="off"></div>
         <div class="field-grp" style="display:flex;align-items:center;gap:8px;margin-top:2px;">
-          <input type="checkbox" id="set-upi-amt" style="width:auto;margin:0;" disabled>
+          <input type="checkbox" id="set-upi-amt" style="width:auto;margin:0;" disabled autocomplete="off">
           <label for="set-upi-amt" style="margin:0;cursor:pointer;">Auto-fill Bill Amount in QR (Uncheck if using Personal UPI ID)</label>
         </div>
         <div id="owner-unlock-box" style="background:rgba(255,255,255,0.03);border:1px dashed var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;">
-          <div class="field-grp"><label>Enter Owner PIN to Unlock UPI / QR</label><input type="password" id="owner-pin-input" maxlength="4" placeholder="4-digit Owner PIN"></div>
+          <div class="field-grp"><label>Enter Owner PIN to Unlock UPI / QR</label><input type="password" id="owner-pin-input" maxlength="4" placeholder="4-digit Owner PIN" autocomplete="off"></div>
           <button class="btn" style="background:var(--gold);color:#140f05;" onclick="unlockOwnerPayment()">Unlock Payment Section</button>
         </div>
         <div id="owner-edit-box" style="display:none;flex-direction:column;gap:10px;">
-          <div class="field-grp"><label>New Owner PIN (4 Digits)</label><input type="password" id="set-owner-pin" maxlength="4" placeholder="4-digit Owner PIN"></div>
+          <div class="field-grp"><label>New Owner PIN (4 Digits)</label><input type="password" id="set-owner-pin" maxlength="4" placeholder="4-digit Owner PIN" autocomplete="off"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-settle" style="flex:1;grid-column:auto;" onclick="saveOwnerPaymentSettings()">Save Locked UPI &amp; Owner PIN</button>
             <button class="btn btn-print" onclick="lockOwnerPaymentSection()">Lock Now</button>
@@ -990,10 +1087,10 @@ button, input, select, textarea { font-family: inherit; }
     </div>
     <div class="field-grp">
       <label>Custom Reason (Optional)</label>
-      <input type="text" id="cm-custom-reason" placeholder="Type custom note if needed...">
+      <input type="text" id="cm-custom-reason" placeholder="Type custom note if needed..." autocomplete="off">
     </div>
-    <label class="chk-row"><input type="checkbox" id="cm-remove-bill" checked> Remove cancelled items from table bill</label>
-    <label class="chk-row"><input type="checkbox" id="cm-print-slip" checked> Print 80mm CANCELLED KOT slip for kitchen</label>
+    <label class="chk-row"><input type="checkbox" id="cm-remove-bill" checked autocomplete="off"> Remove cancelled items from table bill</label>
+    <label class="chk-row"><input type="checkbox" id="cm-print-slip" checked autocomplete="off"> Print 80mm CANCELLED KOT slip for kitchen</label>
     <div style="display:flex;gap:8px;margin-top:4px;">
       <button class="btn btn-print" style="flex:1;" onclick="closeCancelModal()">Back</button>
       <button class="btn" style="flex:1.5;background:#dc2626;color:#fff;" onclick="confirmCancelKOT()">Confirm Cancel KOT</button>
@@ -1014,20 +1111,41 @@ button, input, select, textarea { font-family: inherit; }
     </div>
     <div class="field-grp" id="adj-pct-wrap">
       <label>New Discount (%)</label>
-      <input type="number" id="adj-disc-pct" min="0" max="100" step="1" oninput="previewAdjTotals()">
+      <input type="number" id="adj-disc-pct" min="0" max="100" step="1" oninput="previewAdjTotals()" autocomplete="off">
     </div>
     <div class="field-grp" id="adj-amt-wrap" style="display:none;">
       <label>Discount Amount (Rs)</label>
-      <input type="number" id="adj-disc-amt" min="0" step="1" oninput="previewAdjTotals()">
+      <input type="number" id="adj-disc-amt" min="0" step="1" oninput="previewAdjTotals()" autocomplete="off">
     </div>
     <div class="field-grp">
       <label>Reason (Optional)</label>
-      <input type="text" id="adj-reason" placeholder="Post-settlement guest discount...">
+      <input type="text" id="adj-reason" placeholder="Post-settlement guest discount..." autocomplete="off">
     </div>
     <div id="adj-preview" style="font-size:12.5px;font-weight:700;color:var(--gold);"></div>
     <div style="display:flex;gap:8px;margin-top:4px;">
       <button type="button" class="btn btn-print" style="flex:1;" onclick="closeAdjModal()">Cancel</button>
       <button type="button" class="btn btn-settle" style="flex:1.5;grid-column:auto;" onclick="confirmAdjDiscount()">Save Adjustment</button>
+    </div>
+  </div>
+</div>
+
+<div id="edit-bill-modal" onclick="if(event.target===this) closeEditBillModal()">
+  <div class="eb-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="color:var(--gold);font-size:17px;" id="eb-title">Edit Settled Bill</h3>
+      <button type="button" class="icon-btn" onclick="closeEditBillModal()">Close</button>
+    </div>
+    <div id="eb-summary" style="font-size:12px;color:var(--muted);background:var(--card);padding:8px 10px;border-radius:9px;border:1px solid var(--border);"></div>
+    <div id="eb-items" style="display:flex;flex-direction:column;gap:7px;"></div>
+    <div class="field-grp">
+      <label>Reason for Edit (Optional)</label>
+      <input type="text" id="eb-reason" placeholder="e.g. Customer received 1 instead of 2" autocomplete="off">
+    </div>
+    <div id="eb-preview" style="font-size:12.5px;font-weight:700;color:var(--gold);padding:6px 10px;background:var(--card);border-radius:9px;border:1px dashed var(--gold);"></div>
+    <div style="display:flex;gap:8px;margin-top:2px;">
+      <button type="button" class="btn btn-print" style="flex:1;" onclick="closeEditBillModal()">Cancel</button>
+      <button type="button" class="btn btn-kot" style="flex:1.1;" onclick="saveEditedBill(false)">Save Only</button>
+      <button type="button" class="btn btn-settle" style="flex:1.5;grid-column:auto;" onclick="saveEditedBill(true)">Save &amp; Print New Bill</button>
     </div>
   </div>
 </div>
@@ -1210,12 +1328,12 @@ function renderDutyFields() {
       const val = getTableDuty(t.id);
       const fallback = getWingDuty(t.wing);
       const ph = fallback ? `Row: ${fallback}` : "Waiter name";
-      return `<div class="duty-tbl-cell"><label for="tduty-inp-${i}">${escapeHtml(lbl)}</label><input type="text" id="tduty-inp-${i}" data-tid="${escapeHtml(t.id)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(ph)}"></div>`;
+      return `<div class="duty-tbl-cell"><label for="tduty-inp-${i}">${escapeHtml(lbl)}</label><input type="text" id="tduty-inp-${i}" data-tid="${escapeHtml(t.id)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(ph)}" autocomplete="off"></div>`;
     }).join("")}</div>`;
   } else {
     box.innerHTML = WING_DUTY_LIST.map((w, i) => {
       const val = getWingDuty(w);
-      return `<div class="duty-row"><label for="duty-inp-${i}">${escapeHtml(w)}</label><input type="text" id="duty-inp-${i}" data-wing="${escapeHtml(w)}" value="${escapeHtml(val)}" placeholder="Waiter name (optional)"></div>`;
+      return `<div class="duty-row"><label for="duty-inp-${i}">${escapeHtml(w)}</label><input type="text" id="duty-inp-${i}" data-wing="${escapeHtml(w)}" value="${escapeHtml(val)}" placeholder="Waiter name (optional)" autocomplete="off"></div>`;
     }).join("");
   }
 }
@@ -1297,11 +1415,73 @@ function saveDutyRoster() {
   toast("Waiter duty saved");
 }
 
+function getTableKotStartMs(tid) {
+  const meta = state.tableMeta && state.tableMeta[tid];
+  if (!meta) return 0;
+  if (meta.firstKotTime) {
+    const ms = new Date(meta.firstKotTime).getTime();
+    if (!isNaN(ms) && ms > 0) return ms;
+  }
+  if (Array.isArray(meta.kotHistory) && meta.kotHistory.length > 0) {
+    let minMs = 0;
+    meta.kotHistory.forEach(k => {
+      if (!k || k.cancelled || !k.time) return;
+      const ms = new Date(k.time).getTime();
+      if (!isNaN(ms) && ms > 0 && (!minMs || ms < minMs)) minMs = ms;
+    });
+    if (minMs) return minMs;
+  }
+  return 0;
+}
+
+function formatElapsedTimer(startMs) {
+  const diffSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+  const hrs = Math.floor(diffSec / 3600);
+  const mins = Math.floor((diffSec % 3600) / 60);
+  const secs = diffSec % 60;
+  const txt = hrs > 0
+    ? `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`
+    : `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  const cls = mins + hrs * 60 >= 30 ? "late" : (mins + hrs * 60 >= 15 ? "warn" : "");
+  return { txt, cls };
+}
+
+function tickAllTableTimers() {
+  document.querySelectorAll(".t-timer[data-tid]").forEach(el => {
+    const tid = el.getAttribute("data-tid");
+    const startMs = getTableKotStartMs(tid);
+    if (!startMs || !(state.carts[tid] && state.carts[tid].length)) {
+      el.style.display = "none";
+      return;
+    }
+    const t = formatElapsedTimer(startMs);
+    el.style.display = "inline-block";
+    el.textContent = "KOT " + t.txt;
+    el.className = "t-timer" + (t.cls ? " " + t.cls : "");
+  });
+  const activePill = document.getElementById("active-bill-timer");
+  if (activePill) {
+    const startMs = getTableKotStartMs(state.activeTable);
+    if (!startMs || !(state.carts[state.activeTable] && state.carts[state.activeTable].length)) {
+      activePill.style.display = "none";
+    } else {
+      const t = formatElapsedTimer(startMs);
+      activePill.style.display = "inline-block";
+      activePill.textContent = "KOT " + t.txt;
+      activePill.className = "bill-timer-pill" + (t.cls ? " " + t.cls : "");
+    }
+  }
+}
+
 function updateActiveTableSub() {
   const info = getTableInfo(state.activeTable);
   const wDuty = getTableWaiter(state.activeTable);
   const subEl = document.getElementById("active-table-sub");
-  if (subEl) subEl.textContent = info.wing + (wDuty ? " | Waiter: " + wDuty : " | Active Order");
+  if (subEl) {
+    subEl.innerHTML = escapeHtml(info.wing + (wDuty ? " | Waiter: " + wDuty : " | Active Order"))
+      + ' <span id="active-bill-timer" class="bill-timer-pill" style="display:none;"></span>';
+    tickAllTableTimers();
+  }
 }
 
 let fbDb = null;
@@ -1328,6 +1508,17 @@ function playChime() {
   } catch (e) {}
 }
 
+function toggleTopMore(ev) {
+  if (ev) ev.stopPropagation();
+  const m = document.getElementById("top-more-menu");
+  if (!m) return;
+  const open = m.style.display === "flex";
+  m.style.display = open ? "none" : "flex";
+}
+document.addEventListener("click", (e) => {
+  const m = document.getElementById("top-more-menu");
+  if (m && m.style.display === "flex" && !m.contains(e.target)) m.style.display = "none";
+});
 function toggleSound() {
   state.soundOn = !state.soundOn;
   document.getElementById("sound-btn").textContent = "Sound: " + (state.soundOn ? "ON" : "OFF");
@@ -1368,17 +1559,50 @@ function getTableMeta(tid) {
 
 function syncMetaInputsFromTable(tid) {
   const m = getTableMeta(tid);
-  document.getElementById("bill-discount").value = m.discount || 0;
+  const mode = m.discMode === "amt" ? "amt" : "pct";
+  const lbl = document.getElementById("lbl-bill-disc-inp");
+  const inp = document.getElementById("bill-discount");
+  if (lbl) lbl.textContent = mode === "amt" ? "Discount (Rs)" : "Discount (%)";
+  if (inp) {
+    inp.max = mode === "amt" ? "" : "100";
+    inp.placeholder = mode === "amt" ? "Rs" : "0%";
+    inp.value = m.discount || 0;
+  }
   document.getElementById("bill-gst").value = (m.gst !== undefined && m.gst !== "") ? m.gst : "5";
   document.getElementById("bill-pay").value = m.payment || "Cash";
   document.getElementById("bill-phone").value = m.phone || "";
 }
 
+function toggleBillDiscMode() {
+  const m = getTableMeta(state.activeTable);
+  const items = state.carts[state.activeTable] || [];
+  const sub = items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const curMode = m.discMode === "amt" ? "amt" : "pct";
+  const curVal = Math.max(0, parseFloat(document.getElementById("bill-discount").value) || 0);
+  if (curMode === "pct") {
+    m.discMode = "amt";
+    m.discount = sub > 0 ? Math.round((sub * Math.min(100, curVal)) / 100) : 0;
+  } else {
+    m.discMode = "pct";
+    m.discount = sub > 0 ? Math.min(100, Math.round((curVal / sub) * 100)) : 0;
+  }
+  syncMetaInputsFromTable(state.activeTable);
+  persistLocal();
+  renderBill();
+}
+
 function onBillMetaChange() {
   const m = getTableMeta(state.activeTable);
+  const items = state.carts[state.activeTable] || [];
+  const sub = items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const mode = m.discMode === "amt" ? "amt" : "pct";
   let dVal = parseFloat(document.getElementById("bill-discount").value) || 0;
   if (dVal < 0) dVal = 0;
-  if (dVal > 100) { dVal = 100; document.getElementById("bill-discount").value = 100; }
+  if (mode === "pct") {
+    if (dVal > 100) { dVal = 100; document.getElementById("bill-discount").value = 100; }
+  } else if (sub > 0 && dVal > sub) {
+    dVal = sub; document.getElementById("bill-discount").value = sub;
+  }
   m.discount = dVal;
   m.gst = document.getElementById("bill-gst").value;
   m.payment = document.getElementById("bill-pay").value;
@@ -1623,7 +1847,12 @@ function renderTables() {
             const isSel = state.activeTable === t.id;
             const cls = "t-btn" + ((t.id === "TW" || t.id === "AS") ? " takeaway-btn" : "") + (isSel ? " selected" : "") + (items.length ? " occupied" : "") + (hasQR ? " has-qr" : "");
             const meta = hasQR ? `NEW QR (${qrList.length})` : (items.length ? `Rs ${total}` : (t.type === "single" ? "2-Seat" : (t.id === "TW" ? "Available" : "Free")));
-            return `<button class="${cls}" onclick="selectTable('${escapeJsArg(t.id)}')"><div class="t-name">${t.id === "TW" ? "Parcel" : (t.id === "AS" ? "Arabic Seating" : t.id)}</div><div class="t-meta">${meta}</div></button>`;
+            const kotStart = items.length ? getTableKotStartMs(t.id) : 0;
+            const tInfo = kotStart ? formatElapsedTimer(kotStart) : null;
+            const timerHtml = tInfo
+              ? `<div class="t-timer${tInfo.cls ? ' ' + tInfo.cls : ''}" data-tid="${escapeHtml(t.id)}">KOT ${tInfo.txt}</div>`
+              : `<div class="t-timer" data-tid="${escapeHtml(t.id)}" style="display:none;"></div>`;
+            return `<button class="${cls}" onclick="selectTable('${escapeJsArg(t.id)}')"><div class="t-name">${t.id === "TW" ? "Parcel" : (t.id === "AS" ? "Arabic Seating" : t.id)}</div><div class="t-meta">${meta}</div>${timerHtml}</button>`;
           }).join("")}
         </div>
       </div>`;
@@ -1702,7 +1931,10 @@ function transferTablePrompt() {
     lastQrNote: mergedQrNote,
     kotCount: mergedKotCount,
     kotHistory: mergedHist,
-    sessionStart: mergedStart
+    sessionStart: mergedStart,
+    firstKotTime: (tgtMeta.firstKotTime && fromMeta.firstKotTime)
+      ? (tgtMeta.firstKotTime < fromMeta.firstKotTime ? tgtMeta.firstKotTime : fromMeta.firstKotTime)
+      : (tgtMeta.firstKotTime || fromMeta.firstKotTime || null)
   };
   delete state.tableMeta[from];
   delete state.carts[from];
@@ -1722,7 +1954,42 @@ function toggleMenuMode() {
   renderMenu();
   toast(posMenuMode === "ny2027" ? "Switched to New Year 2027 Menu" : "Switched to Main Menu");
 }
+let recentManualPins = JSON.parse(localStorage.getItem("ser_pos_recent_pins") || "[]");
+function pushRecentPin(item, v) {
+  if (!item || !v) return;
+  const entry = { id: item.id, vIdx: Math.max(0, (item.variants || []).indexOf(v)), label: item.name.split(" (")[0] };
+  recentManualPins = [entry, ...recentManualPins.filter(x => !(x.id === entry.id && x.vIdx === entry.vIdx))].slice(0, 6);
+  try { localStorage.setItem("ser_pos_recent_pins", JSON.stringify(recentManualPins)); } catch (e) {}
+  renderRecentPins();
+}
+function renderRecentPins() {
+  const bar = document.getElementById("recent-pin-bar");
+  if (!bar) return;
+  if (!recentManualPins.length) { bar.classList.remove("show"); bar.innerHTML = ""; return; }
+  bar.classList.add("show");
+  bar.innerHTML = `<span class="qp-lbl" style="color:#9ca3af;">Recent:</span>` + recentManualPins.map(p =>
+    `<button type="button" class="rp-chip" onclick="addToCart(${p.id}, ${p.vIdx})">${escapeHtml(p.label)}</button>`
+  ).join("");
+}
+function renderQuickPins() {
+  const bar = document.getElementById("quick-pin-bar");
+  if (!bar) return;
+  const pins = [
+    { label: "Water Rs 20", id: 139, v: 0 },
+    { label: "Tandoori Roti", id: 58, v: 0 },
+    { label: "Butter Roti", id: 58, v: 1 },
+    { label: "Butter Naan", id: 64, v: 0 },
+    { label: "Garlic Naan", id: 135, v: 0 },
+    { label: "Butter Chicken", id: 19, v: 0 },
+    { label: "Dal-e-Shan", id: 1, v: 0 }
+  ];
+  bar.innerHTML = `<span class="qp-lbl">Pins:</span>` + pins.map(p =>
+    `<button type="button" class="qp-btn" onclick="addToCart(${p.id}, ${p.v})">+ ${escapeHtml(p.label)}</button>`
+  ).join("");
+  renderRecentPins();
+}
 function renderCategories() {
+  renderQuickPins();
   const activeList = getActiveMenuList();
   const cats = ["All", ...new Set(activeList.map(m => m.cat))];
   document.getElementById("cat-bar").innerHTML = cats.map(c =>
@@ -1827,7 +2094,7 @@ function renderMenu() {
           <div class="veg-dot ${showNV ? 'nonveg' : ''}"></div>
           <div>
             <div class="dish-name">${escapeHtml(item.name)}</div>
-            <div class="dish-cat">${escapeHtml(item.cat)}${isOOS ? ' | OUT OF STOCK' : ''}${item.preorder ? ' | 4hr Pre-Order' : ''}</div>
+            <div class="dish-cat">${escapeHtml(getKitchenSection(item))} &bull; ${escapeHtml(item.cat)}${isOOS ? ' | OUT OF STOCK' : ''}${item.preorder ? ' | 4hr Pre-Order' : ''}</div>
           </div>
         </div>
         <div class="variant-row">
@@ -1861,6 +2128,7 @@ function addToCart(itemId, varIdx) {
   const existing = state.carts[tid].find(c => c.key === key);
   if (existing) existing.qty += 1;
   else state.carts[tid].push({ key, itemId, name: item.name, cat: item.cat || "", section: getKitchenSection(item), variant: v.label, price: Number(v.price) || 0, isMrp, taxExempt, qty: 1, sentQty: 0, note: "" });
+  pushRecentPin(item, v);
   persistLocal(); renderTables(); renderBill();
 }
 function updateCartMrpPrice(idx, val) {
@@ -2029,6 +2297,7 @@ function changeQty(idx, delta) {
       state.tableMeta[tid].kotCount = 0;
       state.tableMeta[tid].kotHistory = [];
       state.tableMeta[tid].sessionStart = null;
+      state.tableMeta[tid].firstKotTime = null;
     }
   }
   persistLocal(removedSent > 0);
@@ -2224,10 +2493,18 @@ function calculateTotals(items, tid) {
   const isExempt = (i) => !!(i && (i.taxExempt || /mineral water|paani/i.test(i.name || "")));
   const exemptSub = arr.filter(isExempt).reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
   const taxableSub = Math.max(0, subtotal - exemptSub);
-  const discPct = Math.min(100, Math.max(0, parseFloat(m.discount) || 0));
-  const disc = Math.round((subtotal * discPct) / 100);
-  const exemptDisc = Math.round((exemptSub * discPct) / 100);
-  const taxableDisc = Math.round((taxableSub * discPct) / 100);
+  const mode = m.discMode === "amt" ? "amt" : "pct";
+  let disc = 0, discPct = 0;
+  if (mode === "amt") {
+    disc = Math.max(0, Math.min(subtotal, Math.round(parseFloat(m.discount) || 0)));
+    discPct = subtotal > 0 ? Math.round((disc / subtotal) * 1000) / 10 : 0;
+  } else {
+    discPct = Math.min(100, Math.max(0, parseFloat(m.discount) || 0));
+    disc = Math.round((subtotal * discPct) / 100);
+  }
+  const ratio = subtotal > 0 ? (disc / subtotal) : 0;
+  const exemptDisc = Math.round(exemptSub * ratio);
+  const taxableDisc = Math.round(taxableSub * ratio);
   const netExempt = Math.max(0, exemptSub - exemptDisc);
   const taxable = Math.max(0, taxableSub - taxableDisc);
   const gstPct = parseFloat((m.gst !== undefined && m.gst !== "") ? m.gst : "5") || 0;
@@ -2298,9 +2575,9 @@ function renderBill(fromBgSync) {
             <span class="qty-val">${it.qty}</span>
             <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
           </div>
-          <input type="text" class="note-input" placeholder="Note (Boneless / Sizzler / Mild)" value="${escapeHtml(it.note || '')}" oninput="updateNote(${idx}, this.value)">
+          <input type="text" class="note-input" placeholder="Note (Boneless / Sizzler / Mild)" value="${escapeHtml(it.note || '')}" oninput="updateNote(${idx}, this.value)" autocomplete="off">
         </div>
-        ${it.isMrp ? `<div class="mrp-bar"><span>MRP Rs:</span><input type="number" class="mrp-inp" min="0" step="1" value="${Number(it.price) || 0}" onchange="updateCartMrpPrice(${idx}, this.value)"><span class="taxfree-lbl">&#10003; Auto Tax-Exempt (No GST)</span></div>` : ''}
+        ${it.isMrp ? `<div class="mrp-bar"><span>MRP Rs:</span><input type="number" class="mrp-inp" min="0" step="1" value="${Number(it.price) || 0}" onchange="updateCartMrpPrice(${idx}, this.value)" autocomplete="off"><span class="taxfree-lbl">&#10003; Auto Tax-Exempt (No GST)</span></div>` : ''}
       </div>`;
       }).join("");
     }
@@ -2333,20 +2610,20 @@ function renderBill(fromBgSync) {
 
   if (btnSend && btnPrint) {
     if (!items.length) {
-      btnSend.textContent = "Send to KDS";
-      btnPrint.textContent = "Print KOT (80mm)";
+      btnSend.textContent = "KDS Only";
+      btnPrint.textContent = "KOT + Print (80mm)";
     } else if (totalPendingQty > 0) {
       if (hasPreviousKot) {
-        btnSend.textContent = `Send Add-on (${totalPendingQty})`;
-        btnPrint.textContent = `Print Add-on KOT (${totalPendingQty})`;
+        btnSend.textContent = `Add-on KDS (${totalPendingQty})`;
+        btnPrint.textContent = `Add-on KOT + Print (${totalPendingQty})`;
       } else {
-        btnSend.textContent = `Send to KDS (${totalPendingQty})`;
-        btnPrint.textContent = `Print KOT (${totalPendingQty})`;
+        btnSend.textContent = `KDS Only (${totalPendingQty})`;
+        btnPrint.textContent = `KOT + Print (${totalPendingQty})`;
       }
     } else {
       const lastKot = hist.length ? hist[hist.length - 1] : null;
       const lastSeq = lastKot ? (lastKot.kotSeq || hist.length) : (Number(meta.kotCount) || 1);
-      btnSend.textContent = `All Sent (KOT ${lastSeq})`;
+      btnSend.textContent = `Sent (KOT ${lastSeq})`;
       if (lastKot && lastKot.isAddon) {
         btnPrint.textContent = `Reprint Add-on ${lastSeq}`;
       } else {
@@ -2423,6 +2700,7 @@ function sendKOT(shouldPrint) {
   );
   meta.kotCount = prevCount + 1;
   const isAddon = meta.kotCount > 1;
+  if (!meta.firstKotTime) meta.firstKotTime = new Date().toISOString();
 
   const waiterName = getTableWaiter(tid);
   const kot = {
@@ -3385,7 +3663,7 @@ function renderSales() {
         <td>${toItemsArray(b.items).reduce((s, i) => s + (Number(i.qty) || 0), 0)} items</td>
         <td>${escapeHtml(b.payment)}</td>
         <td style="color:var(--gold);font-weight:800;">Rs ${b.grand}</td>
-        <td style="white-space:nowrap;"><button class="icon-btn" onclick="openAdjModal('${escapeJsArg(b.billNo)}')">Adj. Disc.</button> <button class="icon-btn" onclick="reprintByBillNo('${escapeJsArg(b.billNo)}')">Reprint</button> <button class="icon-btn btn-wa-sm" onclick="sendWhatsAppByBillNo('${escapeJsArg(b.billNo)}')">WhatsApp</button></td>
+        <td style="white-space:nowrap;"><button class="icon-btn" style="border-color:var(--gold);color:var(--gold);" onclick="openEditBillModal('${escapeJsArg(b.billNo)}')">Edit</button> <button class="icon-btn" onclick="openAdjModal('${escapeJsArg(b.billNo)}')">Adj. Disc.</button> <button class="icon-btn" onclick="reprintByBillNo('${escapeJsArg(b.billNo)}')">Reprint</button> <button class="icon-btn btn-wa-sm" onclick="sendWhatsAppByBillNo('${escapeJsArg(b.billNo)}')">WhatsApp</button></td>
       </tr>`;
   }).join("");
   renderCancelAudit();
@@ -3525,6 +3803,140 @@ function computeAdjCalculation(b) {
   const newGrand = Math.round(taxable + gst);
   const diff = oldGrand - newGrand;
   return { subtotal, pct, disc, gst, newGrand, oldGrand, diff };
+}
+
+let editBillTargetNo = null;
+let editBillDraftItems = [];
+
+function openEditBillModal(billNo) {
+  const b = (state.sales || []).find(x => x && x.billNo === billNo);
+  if (!b) return;
+  editBillTargetNo = billNo;
+  editBillDraftItems = JSON.parse(JSON.stringify(toItemsArray(b.items)));
+  document.getElementById("eb-title").textContent = `Edit Bill (${billNo})`;
+  document.getElementById("eb-summary").textContent = `Table: ${getTableInfo(b.table).label} | Pay: ${b.payment || "Cash"} | Current Total: Rs ${b.grand || 0}`;
+  document.getElementById("eb-reason").value = "";
+  renderEditBillItems();
+  document.getElementById("edit-bill-modal").classList.add("open");
+}
+
+function closeEditBillModal() {
+  editBillTargetNo = null;
+  editBillDraftItems = [];
+  const m = document.getElementById("edit-bill-modal");
+  if (m) m.classList.remove("open");
+}
+
+function computeEditBillTotals(b) {
+  const items = editBillDraftItems || [];
+  const subtotal = items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const isExempt = (i) => !!(i && (i.taxExempt || /mineral water|paani/i.test(i.name || "")));
+  const exemptSub = items.filter(isExempt).reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 0), 0);
+  const taxableSub = Math.max(0, subtotal - exemptSub);
+  const oldSub = Number(b.subtotal) || 0;
+  const discPct = Number(b.discPct) || 0;
+  let disc = 0;
+  if (discPct > 0) {
+    disc = Math.round((subtotal * discPct) / 100);
+  } else if (oldSub > 0 && Number(b.disc) > 0) {
+    disc = Math.min(subtotal, Math.round(Number(b.disc)));
+  }
+  const ratio = subtotal > 0 ? (disc / subtotal) : 0;
+  const netExempt = Math.max(0, exemptSub - Math.round(exemptSub * ratio));
+  const taxable = Math.max(0, taxableSub - Math.round(taxableSub * ratio));
+  const gstPct = Number(b.gstPct) || 0;
+  const gst = Math.round((taxable * gstPct) / 100);
+  const grand = Math.round(taxable + netExempt + gst);
+  return { subtotal, discPct, disc, gstPct, gst, grand };
+}
+
+function renderEditBillItems() {
+  const b = (state.sales || []).find(x => x && x.billNo === editBillTargetNo);
+  const box = document.getElementById("eb-items");
+  const prev = document.getElementById("eb-preview");
+  if (!b || !box || !prev) return;
+  if (!editBillDraftItems.length) {
+    box.innerHTML = `<div style="text-align:center;color:#fca5a5;padding:14px;font-size:12.5px;">Bill mein kam se kam 1 item rehna chahiye.</div>`;
+  } else {
+    box.innerHTML = editBillDraftItems.map((it, idx) => `
+      <div class="eb-item-row">
+        <div class="eb-item-info">
+          <div class="eb-item-name">${escapeHtml(it.name)}</div>
+          <div class="eb-item-meta">${escapeHtml(it.variant || '')} @ Rs ${Number(it.price) || 0} = <b>Rs ${(Number(it.price) || 0) * (Number(it.qty) || 0)}</b></div>
+        </div>
+        <div class="eb-qty-ctrl">
+          <button type="button" onclick="editBillItemQty(${idx}, -1)">-</button>
+          <span style="min-width:20px;text-align:center;font-weight:800;font-size:13px;">${Number(it.qty) || 0}</span>
+          <button type="button" onclick="editBillItemQty(${idx}, 1)">+</button>
+          <button type="button" class="del" title="Remove item" onclick="removeEditBillItem(${idx})">&times;</button>
+        </div>
+      </div>`).join("");
+  }
+  const c = computeEditBillTotals(b);
+  const diff = (Number(b.grand) || 0) - c.grand;
+  prev.textContent = `Subtotal: Rs ${c.subtotal}${c.disc ? ' | Disc: -Rs ' + c.disc : ''}${c.gst ? ' | GST: Rs ' + c.gst : ''} | New Total: Rs ${c.grand} (Diff: Rs ${diff})`;
+}
+
+function editBillItemQty(idx, delta) {
+  if (!editBillDraftItems[idx]) return;
+  const next = (Number(editBillDraftItems[idx].qty) || 0) + delta;
+  if (next <= 0) {
+    editBillDraftItems.splice(idx, 1);
+  } else {
+    editBillDraftItems[idx].qty = next;
+  }
+  renderEditBillItems();
+}
+
+function removeEditBillItem(idx) {
+  if (!editBillDraftItems[idx]) return;
+  editBillDraftItems.splice(idx, 1);
+  renderEditBillItems();
+}
+
+function saveEditedBill(shouldPrint) {
+  const b = (state.sales || []).find(x => x && x.billNo === editBillTargetNo);
+  if (!b) { closeEditBillModal(); return; }
+  if (!editBillDraftItems.length) {
+    toast("Bill khali nahi rakh sakte — kam se kam 1 item rakhein");
+    return;
+  }
+  const oldGrand = Number(b.grand) || 0;
+  const c = computeEditBillTotals(b);
+  const rawReason = (document.getElementById("eb-reason").value || "").trim();
+  const reason = rawReason ? `Bill Edited: ${rawReason}` : "Bill Edited (Item/Qty Adjusted)";
+  const nowIso = new Date().toISOString();
+
+  b.items = JSON.parse(JSON.stringify(editBillDraftItems));
+  b.subtotal = c.subtotal;
+  b.disc = c.disc;
+  b.gst = c.gst;
+  b.grand = c.grand;
+  b.adjusted = true;
+  b.adjustedAt = nowIso;
+
+  const rec = {
+    id: "EDIT-" + Date.now().toString().slice(-6),
+    billNo: b.billNo,
+    time: nowIso,
+    oldGrand,
+    newGrand: c.grand,
+    diff: oldGrand - c.grand,
+    reason
+  };
+  state.discountAdjustments.unshift(rec);
+  persistLocal(true);
+  if (fbDb) {
+    fbDb.ref("sales/" + b.billNo).update({
+      items: b.items, subtotal: c.subtotal, disc: c.disc, gst: c.gst, grand: c.grand, adjusted: true, adjustedAt: nowIso
+    }).catch(() => toast("Warning: Edited bill saved locally only"));
+    fbDb.ref("discount_adjustments/" + rec.id).set(rec).catch(() => {});
+  }
+  const updatedBill = JSON.parse(JSON.stringify(b));
+  closeEditBillModal();
+  renderSales();
+  toast(`${updatedBill.billNo} updated to Rs ${updatedBill.grand}`);
+  if (shouldPrint) printBill(updatedBill);
 }
 
 function openAdjModal(billNo) {
@@ -3930,6 +4342,7 @@ function acceptTableQROrders() {
 
     meta.kotCount = (Number(meta.kotCount) || 0) + 1;
     const isAddon = meta.kotCount > 1;
+    if (!meta.firstKotTime) meta.firstKotTime = ord.time || new Date().toISOString();
     const existingKdsIdx = ord.qrKey ? state.kdsOrders.findIndex(k => k && k.qrKey === ord.qrKey) : -1;
     const kotId = existingKdsIdx >= 0
       ? state.kdsOrders[existingKdsIdx].id
@@ -4219,6 +4632,8 @@ window.addEventListener("DOMContentLoaded", async () => {
     });
   }
   renderTables(); renderCategories(); renderMenu(); selectTable("T1"); updateKDSBadge(); initFirebase();
+  tickAllTableTimers();
+  setInterval(tickAllTableTimers, 1000);
 });
 </script>
 </body>

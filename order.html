@@ -1130,7 +1130,7 @@ input, select, textarea, button { font-size: 16px !important; }
 <section class="controls">
   <div id="live-status-wrap" style="display:none;"></div>
   <div class="glass-search-wrap">
-    <input type="text" class="search-box" id="q-search" placeholder="Search 138 dishes (Butter Chicken, Paneer, Biryani, Roti...)" oninput="renderMenu()">
+    <input type="text" class="search-box" id="q-search" placeholder="Search 138 dishes (Butter Chicken, Paneer, Biryani, Roti...)" oninput="renderMenu()" autocomplete="off">
   </div>
   <div class="filter-row">
     <button class="f-pill active" id="flt-all" onclick="setFilter('all')">All Dishes</button>
@@ -1174,9 +1174,9 @@ input, select, textarea, button { font-size: 16px !important; }
     <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;color:var(--maroon);padding:13px 0;">
       <span>Estimated Total</span><span id="sheet-total">₹0</span>
     </div>
-    <input type="text" class="form-inp" id="cust-name" placeholder="Your Name (Optional)">
-    <input type="tel" class="form-inp" id="cust-phone" placeholder="Mobile Number (Optional)">
-    <input type="text" class="form-inp" id="cust-note" placeholder="Overall table note (Optional, e.g. Serve together)">
+    <input type="text" class="form-inp" id="cust-name" placeholder="Your Name (Optional)" autocomplete="off">
+    <input type="tel" class="form-inp" id="cust-phone" placeholder="Mobile Number (Optional)" autocomplete="off">
+    <input type="text" class="form-inp" id="cust-note" placeholder="Overall table note (Optional, e.g. Serve together)" autocomplete="off">
     <button class="place-btn" id="btn-submit-live" onclick="submitOrder()">Confirm &amp; Send to Kitchen</button>
     <button class="wa-btn" id="btn-submit-wa" onclick="sendWhatsAppOrder()" style="display:none;">Send Order via WhatsApp</button>
     <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:9px;">Pay comfortably at your table or counter after dining. Prices in INR.</p>
@@ -1216,7 +1216,7 @@ input, select, textarea, button { font-size: 16px !important; }
       <button type="button" class="star-btn" data-star="5" onclick="selectStar(5)">&#9733;</button>
     </div>
     <div id="fb-rating-msg" style="text-align:center;font-size:13px;font-weight:700;color:var(--maroon);min-height:20px;margin-bottom:10px;"></div>
-    <input type="text" class="form-inp" id="fb-name" placeholder="Your Name (Optional)">
+    <input type="text" class="form-inp" id="fb-name" placeholder="Your Name (Optional)" autocomplete="off">
     <textarea class="form-inp" id="fb-note" rows="3" placeholder="Tell us what you loved or how we can serve you even better..."></textarea>
     <div id="fb-google-box" style="display:none;margin-bottom:10px;">
       <a class="google-btn" id="fb-google-link" href="https://share.google/d9lkeogfmAMfyLb8k" target="_blank" rel="noopener noreferrer" onclick="saveFeedbackRecord(true)">
@@ -1698,8 +1698,8 @@ function renderCartDrawer() {
           <strong style="min-width:58px;text-align:right;font-size:13.5px;color:var(--maroon);">₹${it.price * it.qty}</strong>
         </div>
       </div>
-      ${it.isMrp ? `<div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--maroon);"><span>Enter MRP (₹):</span><input type="number" min="1" step="1" value="${Number(it.price) || ''}" placeholder="e.g. 20 / 40" style="width:110px;padding:6px 9px;border-radius:8px;border:1.5px solid var(--gold);background:#fff;font-size:14px !important;" oninput="updateOrderMrpPrice('${escapeJsArg(it.key)}', this.value)"><span style="color:#15803D;font-size:11px;">Auto Tax-Exempt</span></div>` : ''}
-      <input type="text" class="cart-item-note" placeholder="Dish note (Optional: Leg piece, Less spicy, Boneless)" value="${escapeHtml(it.note || '')}" oninput="updateCartItemNote('${escapeJsArg(it.key)}', this.value)">
+      ${it.isMrp ? `<div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--maroon);"><span>Enter MRP (₹):</span><input type="number" min="1" step="1" value="${Number(it.price) || ''}" placeholder="e.g. 20 / 40" style="width:110px;padding:6px 9px;border-radius:8px;border:1.5px solid var(--gold);background:#fff;font-size:14px !important;" oninput="updateOrderMrpPrice('${escapeJsArg(it.key)}', this.value)" autocomplete="off"><span style="color:#15803D;font-size:11px;">Auto Tax-Exempt</span></div>` : ''}
+      <input type="text" class="cart-item-note" placeholder="Dish note (Optional: Leg piece, Less spicy, Boneless)" value="${escapeHtml(it.note || '')}" oninput="updateCartItemNote('${escapeJsArg(it.key)}', this.value)" autocomplete="off">
     </div>`).join("");
 }
 

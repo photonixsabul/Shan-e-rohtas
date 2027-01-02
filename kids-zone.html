@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="firebase-config.js" onerror="window.__serFbCfgFailed=true;"></script>
 <style>
 :root {
@@ -40,7 +41,7 @@ button, input, select { font-family: inherit; }
 #lock-overlay {
   position: fixed; inset: 0; z-index: 9999;
   background: radial-gradient(circle at top, #2d0911 0%, #0d0f13 72%);
-  display: flex; align-items: center; justify-content: center; padding: 20px;
+  display: none; align-items: center; justify-content: center; padding: 20px;
 }
 .lock-card {
   width: 100%; max-width: 350px; background: var(--panel);
@@ -261,7 +262,8 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
   </div>
   <div class="h-actions">
     <span class="sync-badge" id="sync-badge">Local Mode</span>
-    <button type="button" class="btn-top" onclick="openPinModal()">Change Lock PIN</button>
+    <button type="button" class="btn-top" id="btn-pin-mode" onclick="togglePinEnabled()">PIN: OFF</button>
+    <button type="button" class="btn-top" onclick="openPinModal()">Set PIN</button>
     <button type="button" class="btn-top" onclick="lockScreen()">Lock</button>
   </div>
 </header>
@@ -416,7 +418,8 @@ let state = {
   pinHash: localStorage.getItem("ser_kz_pin_hash") || DEFAULT_PIN_HASH,
   payMode: "QR",
   alertMin: parseInt(localStorage.getItem("ser_kz_alert_min") || "120", 10) || 120,
-  soundOn: localStorage.getItem("ser_kz_sound") !== "0"
+  soundOn: localStorage.getItem("ser_kz_sound") !== "0",
+  pinEnabled: localStorage.getItem("ser_kz_pin_enabled") === "1"
 };
 let manualAmountOverride = false;
 let alertedIds = new Set();
@@ -517,6 +520,22 @@ async function pinSubmit() {
     pinBusy = false;
   }
 }
+function syncPinModeBadge() {
+  const b = document.getElementById("btn-pin-mode");
+  if (b) b.textContent = state.pinEnabled ? "PIN: ON" : "PIN: OFF";
+}
+function togglePinEnabled() {
+  state.pinEnabled = !state.pinEnabled;
+  localStorage.setItem("ser_kz_pin_enabled", state.pinEnabled ? "1" : "0");
+  syncPinModeBadge();
+  if (!state.pinEnabled) {
+    sessionStorage.setItem("ser_kz_unlocked", "1");
+    document.getElementById("lock-overlay").style.display = "none";
+    toast("Lock PIN disabled (setup mode)");
+  } else {
+    toast("Lock PIN enabled");
+  }
+}
 function lockScreen() {
   sessionStorage.removeItem("ser_kz_unlocked");
   enteredPin = "";
@@ -591,6 +610,7 @@ function calcAmount() {
 function saveOpeningCash() {
   state.openingCash = Math.max(0, parseFloat(document.getElementById("opening-cash").value) || 0);
   localStorage.setItem("ser_kz_open_cash", String(state.openingCash));
+  if (fbDb) fbDb.ref("kids_zone_meta/openingCash").set(state.openingCash).catch(() => {});
   renderKPIs();
 }
 
@@ -837,6 +857,44 @@ function exportCSV() {
   a.click();
 }
 
+function attachKidsZoneListeners() {
+  if (!fbDb) return;
+  const badge = document.getElementById("sync-badge");
+  fbDb.ref("kids_zone_entries").on("value", snap => {
+    const val = snap.val();
+    const merged = new Map();
+    (state.entries || []).forEach(e => { if (e && e.id) merged.set(e.id, e); });
+    if (val && typeof val === "object") {
+      Object.values(val).forEach(e => {
+        if (!e || !e.id) return;
+        const prev = merged.get(e.id);
+        if (!prev || (e.outTime && !prev.outTime) || (e.inTime || "") >= (prev.inTime || "")) {
+          merged.set(e.id, e);
+        }
+      });
+    }
+    state.entries = Array.from(merged.values()).sort((a,b) => (b.inTime || "").localeCompare(a.inTime || ""));
+    persist();
+    renderAll();
+    if (badge) { badge.textContent = "Firebase Live"; badge.classList.add("live"); }
+  }, err => {
+    if (badge) {
+      badge.textContent = (err && err.code === "PERMISSION_DENIED") ? "Auth Required" : "Sync Error";
+      badge.classList.remove("live");
+    }
+  });
+  fbDb.ref("kids_zone_meta/openingCash").on("value", snap => {
+    const v = snap.val();
+    if (v !== null && v !== undefined && Number.isFinite(Number(v))) {
+      state.openingCash = Math.max(0, Number(v));
+      localStorage.setItem("ser_kz_open_cash", String(state.openingCash));
+      const inp = document.getElementById("opening-cash");
+      if (inp && document.activeElement !== inp) inp.value = state.openingCash;
+      renderKPIs();
+    }
+  }, () => {});
+}
+
 function initFirebase() {
   let cfg = null;
   if (window.SER_FIREBASE_CONFIG && window.SER_FIREBASE_CONFIG.databaseURL) cfg = window.SER_FIREBASE_CONFIG;
@@ -848,32 +906,27 @@ function initFirebase() {
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     fbDb = firebase.database();
     const badge = document.getElementById("sync-badge");
-    badge.textContent = "Firebase Live"; badge.classList.add("live");
-    fbDb.ref("kids_zone_entries").on("value", snap => {
-      const val = snap.val();
-      if (!val) return;
-      const merged = new Map();
-      (state.entries || []).forEach(e => { if (e && e.id) merged.set(e.id, e); });
-      Object.values(val).forEach(e => {
-        if (!e || !e.id) return;
-        const prev = merged.get(e.id);
-        if (!prev || (e.outTime && !prev.outTime) || (e.inTime || "") >= (prev.inTime || "")) {
-          merged.set(e.id, e);
+    if (badge) { badge.textContent = "Firebase Connecting"; badge.classList.remove("live"); }
+    if (firebase.auth) {
+      firebase.auth().onAuthStateChanged(user => {
+        if (user) {
+          attachKidsZoneListeners();
+        } else {
+          firebase.auth().signInAnonymously().then(() => attachKidsZoneListeners()).catch(() => attachKidsZoneListeners());
         }
       });
-      state.entries = Array.from(merged.values()).sort((a,b) => (b.inTime || "").localeCompare(a.inTime || ""));
-      persist();
-      renderAll();
-    }, err => {
-      badge.textContent = (err && err.code === "PERMISSION_DENIED") ? "Auth Required" : "Sync Error";
-      badge.classList.remove("live");
-    });
+    } else {
+      attachKidsZoneListeners();
+    }
   } catch (e) {}
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  if (sessionStorage.getItem("ser_kz_unlocked") === "1") {
+  syncPinModeBadge();
+  if (!state.pinEnabled || sessionStorage.getItem("ser_kz_unlocked") === "1") {
     document.getElementById("lock-overlay").style.display = "none";
+  } else {
+    document.getElementById("lock-overlay").style.display = "flex";
   }
   document.getElementById("opening-cash").value = state.openingCash;
   const al = document.getElementById("alert-limit");

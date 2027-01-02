@@ -783,9 +783,22 @@ function initFirebase() {
     fbDb.ref("kids_zone_entries").on("value", snap => {
       const val = snap.val();
       if (!val) return;
-      const list = Object.values(val).filter(Boolean).sort((a,b) => (b.inTime || "").localeCompare(a.inTime || ""));
-      if (list.length) { state.entries = list; persist(); renderAll(); }
-    }, () => {});
+      const merged = new Map();
+      (state.entries || []).forEach(e => { if (e && e.id) merged.set(e.id, e); });
+      Object.values(val).forEach(e => {
+        if (!e || !e.id) return;
+        const prev = merged.get(e.id);
+        if (!prev || (e.outTime && !prev.outTime) || (e.inTime || "") >= (prev.inTime || "")) {
+          merged.set(e.id, e);
+        }
+      });
+      state.entries = Array.from(merged.values()).sort((a,b) => (b.inTime || "").localeCompare(a.inTime || ""));
+      persist();
+      renderAll();
+    }, err => {
+      badge.textContent = (err && err.code === "PERMISSION_DENIED") ? "Auth Required" : "Sync Error";
+      badge.classList.remove("live");
+    });
   } catch (e) {}
 }
 

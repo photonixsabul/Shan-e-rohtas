@@ -606,7 +606,7 @@ document.querySelectorAll(".sec-title, .card").forEach(el => el.classList.add("i
     if (typeof render === "function") render();
     if (typeof renderMenu === "function") renderMenu(true);
     document.querySelectorAll(".item-card, .card, .sec-title").forEach(el => el.classList.add("in-view"));
-    const target = document.getElementById("menu-list") || document.getElementById("content") || document.querySelector(".controls") || document.querySelector(".sticky-controls");
+    const target = document.getElementById("content") || document.querySelector(".sticky-controls");
     if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   window.addEventListener("DOMContentLoaded", () => {

@@ -41,7 +41,10 @@ button, input, select { font-family: inherit; }
 #lock-overlay {
   position: fixed; inset: 0; z-index: 9999;
   background: radial-gradient(circle at top, #2d0911 0%, #0d0f13 72%);
-  display: none; align-items: center; justify-content: center; padding: 20px;
+  display: none !important; align-items: center; justify-content: center; padding: 20px;
+}
+#lock-overlay.force-lock {
+  display: flex !important;
 }
 .lock-card {
   width: 100%; max-width: 350px; background: var(--panel);
@@ -205,7 +208,7 @@ th { background: var(--card); color: var(--gold); font-weight: 800; }
 
 /* PIN Change Modal */
 #pin-modal {
-  position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.75);
+  position: fixed; inset: 0; z-index: 10050; background: rgba(0,0,0,0.78);
   display: none; align-items: center; justify-content: center; padding: 16px;
 }
 #pin-modal.open { display: flex; }
@@ -419,8 +422,9 @@ let state = {
   payMode: "QR",
   alertMin: parseInt(localStorage.getItem("ser_kz_alert_min") || "120", 10) || 120,
   soundOn: localStorage.getItem("ser_kz_sound") !== "0",
-  pinEnabled: localStorage.getItem("ser_kz_pin_enabled") === "1"
+  pinEnabled: false
 };
+localStorage.setItem("ser_kz_pin_enabled", "0");
 let manualAmountOverride = false;
 let alertedIds = new Set();
 let audioCtx = null;
@@ -504,7 +508,7 @@ async function pinSubmit() {
         localStorage.setItem("ser_kz_pin_hash", h);
       }
       sessionStorage.setItem("ser_kz_unlocked", "1");
-      document.getElementById("lock-overlay").style.display = "none";
+      const _ov = document.getElementById("lock-overlay"); if (_ov) { _ov.classList.remove("force-lock"); _ov.style.display = "none"; }
       enteredPin = "";
       const d = document.getElementById("pin-direct-inp");
       if (d) d.value = "";
@@ -528,15 +532,19 @@ function togglePinEnabled() {
   state.pinEnabled = !state.pinEnabled;
   localStorage.setItem("ser_kz_pin_enabled", state.pinEnabled ? "1" : "0");
   syncPinModeBadge();
+  const ov = document.getElementById("lock-overlay");
   if (!state.pinEnabled) {
     sessionStorage.setItem("ser_kz_unlocked", "1");
-    document.getElementById("lock-overlay").style.display = "none";
+    if (ov) { ov.classList.remove("force-lock"); ov.style.display = "none"; }
     toast("Lock PIN disabled (setup mode)");
   } else {
-    toast("Lock PIN enabled");
+    toast("Lock PIN enabled. Tap Lock to test.");
   }
 }
 function lockScreen() {
+  state.pinEnabled = true;
+  localStorage.setItem("ser_kz_pin_enabled", "1");
+  syncPinModeBadge();
   sessionStorage.removeItem("ser_kz_unlocked");
   enteredPin = "";
   const d = document.getElementById("pin-direct-inp");
@@ -544,7 +552,8 @@ function lockScreen() {
   const err = document.getElementById("lock-err");
   if (err) err.textContent = "";
   updateDots();
-  document.getElementById("lock-overlay").style.display = "flex";
+  const ov = document.getElementById("lock-overlay");
+  if (ov) { ov.style.display = "flex"; ov.classList.add("force-lock"); }
 }
 function openPinModal() {
   document.getElementById("cur-pin-inp").value = "";
@@ -556,11 +565,17 @@ async function saveNewPin() {
   const cur = document.getElementById("cur-pin-inp").value.trim();
   const nw = document.getElementById("new-pin-inp").value.trim();
   if (!/^\d{4}$/.test(nw)) { toast("New PIN must be 4 digits"); return; }
-  if ((await hashPin(cur)) !== state.pinHash) { toast("Current Lock PIN incorrect"); return; }
+  const hasSavedPin = !!localStorage.getItem("ser_kz_pin_hash");
+  if (hasSavedPin && cur && (await hashPin(cur)) !== state.pinHash) {
+    toast("Current Lock PIN incorrect"); return;
+  }
   state.pinHash = await hashPin(nw);
   localStorage.setItem("ser_kz_pin_hash", state.pinHash);
+  state.pinEnabled = true;
+  localStorage.setItem("ser_kz_pin_enabled", "1");
+  syncPinModeBadge();
   closePinModal();
-  toast("Lock PIN updated");
+  toast("Lock PIN saved");
 }
 
 function setPayMode(m) {
@@ -923,14 +938,11 @@ function initFirebase() {
 
 window.addEventListener("DOMContentLoaded", () => {
   syncPinModeBadge();
-  if (!state.pinEnabled || sessionStorage.getItem("ser_kz_unlocked") === "1") {
-    document.getElementById("lock-overlay").style.display = "none";
-  } else {
-    document.getElementById("lock-overlay").style.display = "flex";
-  }
+  const ov = document.getElementById("lock-overlay");
+  if (ov) { ov.classList.remove("force-lock"); ov.style.display = "none"; }
   document.getElementById("opening-cash").value = state.openingCash;
   const al = document.getElementById("alert-limit");
-  if (al) al.value = String(state.alertMin || 60);
+  if (al) al.value = String(state.alertMin || 120);
   const sb = document.getElementById("btn-sound");
   if (sb) sb.textContent = "Alert: " + (state.soundOn ? "ON" : "OFF");
   setPayMode(state.payMode);
